@@ -47,7 +47,7 @@ Details: [Validation](validation/README.md).
 README.md                    this page
 guide/
   README.md                  getting started
-  building.md                build on Linux, dependencies, headless build
+  building.md                downloads, build on Linux, release builds
   running.md                 the window: keys, configuration, sound, screenshots
   headless.md                scripted runs: options, input scripts, dumps, traces, exit status
   official_firmware.md       running your own official image: storage, music, persistence, export

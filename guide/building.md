@@ -1,5 +1,22 @@
 # Building
 
+## Downloads
+
+Each release on the [releases page](https://github.com/ensui-dev/ap30emu/releases) has one archive per system, built
+by GitHub Actions from the tagged source. SDL3 is linked in, so there is nothing else to install. `SHA256SUMS` in the
+same release lists each archive's checksum.
+
+| System | Archive | Notes |
+|---|---|---|
+| Linux x86-64, AArch64 | `ap30emu-VERSION-linux-ARCH.tar.gz` | glibc 2.35 or newer (Ubuntu 22.04, Debian 12, Fedora 36 and later); X11 or Wayland, PipeWire, PulseAudio or ALSA |
+| macOS 11 or newer | `ap30emu-VERSION-macos-universal.tar.gz` | one binary for Apple silicon and Intel |
+| Windows 10 / 11 x86-64 | `ap30emu-VERSION-windows-x86_64.zip` | run `ap30emu.exe` from a terminal: the log goes there |
+
+The builds are not signed. On macOS, open it once with right-click → Open, or remove the quarantine flag:
+`xattr -d com.apple.quarantine ap30emu`. On Windows, SmartScreen may ask once (More info → Run anyway).
+
+`ap30emu --version` prints the version: the release tag, or `git describe` for your own builds.
+
 ## Requirements
 
 | What | Why | Needed for |
@@ -25,12 +42,33 @@ make check-official IMAGE=/path/to/HIFIYF23.IMG   # your own official image (see
 make clean
 ```
 
-`CFLAGS` can be overridden as usual (default `-O3 -g`).
+`CFLAGS` can be overridden as usual (default `-O3 -g`). Objects built for another configuration (window or headless,
+static SDL, another compiler target) are rebuilt automatically.
+
+## Release builds
+
+The release workflow (`.github/workflows/release.yml`) builds every system the same way, and you can repeat it:
+
+```
+sh tools/build_sdl3.sh "$PWD/sdl3"      # the pinned SDL3 source release, checksum-checked, as a static library
+make SDL_STATIC=1 PKG_CONFIG_PATH="$PWD/sdl3/lib/pkgconfig"
+```
+
+* **Linux:** built on Ubuntu 22.04 (x86-64 and AArch64 runners), so the binary runs on that glibc or newer.
+* **macOS:** SDL3 for both architectures, the emulator built once per architecture and joined with `lipo`.
+* **Windows:** MSYS2 UCRT64 (MinGW-w64 gcc), linked statically: `ap30emu.exe` needs only system DLLs. From Linux,
+  `make CC=x86_64-w64-mingw32-gcc` with an SDL3 built for that target cross-compiles it.
+
+Linux runs `make test`; macOS and Windows run the C unit tests (`make test-c`). A tag `vX.Y.Z` publishes the
+release, with the `CHANGELOG.md` section of that version as its notes; a tag with a suffix (`v0.2.0-rc1`) is
+marked as a pre-release.
 
 ## Hosts
 
 * **Linux x86-64:** the main target. Hot code is compiled to host code by the JIT (`--no-jit` turns it off).
-* **Other hosts:** the interpreter runs everywhere the C code builds; it is about twice as slow as the JIT.
+* **Intel Macs:** the JIT runs too.
+* **Other hosts** (Apple silicon, Linux AArch64, Windows): the interpreter runs everything; it is about half the
+  JIT's speed, which is still about real time for the official firmware on a 2018 laptop (15 s emulated in 15 s).
 
 ## Speed
 

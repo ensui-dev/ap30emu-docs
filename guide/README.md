@@ -1,10 +1,14 @@
 # Getting started
 
-Three steps: build the emulator, run a MUNIX test image, then (optionally) your own copy of the official firmware.
+Three steps: get the emulator, run a MUNIX test image, then (optionally) your own copy of the official firmware.
 
-## 1. Build
+## 1. Download or build
 
-On Linux with a C compiler and, for the window, SDL3:
+Ready-made builds for Linux, macOS and Windows are on the
+[releases page](https://github.com/ensui-dev/ap30emu/releases): unpack and run `ap30emu` (`ap30emu.exe` on Windows)
+from a terminal. Details in [Building § Downloads](building.md#downloads).
+
+Or build it, on Linux with a C compiler and, for the window, SDL3:
 
 ```
 git clone https://github.com/ensui-dev/ap30emu

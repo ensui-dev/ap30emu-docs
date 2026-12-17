@@ -1,0 +1,51 @@
+# Audio
+
+```mermaid
+flowchart LR
+  B[core B<br/>codec module] --> acc[accelerators]
+  B --> ring[PCM in SRAM]
+  ring --> dma[DMAC1] --> i2s[I2S1 FIFO]
+  pll[ACODEC PLL / SoC PLL] --> div[CLKSEL3, CKR] --> i2s
+  i2s --> dac[CS43198<br/>volume, mute] --> out[WAV file / window sound]
+```
+
+## Clocks and I2S1
+
+The sample rate comes from the clock tree as on the chip: the ACODEC PLL (or the SoC PLL) through CLKSEL3 to MCLK,
+then the I2S block's dividers to the bit and frame clocks. Five of the stock firmware's six rates come out exact; the
+stock 176.4 kHz setting puts the PLL outside its range and the device measured it 0.68 % fast (177 606 Hz), so the
+model runs it at that rate and reports a hardware warning.
+
+I2S1's 32-word FIFO drains one word per channel slot. A DMA write to a full FIFO waits for the next slot (the request
+handshake); a CPU write to a full FIFO is lost. When the FIFO runs dry while running the emulator plays silence and
+counts an underrun. One that cuts off sound would be an audible gap on the device; one after silence (the firmware
+stopping a stream after its fade-out) is not, and the end-of-run report tells them apart.
+
+## The DAC
+
+The CS43198 model follows the data sheet (DS1156F2): the control port protocol, every register's reset value
+(with the unit's revision and filter values, measured), power-down with PDN_DONE after 48 ms (measured), headphone
+detect, sample-rate code checks, PCM volume (0.5 dB steps) and the per-channel mute bits, the full-scale setting
+(2 or 1.41 Vrms). The supply is switched by GPIO2_2: unpowered, the DAC does not answer, and it comes back with its
+reset values (measured). The output mute line, amplifier enable and source switch are board GPIOs (measured).
+
+Not modelled: the DAC's digital filters, Class H, the soft ramp of volume and mute, the amplifier.
+
+## Core B's accelerators
+
+The official firmware's codecs run on core B and use three accelerators, modelled from their documented behaviour:
+
+| Block | Used for | Model |
+|---|---|---|
+| IMDCT36 | MP3 | 36-point transform when the 18th input is stored, interrupt 1 µs later |
+| SYNTH | MP3 | MPEG-1 subband synthesis with the standard 512-tap window (from the public-domain PDMP3 table), per-channel history |
+| HIFIACC | FLAC, ALAC | the prediction filters in exact integer maths behind input and output FIFOs |
+
+FLAC and ALAC decode bit-exact: a noisy test signal comes out sample for sample identical as WAV, FLAC and ALAC.
+MP3 against a float reference decoder: median 0.8 LSB, at most 5.6 LSB. HIFIACC's APE filter is not modelled yet, so
+high-compression APE files do not decode.
+
+## Output
+
+`--wav FILE` records the DAC output as 32-bit float stereo at the I2S rate (a new file per rate change); the window
+plays it through SDL3. Recorded output is exact even when the emulator runs slower than real time.

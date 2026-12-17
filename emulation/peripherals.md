@@ -1,0 +1,36 @@
+# Peripherals
+
+What each block does in the emulator. "TRM" = RKNanoD technical reference manual; "measured" = on an AP30, mostly
+through MUNIX test images.
+
+| Block | Modelled | Not modelled |
+|---|---|---|
+| Boot loader | its hand-off: image checks (magic, header copy), section load, FW1 / FW2 choice and the slot marker; the vendor loader itself is never run | loader USB mode |
+| CRU | PLLs (integer and fractional), lock time (measured: 328 reference cycles), slow mode, clock gates and soft resets, every divider the firmware uses | |
+| GRF / PMU | SRAM response cycles, I2S0 routing, core status, PD_HIGH (core B's power domain): HIGHRAM lost across a power-down, any mailbox access with it down hangs the bus (measured) | |
+| TIMER, WDT, SysTick | as the TRM; watchdog reset | |
+| GPIO | levels, directions, the AP30's lines (power hold, audio power and mute, jack detect, card detect) | interrupts other than those the firmware uses |
+| SAR-ADC | the key ladder on channel 1, battery voltage | |
+| PWM | backlight; duty is the off time, minimum on-pulse (measured) | |
+| UART | output to the log | input; the Bluetooth module |
+| DMAC1 / DMAC2 | DesignWare: linked lists, widths, all four transfer types, hardware handshake (I2S1, SD/MMC, VOP), interrupts | DMA / CPU bus contention (none measurable on the device either) |
+| Mailbox | 4 channels each way, doorbell on the data write, IRQ 9 + channel; no status bit while core B is held or its clock gated (measured) | |
+| VOP | i8080 bus to the panel with the device's byte timing, FIFO, split modes | see [Display](display.md) |
+| SD/MMC hosts | DesignWare MSHC: registers, FIFO, PIO and DMA, card clock from the CRU | see [Storage](storage.md) |
+| I2C0 / I2C1 | Rockchip layout; after a NAK no further phase until the block reset (measured) | |
+| I2S1 | audio out: 32-word FIFO at the rate from the clock tree, DMA handshake, underrun accounting | see [Audio](audio.md) |
+| I2S0 | receive from the ACODEC ADC (a stand-in signal, nothing measured) | receive DMA, interrupts |
+| ACODEC | the audio PLL (with the measured error of the stock 176.4 kHz setting), ADC side registers | the ACODEC's own DAC and headphone output (the AP30 uses the CS43198) |
+| Core-B accelerators | IMDCT36 and SYNTH (MP3), HIFIACC's FLAC and ALAC filters, exact integer maths | HIFIACC's APE, FFT and MAC functions (pass-through with a warning) |
+| USB | | not modelled |
+
+## Board
+
+| Part | Modelled |
+|---|---|
+| Panel controller | DCS command subset, addressing modes, scrolling, sleep, the scan-out with tearing ([Display](display.md)) |
+| Internal SD-NAND, microSD | SD 2.0 SDHC card model with read latency fitted to the device ([Storage](storage.md)) |
+| CS43198 DAC | register model from the data sheet with the unit's reset values, volume, mute, supply switching ([Audio](audio.md)) |
+| RTC | PCF8563-class on I2C0, starts at the host's time |
+| Keys and wheel | ladder codes, power key, wheel encoder (one phase-A edge per step) |
+| Jacks | 3.5 mm detect on GPIO0_13 (measured); the 4.4 mm plug changes no input on the AP30 (measured) |

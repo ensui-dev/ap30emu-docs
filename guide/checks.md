@@ -1,0 +1,38 @@
+# Checks
+
+Three suites, from fast and self-contained to slow and image-dependent.
+
+## `make test`
+
+Runs in seconds and needs nothing but the build tools; this is what CI runs.
+
+* **C unit tests:** storage (disk layers, FAT32, overlays), audio (PLL chain to sample rate, DAC level and mute,
+  RTC), panel (scan-out, tearing at the scan position, beat drift).
+* **Instruction tests:** assembled Thumb-2 programs with expected registers, flags and memory: IT blocks, branches,
+  SVC, fault escalation, NVIC priorities, BASEPRI / PRIMASK, tail-chaining, stack alignment, exclusives, the JIT's
+  invalidation on self-modifying code, and regression tests for every CPU bug found so far.
+* **Tool tests:** the image builder and the GPIO-trace decoder.
+
+A developer-only differential test (`tests/diff_unicorn.py`) compares random instructions and instruction sequences,
+through the production run loop and the JIT, against Unicorn when it is installed.
+
+## `make check MUNIX=../munix`
+
+Runs every built MUNIX test image headless and checks its result against what the image is meant to do and, where
+one exists, against the device run recorded in MUNIX. See [MUNIX checks](../validation/munix.md).
+
+## `make check-official IMAGE=...`
+
+Takes your own copy of an official image, never prints or stores its content, and works in a temporary folder:
+
+1. **First boot** from a factory-fresh internal flash: the user volume is formatted, the D-pad moves the selection,
+   A leaves the first screen, no hardware warning.
+2. **Second boot** from the saved overlay: the settings are kept (no language list), no power-off.
+3. **Playback** of a generated tone (440 Hz left, 660 Hz right) from microSD: 44.1 kHz, the right frequencies, the
+   stock volume curve's level (-43 dB at the default volume), no hardware warning, no underrun that cuts off sound.
+4. With `flac`, `ffmpeg` and `lame` installed, in parallel: a noisy three-tone signal as WAV, FLAC and ALAC must
+   decode **sample for sample identical**; the tone as MP3 must come out at the right frequencies and level; from
+   V1.8.3 on, the signal cut into two FLAC tracks must play **gapless**, identical to the single file across the join.
+
+Release differences are handled by the image's header date (for example, builds before 2026-08-19 have no
+first-boot language list). See [Official-firmware checks](../validation/official_firmware.md).

@@ -1,0 +1,32 @@
+# Display
+
+## VOP and the i8080 bus
+
+The VOP sends commands and pixels to the panel controller over an i8080-style bus through a FIFO. The model drains
+the FIFO on timed beats: per byte `csrw + rwpw + rwcs + 3` hclk, plus 2 per FIFO entry. Fitted to MUNIX M4's eight
+frame-time measurements, all within 0.1 % of the device. Byte and half-word orders follow the 2- and 4-phase modes.
+
+The VOP's hazards, measured on the device, are [hardware warnings](hardware_warnings.md): reconfiguring it with words
+still queued corrupts the transfer, a command store in a split mode sends an extra command cycle.
+
+## Panel controller
+
+320×240 GRAM with columns 24..319 visible (296×240 on the glass). The model covers the DCS commands the firmware and
+MUNIX use: addressing (MADCTL: exchange first, then the row and column mirrors on physical rows and columns), window,
+memory write, scrolling, inversion, idle, sleep in / out (GRAM kept in sleep), software reset.
+
+## Scan-out and tearing
+
+The real panel refreshes at **59.95 Hz** (16.69 ms, measured with MUNIX M4N) and scans along screen columns, right to
+left. The glass holds a copy of each row taken when the scan reaches it, so a picture updated while the scan crosses
+it shows a tear, as filmed on the device. The model does the same: rows are copied at the scan position, 50.7 µs
+each, then blanking.
+
+* Validated by MUNIX M4N: an update period close to the refresh period makes the tear drift across the screen; the
+  emulated drift is 0.17 screen widths per second at 16.66 ms, the device's 0.19.
+* `--no-tearing` shows GRAM directly; `--dump-every scan:PREFIX` writes the glass at the end of every pass.
+
+## Backlight and overlays
+
+The PWM duty sets the backlight (duty is the off time). The window can overlay the glass's rounded corners (F2) and
+the measured outline with the 62 px layout circle (F3), to check how a design looks on the real glass.

@@ -1,0 +1,48 @@
+# CPU and timing
+
+## The cores
+
+Both cores are Cortex-M3 (ARMv7-M, no FPU, no DSP extensions), emulated by the emulator's own code:
+
+* **Exception model:** NVIC with priorities, BASEPRI, PRIMASK, tail-chaining, PSP / MSP, stack alignment, fault
+  escalation, SysTick, SCB. Local exclusive monitor only: the RKNanoD has no global monitor (measured on a device).
+* **Address maps:** each core has its own; core B sees its HIGHRAM bank aliased at 0. Bit-band is modelled for the
+  peripheral window (wired, not yet confirmed on a device).
+* **Cycle accounting:** per-instruction cycle estimates, plus one wait cycle per SRAM load or instruction fetch while
+  the SRAM's response-cycle bit is set (stores go through the write buffer). Calibrated against MUNIX M4D's device
+  run: a busy loop's ratio of 305 against the device's 300.
+
+## Interpreter and JIT
+
+| Layer | What it does |
+|---|---|
+| Decoded-instruction cache | one entry per halfword of executable RAM, filled on first execution, dropped by any write that overlaps it (code overlays and core-B modules are reloaded often) |
+| Chained interpreter | runs straight through decoded entries; register-only instructions skip per-instruction checks |
+| JIT (x86-64) | blocks start at branch targets reached 8 times (up to 48 instructions); register-only instructions, branches, loads / stores and PUSH / POP / LDM / STM become inline host code; blocks jump to each other directly |
+| Delay-loop skipping | `subs rX, rX, #1; bne` countdown loops run in whole passes within the cycle budget (14 % of core A's and up to half of core B's instructions) |
+
+Time stays exact in the JIT: a run of instructions is entered only if the next event cannot fall inside it. The JIT
+and the interpreter give the same instruction counts and byte-identical audio output; random instruction sequences
+are checked against both and against Unicorn.
+
+## Two cores, one clock
+
+* Each core runs in slices up to the next event. While both run, a slice is at most **250 ns** (`--quantum`); core A
+  runs first in each step, then core B catches up.
+* A core in WFI / WFE skips to the next event; a wake-up brings it in at the waker's time.
+* Core clocks come from the CRU model, so a PLL change speeds the cores up, and a core in slow mode (4 MHz while
+  waiting for a PLL) is slow in the emulator too.
+* A doorbell from core B to core A ends core B's slice, so core A takes the interrupt before core B goes on, as an
+  interrupt would on the chip.
+
+Why 250 ns: the official firmware's core B sends two mailbox messages on the same channel about 190 core-B cycles
+apart without waiting (confirmed in its code). With longer slices core A, running ahead, missed the first, and
+playback never started. See [Findings](../validation/findings.md).
+
+## Speed
+
+| Run (20 s of the official firmware) | Host instructions |
+|---|---|
+| first interpreter | ~200 per emulated instruction |
+| decoded-instruction cache | 134 G |
+| JIT, all steps | 62 G (about 12-13 s of wall time) |

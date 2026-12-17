@@ -1,0 +1,45 @@
+# Getting started
+
+Three steps: build the emulator, run a MUNIX test image, then (optionally) your own copy of the official firmware.
+
+## 1. Build
+
+On Linux with a C compiler and, for the window, SDL3:
+
+```
+git clone https://github.com/ensui-dev/ap30emu
+cd ap30emu
+make            # build/ap30emu; with SDL3 found by pkg-config you get the window, otherwise headless only
+```
+
+More in [Building](building.md).
+
+## 2. Run a MUNIX test image
+
+MUNIX builds its test images as RKnanoFW files (`build/m4/M4.IMG` and so on); see the
+[MUNIX repository](https://github.com/ensui-dev/munix) for building them.
+
+```
+build/ap30emu ../munix/build/m4/M4.IMG                                  # in a window
+build/ap30emu ../munix/build/m4/M4.IMG --headless --until 5s --dump-frame 4s:m4.png
+make check MUNIX=../munix                                               # every image, checked
+```
+
+## 3. Run your own official firmware
+
+The emulator builds the internal flash from the image at start-up, so the firmware sees a factory-fresh player:
+it formats its user volume, shows the language list (on most releases) and reaches the main menu.
+
+```
+build/ap30emu HIFIYF23.IMG --persist ~/.local/share/ap30emu          # keep settings between runs
+build/ap30emu HIFIYF23.IMG --persist ~/.local/share/ap30emu --sd-dir ~/Music/some-album
+```
+
+The image file is never written. Everything the firmware writes goes to a copy-on-write overlay, kept in the
+`--persist` folder. More in [Official firmware](official_firmware.md).
+
+## Next
+
+* [The window](running.md): keys, configuration, sound.
+* [Scripted runs](headless.md): headless mode, input scripts, screen and audio dumps.
+* [Checks](checks.md): the test suites and what they prove.

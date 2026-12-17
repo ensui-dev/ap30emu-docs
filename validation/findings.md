@@ -1,0 +1,34 @@
+# Findings
+
+Behaviour found by running firmware in the emulator. Each is *inferred from emulation*; where the firmware's code or
+a device confirmed it, that is said.
+
+## Firmware
+
+| Finding | Status |
+|---|---|
+| Core B sends two mailbox messages on the same channel (a handshake, then a read request) about 190 core-B cycles apart without waiting for core A to take the first. If core A's interrupt comes late, the first is overwritten and the file never opens. | confirmed in the firmware's code; not seen on a device (depends on core A's interrupt latency) |
+| The July 0.0.0 build clocks the microSD at 75-80 MHz in high-speed mode (SD 2.0 allows 50 MHz); later builds use 50 MHz. | confirmed in its code |
+| The July 0.0.0 build has no first-boot language list; later builds open Settings → Language when the stored firmware version differs from the running one. | confirmed in the firmware's code |
+| Every WAV playback has two I2S underruns: a short 48 kHz session fed only zeros before playback, and the end of the track after the fade-out has reached silence. Neither is audible. | emulation |
+| The stock 176.4 kHz PLL setting is outside the PLL's specified range. | measured: it runs 0.68 % fast on the device |
+| The stock DMA writes I2S1's transmit data to offset +0x24; the TRM lists only the 0x400-0x7FC window. | emulation (the firmware plays on the device, so the hardware decodes it) |
+| With no system zone in the boot area, the firmware would place its settings partition over FW1. | emulation; now a hardware warning for writes to the boot area |
+| The stock SD driver fills the FIFO before it sends a write command. | emulation |
+
+## Hardware
+
+| Finding | Status |
+|---|---|
+| The CS43198 comes back from a supply cut with its reset values (unmuted, -60 dB). | measured (MUNIX M7A) |
+| After an I2C NAK the controller completes no further phase until its block is reset. | measured (MUNIX M7A) |
+| The 4.4 mm plug changes no input the RKNanoD can read. | measured (MUNIX M7A) |
+| The panel refreshes at 59.95 Hz and scans along screen columns, right to left. | measured (MUNIX M4N) |
+
+## Emulator bugs the firmware found
+
+The official firmware is a demanding test: it found an IT-block bug in exception return (an interrupted `it ne`
+block's next instruction ran unconditionally, which once made the firmware power off at boot), a JIT block that was
+not dropped when an overlay rewrote its final branch, a scheduler fault that froze a core running at 4 MHz, and more.
+Each has a regression test; the dated record is in
+[docs/architecture.md](https://github.com/ensui-dev/ap30emu/blob/main/docs/architecture.md).

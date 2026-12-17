@@ -18,7 +18,7 @@ through MUNIX test images.
 | VOP | i8080 bus to the panel with the device's byte timing, FIFO, split modes | see [Display](display.md) |
 | SD/MMC hosts | DesignWare MSHC: registers, FIFO, PIO and DMA, card clock from the CRU | see [Storage](storage.md) |
 | I2C0 / I2C1 | Rockchip layout; after a NAK no further phase until the block reset (measured) | |
-| I2S1 | audio out: 32-word FIFO at the rate from the clock tree, DMA handshake, underrun accounting | see [Audio](audio.md) |
+| I2S1 | audio out: 32-word FIFO at the rate from the clock tree, DMA handshake, FIFO interrupts (TX empty at the threshold, underrun; interrupt 32), underrun accounting | see [Audio](audio.md) |
 | I2S0 | receive from the ACODEC ADC (a stand-in signal, nothing measured) | receive DMA, interrupts |
 | ACODEC | the audio PLL (with the measured error of the stock 176.4 kHz setting), ADC side registers | the ACODEC's own DAC and headphone output (the AP30 uses the CS43198) |
 | Core-B accelerators | IMDCT36 and SYNTH (MP3), HIFIACC's FLAC and ALAC filters, exact integer maths | HIFIACC's APE, FFT and MAC functions (pass-through with a warning) |

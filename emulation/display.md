@@ -7,7 +7,12 @@ the FIFO on timed beats: per byte `csrw + rwpw + rwcs + 3` hclk, plus 2 per FIFO
 frame-time measurements, all within 0.1 % of the device. Byte and half-word orders follow the 2- and 4-phase modes.
 
 The VOP's hazards, measured on the device, are [hardware warnings](hardware_warnings.md): reconfiguring it with words
-still queued corrupts the transfer, a command store in a split mode sends an extra command cycle.
+still waiting in the FIFO corrupts the transfer, a command store in a split mode sends an extra command cycle.
+
+The entry already on the bus (its first bus cycle started) is in the output stage and finishes as stored. So a
+command followed at once by a mode change, such as RAMWR and then CON = two-phase, is sent. This part is an
+assumption: the device evidence covers whole bursts still waiting, not one entry already on its way. Third-party
+firmware that works on the device (Aerogel) depends on it.
 
 ## Panel controller
 

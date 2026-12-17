@@ -11,7 +11,7 @@ The main kinds (the log names each with a short key, such as `vop-cmd-in-split-m
 |---|---|
 | Clocks and memory | SRAM accessed above 150 MHz without its response cycles; a narrow write to a CRU register; an access to RAM the core cannot reach (gated or powered down) |
 | Timers | a timer's load value written while it runs |
-| VOP and panel | the VOP reconfigured or read with words still queued (corrupts the transfer); a command store in a split mode (sends an extra command cycle); LCD pins not muxed; the panel addressed before it is ready, a command cut short, pixel data in a format other than 16 bpp (not modelled) |
+| VOP and panel | the VOP reconfigured with words still waiting in the FIFO, or read with words queued (corrupts the transfer); a command store in a split mode (sends an extra command cycle); LCD pins not muxed; the panel addressed before it is ready, a command cut short, pixel data in a format other than 16 bpp (not modelled) |
 | DMA | registers written while a channel runs; a channel enabled while the controller is off; width or transfer-type mismatches; a transfer to RAM the controller cannot reach |
 | Power | PD_HIGH turned off while core B runs; mailbox access with PD_HIGH off (the bus hangs and the watchdog does not recover it: measured) |
 | Mailbox | a doorbell with core B's clock gated (no status bit rises) |

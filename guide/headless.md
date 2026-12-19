@@ -16,7 +16,7 @@ build/ap30emu IMAGE.IMG --headless --until 30s --input keys.txt --dump-frame 12s
 1.5s press a          # keys: right up left down function play b a power
 1.9s release a
 2s   tap play 300ms   # press and release (default 100 ms)
-3s   wheel +5         # volume wheel steps; + is the firmware's "volume up"
+3s   wheel +5         # volume wheel detents, 20 ms apart; + is the firmware's "volume up"
 4s   vbus on          # also headphone_35, headphone_44, microsd: on | off
 9s   dump out.png     # the panel picture now
 10s  quit

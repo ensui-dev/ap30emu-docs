@@ -32,5 +32,5 @@ through MUNIX test images.
 | Internal SD-NAND, microSD | SD 2.0 SDHC card model with read latency fitted to the device ([Storage](storage.md)) |
 | CS43198 DAC | register model from the data sheet with the unit's reset values, volume, mute, supply switching ([Audio](audio.md)) |
 | RTC | PCF8563-class on I2C0, starts at the host's time |
-| Keys and wheel | ladder codes, power key, wheel encoder (one phase-A edge per step) |
+| Keys and wheel | ladder codes, power key, wheel encoder (one detent per step: phase B, then phase A half a detent later; 20 ms per detent) |
 | Jacks | 3.5 mm detect on GPIO0_13 (measured); the 4.4 mm plug changes no input on the AP30 (measured) |

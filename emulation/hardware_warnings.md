@@ -16,7 +16,7 @@ The main kinds (the log names each with a short key, such as `vop-cmd-in-split-m
 | Power | PD_HIGH turned off while core B runs; mailbox access with PD_HIGH off (the bus hangs and the watchdog does not recover it: measured) |
 | Mailbox | a doorbell with core B's clock gated (no status bit rises) |
 | I2C | a START or data phase after a NAK without the block reset |
-| I2S | TXCR / CKR changed while running (the TRM forbids it); a CPU write to a full FIFO (the word is lost); DMA without the DMA enable; starting without a clock or with the PLL unlocked |
+| I2S | TXCR / CKR changed while running (the TRM forbids it); a CPU write to a full FIFO (the word is lost); DMA without the DMA enable; starting without a clock or with the PLL unlocked; an underrun ending mid-frame (the emulator then swaps left and right; whether the device keeps frame alignment is not known) |
 | Audio PLL | outside its VCO range (the stock 176.4 kHz setting); used before it locks |
 | DAC | the full-scale setting changed while the output is on (data sheet 7.5.1) |
 | Storage | card clock above 50 MHz in high-speed mode or above 400 kHz during identification; a command while data moves or with the card clock off; FIFO overrun or underrun; data timeout; bus width not matching the card; a write to the boot area (physical sectors below 0x2000: on a device it destroys the boot loader) |

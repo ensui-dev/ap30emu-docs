@@ -25,6 +25,8 @@ The window shows the panel at real time, maps keys to the AP30's buttons and pla
 | F3 | outline lines: the measured edge and the 62 px layout circle |
 | F9 | pause |
 | F12 | screenshot |
+| F11 | save state (to `ap30emu.state`, or `--state FILE`) |
+| F10 | load state |
 | Esc | quit |
 
 ## Configuration
@@ -41,6 +43,20 @@ build/ap30emu --print-config > ap30emu.toml    # write the defaults, then edit
 | `[keys]` | `action = ["SDL key name", ...]` for every input action |
 | `[window]` | zoom, overlays, speed |
 | `[board]` | battery voltage, plugs at start-up, which jack the DAC's detect pin sees |
+
+## Save states
+
+F11 saves the whole machine: both cores, all memory, every device, the panel, the DAC, the cards and everything the
+firmware wrote to them. F10 loads it, and the emulation continues exactly as it would have from that moment. Boot
+once to the menu you need, or into a track, save, and start from there next time:
+
+```
+build/ap30emu HIFIYF23.IMG --sd-dir ~/Music --state hifiyf23-menu.state     # F11 at the menu, F10 to go back
+```
+
+A state belongs to the emulator build that wrote it, to one image and to the same cards (`--sd`, `--sd-dir`,
+`--microsd`, `--emmc`, the folder's contents included). A state that doesn't match is refused before anything
+changes. The window, sound device, recordings and input scripts are not part of a state.
 
 ## Sound
 

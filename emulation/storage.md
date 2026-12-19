@@ -6,7 +6,10 @@ Both DesignWare SD/MMC hosts are modelled from the TRM: registers, interrupt sta
 watermarks, PIO, DMA through DMAC1's hardware handshake (SD/MMC on request 12, EMMC on 13), and the card clock from
 the CRU divider chain. The card clock stops while the FIFO is full (reads) or empty (writes), as on the chip.
 
-Both cards (the internal SD-NAND, driven with the SD protocol, and the microSD) use an SD 2.0 SDHC card model. A
+Both cards use an SD 2.0 card model. The internal SD-NAND answers as measured on a device (MUNIX M6A): a
+standard-capacity card with byte addressing (OCR 0x80FF8000, CCS 0), CSD structure 1.0, manufacturer 0xC8, product
+"APPSD", SCR 02A50000; firmware that only handles block addressing would fail on it, as it would on the player. The
+microSD is an SDHC card (block addressing). A
 pause before each further block of a multi-block read is fitted to MUNIX M6B's measured DMA rates: 3.0 µs internal,
 4.1 µs microSD. The emulated rates come out at 19 755 / 18 928 KB/s, the device's 19 756 / 18 929.
 

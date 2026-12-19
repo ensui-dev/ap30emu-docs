@@ -21,8 +21,8 @@ byte-identical audio output on the same run.
 | SD DMA read, internal / microSD | 19 755 / 18 928 KB/s | 19 756 / 18 929 |
 | 176.4 kHz output (stock PLL setting) | 177 606 Hz | 177 606 Hz |
 | CS43198 audio stop phase (soft ramp + power-down) | 84 ms | 81 ms |
-| M2 inter-processor timings | 8-20 % shorter | measured (per-instruction cycle estimates are a little optimistic) |
-| M3 core-B start-up | READY 13.3 µs, restart 170 µs | 36.2 µs, 295 µs (not calibrated yet) |
+| M2 inter-processor timings | IPC 686, notify 366, timer lateness 434 ticks | 726, 396, 489-500 ticks (5-12 % shorter; per-instruction costs to be measured, MUNIX T10) |
+| M3 core-B start-up (the device-tested image) | READY 14.0 µs, echo 39.2 µs, restart 171 µs | 36.2 µs, 42.2 µs, 295 µs (core A's accesses across the async bridge into HIGHRAM look slower on the device; to be measured, MUNIX T10) |
 | SD PIO read, microSD | 10 986 KB/s | 8 523 KB/s (open) |
 
 Open differences are listed as such; none affects the official firmware's behaviour as far as the checks see.

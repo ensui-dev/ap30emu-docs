@@ -24,12 +24,17 @@ stopping a stream after its fade-out) is not, and the end-of-run report tells th
 ## The DAC
 
 The CS43198 model follows the data sheet (DS1156F2): the control port protocol, every register's reset value
-(with the unit's revision and filter values, measured), power-down with PDN_DONE after 48 ms (measured), headphone
+(with the unit's revision and filter values, measured), power-down with PDN_DONE when a volume or mute ramp in progress has ended (inferred from two measured runs), headphone
 detect, sample-rate code checks, PCM volume (0.5 dB steps) and the per-channel mute bits, the full-scale setting
 (2 or 1.41 Vrms). The supply is switched by GPIO2_2: unpowered, the DAC does not answer, and it comes back with its
 reset values (measured). The output mute line, amplifier enable and source switch are board GPIOs (measured).
 
-Not modelled: the DAC's digital filters, Class H, the soft ramp of volume and mute, the amplifier.
+Volume and mute changes ramp as the data sheet describes for PCM_SZC = 2 (the reset value): in small steps at about
+1 dB/ms, modelled as 1.08 dB/ms, fitted to a device run in which a mute at -40 dB took 81 ms to reach PDN_DONE.
+PCM_SZC = 0 changes at once. So the first sound after power-up fades in from the reset volume (-60 dB), and a mute
+fades out instead of cutting off.
+
+Not modelled: the DAC's digital filters, Class H, PCM_AMUTE, the amplifier.
 
 ## Core B's accelerators
 

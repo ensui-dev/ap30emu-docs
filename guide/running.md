@@ -24,7 +24,9 @@ The window shows the panel at real time, maps keys to the AP30's buttons and pla
 | F2 | glass mask: the rounded corners of the real glass (radius 60 px) |
 | F3 | outline lines: the measured edge and the 62 px layout circle |
 | F9 | pause |
+| F4 | status line: audio rate, USB, card, headphones, core B |
 | F12 | screenshot |
+| R | record the screen as an animated GIF (`ap30emu-NNN.gif`); R again stops |
 | F11 | save state (to `ap30emu.state`, or `--state FILE`) |
 | F10 | load state |
 | Esc | quit |
@@ -43,6 +45,12 @@ build/ap30emu --print-config > ap30emu.toml    # write the defaults, then edit
 | `[keys]` | `action = ["SDL key name", ...]` for every input action |
 | `[window]` | zoom, overlays, speed |
 | `[board]` | battery voltage, plugs at start-up, which jack the DAC's detect pin sees |
+
+## Drag and drop
+
+Drop a firmware image on the window to restart the emulator with it, with the same options; drop a `.state` file to
+load it. A start-up error (a missing or damaged image, a wrong card folder) is shown in a message box as well as on
+the terminal, so a double-clicked emulator on Windows still says what went wrong.
 
 ## Save states
 

@@ -18,6 +18,8 @@ build/ap30emu IMAGE.IMG --headless --until 30s --input keys.txt --dump-frame 12s
 2s   tap play 300ms   # press and release (default 100 ms)
 3s   wheel +5         # volume wheel detents, 20 ms apart; + is the firmware's "volume up"
 4s   vbus on          # also headphone_35, headphone_44, microsd: on | off
+5s   battery 3600     # battery voltage in mV from now on
+6s   battery 3300 60s # ... or a linear change from the current voltage over 60 s (10 ms steps)
 9s   dump out.png     # the panel picture now
 10s  quit
 ```
@@ -32,6 +34,7 @@ build/ap30emu IMAGE.IMG --headless --until 30s --input keys.txt --dump-frame 12s
 | `--wav FILE` | the DAC output as 32-bit float stereo WAV at the I2S rate; a rate change starts `FILE-2.wav`, ... |
 | `--gpio-trace FILE` | every GPIO output change with its time |
 | `--export-sd FILE`, `--export-emmc FILE` | at exit, the card or internal flash as the firmware left it (sparse raw image) |
+| `--gif FILE` | the screen as an animated GIF, 25 frames per emulated second, only the changed area per frame |
 | `--save-state T:FILE` | the whole machine at emulated time T (load it with `--load-state`, or F10 in the window with `--state FILE`) |
 
 `--load-state FILE` starts from a saved state instead of power-on. Every time on the command line and in the input
@@ -47,9 +50,10 @@ run continues bit for bit as the run that saved it: same picture, same audio, sa
 | `--strict` | stop at the first [hardware warning](../emulation/hardware_warnings.md) (exit 3) |
 | `--stop-on-reset` | stop at the first system reset after boot (exit 4) |
 | `--trace-pc A[,A..]` | log registers, flags and IT state whenever a core reaches an address |
-| `--watch A[,A..]` | log every CPU or DMA store that changes one of these words |
-| `--profile FILE` | sample both cores' PCs every ~1000 cycles |
+| `--watch A[,A..]` | log every CPU or DMA store that changes one of these words (up to 16) |
+| `--profile FILE` | sample both cores' PCs every 997 cycles of running (sleep is not sampled, so samples × 997 / clock = busy time) |
 | `--no-jit` | interpreter only |
+| `--ram-init random[:SEED]` | fill all RAM with noise at power-on, as a cold device has, instead of zeros: firmware that reads memory it never wrote behaves differently per seed (the same seed repeats exactly) |
 | `--no-tearing` | show panel memory directly instead of the scan-out |
 | `--quantum TIME` | longest slice one core runs ahead of the other (default 250 ns; larger values lose the official firmware's back-to-back mailbox messages and break playback) |
 

@@ -66,9 +66,12 @@ marked as a pre-release.
 ## Hosts
 
 * **Linux x86-64:** the main target. Hot code is compiled to host code by the JIT (`--no-jit` turns it off).
-* **Intel Macs:** the JIT runs too.
-* **Other hosts** (Apple silicon, Linux AArch64, Windows): the interpreter runs everything; it is about half the
-  JIT's speed, which is still about real time for the official firmware on a 2018 laptop (15 s emulated in 15 s).
+* **Intel Macs:** the x86-64 JIT runs too.
+* **Linux AArch64 and Apple silicon Macs:** an ARM64 JIT (new in this version) compiles the same blocks. It gives
+  exactly the interpreter's results (checked by instruction counts, frames and checksums against `--no-jit`); its
+  speed has not been measured on hardware yet.
+* **Windows:** the interpreter runs everything; it is about half the JIT's speed, which is still about real time for
+  the official firmware on a 2018 laptop (15 s emulated in 15 s).
 
 ## Speed
 

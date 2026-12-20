@@ -80,6 +80,8 @@ The window plays what the emulated DAC outputs, after its volume and mute. `--no
 | `--usb pc` | the cable leads to a computer: plugging it in shows the USB Mode menu, File Transfer connects (the log shows what the computer sees); default `charger` |
 | `--headphone-35`, `--headphone-44` | a plug in from the start |
 | `--microsd`, `--sd FILE`, `--sd-dir DIR` | a card in the slot (blank 1 GiB FAT32, an image file, or built from a folder) |
+| `--sd-fs fat32\|exfat[:CLUSTER]` | the file system of a built card (`--sd-dir`, blank `--microsd`): FAT32 (default) or exFAT, cluster size such as `32K` or `128K` (default by card size); exFAT files and folders are contiguous (NoFatChain) |
+| `--sd-read-latency m6a\|US` | the microSD's read access time before each command's first block: `m6a` matches the card MUNIX M6a measured (about 0.9 ms per single-block read at 24 MHz, 0.73 ms at 48 MHz); default 100 µs, as the internal flash measures. Use it when firmware timing on a real card matters |
 | `--rtc "Y-M-D H:M:S"` | the RTC's time at power-on (default: the host's local time) |
 | `--fw2` | boot as if the loader had fallen back to the second firmware slot |
 

@@ -26,7 +26,7 @@ and the emulator never writes to them.
 
 | Area | State |
 |---|---|
-| CPU | both Cortex-M3 cores, exception model, NVIC; interpreter plus an x86-64 JIT |
+| CPU | both Cortex-M3 cores, exception model, NVIC; interpreter plus JITs for x86-64 and ARM64 hosts |
 | SoC | clocks and PLLs, timers, watchdog, GPIO, ADC keys, PWM backlight, both DMA controllers, mailbox, core B with its power domain and accelerators (MP3, FLAC, ALAC) |
 | Board | panel with the real panel's tearing, internal SD-NAND, microSD from a host folder, RTC, CS43198 DAC, audio out to WAV or speakers, buttons and volume wheel |
 | MUNIX | test images T0, M2, M3, M4, M4D, M4N, M6B, M7A, M7B, M7C pass |

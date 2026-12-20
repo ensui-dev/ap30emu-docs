@@ -49,7 +49,7 @@ run continues bit for bit as the run that saved it: same picture, same audio, sa
 | `--log FILE` | log to a file instead of stderr |
 | `--strict` | stop at the first [hardware warning](../emulation/hardware_warnings.md) (exit 3) |
 | `--stop-on-reset` | stop at the first system reset after boot (exit 4) |
-| `--trace-pc A[,A..]` | log registers, flags and IT state whenever a core reaches an address |
+| `--trace-pc A[,A..]` | log registers, flags and IT state whenever a core reaches one of these addresses (up to 32) |
 | `--watch A[,A..]` | log every CPU or DMA store that changes one of these words (up to 16) |
 | `--usbip [ADDR:]PORT` | export the USB device over USB/IP; the run then keeps to wall time (see [Running](running.md#connect-a-real-computer-usb-ip)) |
 | `--trace-dev NAME[,NAME]` | log every register access to these devices (`usb`, `grf`, `mailbox`, ...) |

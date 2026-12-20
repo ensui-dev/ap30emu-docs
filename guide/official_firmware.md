@@ -10,8 +10,7 @@ Hidizs download page or the player). Nothing is downloaded and the image is neve
 | `HIFIYF05.IMG` | factory 5.0.0 (2026-08-19) | boots, settings persist, all formats play |
 | `HIFIYF26.IMG` | July 0.0.0 build (2026-07-23) | boots straight to the main menu (this build has no first-boot language list), all formats play; clocks the microSD at 75-80 MHz, which the emulator reports |
 
-"All formats" = WAV, FLAC, ALAC, MP3, AAC, Ogg Vorbis. APE files with high compression need an accelerator filter
-that is not modelled yet. Release history: [hidizs-ap30-docs, firmware releases](https://ap30.ensui.dev/overview/firmware_releases).
+"All formats" = WAV, FLAC, ALAC, APE (every compression level), MP3, AAC, Ogg Vorbis. Release history: [hidizs-ap30-docs, firmware releases](https://ap30.ensui.dev/overview/firmware_releases).
 
 ## Internal storage
 

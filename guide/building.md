@@ -26,7 +26,7 @@ The builds are not signed. On macOS, open it once with right-click → Open, or 
 | SDL3 (`libsdl3-dev` or your distribution's package) | window and sound | the window build only |
 | Python 3 | test harness | `make test`, `make check` |
 | `arm-none-eabi` binutils (`as`, `ld`, `objcopy`) | assembled instruction tests | `make test` |
-| `flac`, `ffmpeg`, `lame` | test files for the codec checks | `make check-official` (skipped without them) |
+| `flac`, `ffmpeg`, `lame` | test files for the codec checks | `make check-official` (skipped without them); `ffmpeg` also checks the APE test encoder in `make test` |
 
 The emulator has no other dependencies; the TOML reader, PNG and WAV writers, FAT32 formatter and JIT are its own
 code.
@@ -70,8 +70,9 @@ marked as a pre-release.
 * **Linux AArch64 and Apple silicon Macs:** an ARM64 JIT (new in this version) compiles the same blocks. It gives
   exactly the interpreter's results (checked by instruction counts, frames and checksums against `--no-jit`); its
   speed has not been measured on hardware yet.
-* **Windows:** the interpreter runs everything; it is about half the JIT's speed, which is still about real time for
-  the official firmware on a 2018 laptop (15 s emulated in 15 s).
+* **Windows x86-64:** the x86-64 JIT runs too (the same blocks, the Windows calling convention), about 1.6 times the
+  interpreter's speed. Names outside ASCII in `--sd-dir` folders need Windows 10 version 1903 or later: the
+  emulator's manifest runs it in UTF-8 there.
 
 ## Speed
 

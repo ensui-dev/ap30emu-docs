@@ -44,11 +44,12 @@ The official firmware's codecs run on core B and use three accelerators, modelle
 |---|---|---|
 | IMDCT36 | MP3 | 36-point transform when the 18th input is stored, interrupt 1 µs later |
 | SYNTH | MP3 | MPEG-1 subband synthesis with the standard 512-tap window (from the public-domain PDMP3 table), per-channel history |
-| HIFIACC | FLAC, ALAC | the prediction filters in exact integer maths behind input and output FIFOs |
+| HIFIACC | FLAC, ALAC, APE | the prediction filters (APE: the NN filters of levels 2000-5000) in exact integer maths behind input and output FIFOs |
 
-FLAC and ALAC decode bit-exact: a noisy test signal comes out sample for sample identical as WAV, FLAC and ALAC.
-MP3 against a float reference decoder: median 0.8 LSB, at most 5.6 LSB. HIFIACC's APE filter is not modelled yet, so
-high-compression APE files do not decode.
+FLAC, ALAC and APE decode bit-exact: a noisy test signal comes out sample for sample identical as WAV, FLAC, ALAC and
+APE (level 5000 across frame boundaries, and 24-bit level 4000 in the older file version 3970). The APE files come from a
+small test encoder of our own (`tests/apeenc.c`), checked against ffmpeg's decoder. MP3 against a float reference
+decoder: median 0.8 LSB, at most 5.6 LSB.
 
 ## Output
 

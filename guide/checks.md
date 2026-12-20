@@ -33,6 +33,9 @@ Takes your own copy of an official image, never prints or stores its content, an
 4. With `flac`, `ffmpeg` and `lame` installed, in parallel: a noisy three-tone signal as WAV, FLAC and ALAC must
    decode **sample for sample identical**; the tone as MP3 must come out at the right frequencies and level; from
    V1.8.3 on, the signal cut into two FLAC tracks must play **gapless**, identical to the single file across the join.
+   With a C compiler, the signal also goes through `tests/apeenc.c` (a small APE encoder of our own) as APE level 5000
+   over three frames, identical to the WAV, and as 24-bit APE at level 4000 in file version 3970, identical to the
+   same signal as a 24-bit WAV.
 
 Release differences are handled by the image's header date (for example, builds before 2026-08-19 have no
 first-boot language list). See [Official-firmware checks](../validation/official_firmware.md).

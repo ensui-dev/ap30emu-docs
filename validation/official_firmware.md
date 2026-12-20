@@ -10,6 +10,7 @@ playback (see [Checks](../guide/checks.md) for the steps). Results on the four r
 | Second boot keeps the settings | pass | pass | pass | pass (no language list in this build) |
 | Tone from microSD: 44.1 kHz, 440 / 660 Hz, -43 dB | pass | pass | pass | pass |
 | FLAC and ALAC bit-exact against WAV | pass | pass | pass | pass |
+| APE bit-exact against WAV (level 5000 over frames; 24-bit level 4000, version 3970) | pass | pass | pass | pass |
 | MP3 frequency and level | pass | pass | pass | pass |
 | Gapless FLAC → FLAC | pass | not in this release | not in this release | not in this release |
 | No audible underrun | pass | pass | pass | pass |
@@ -19,8 +20,8 @@ playback (see [Checks](../guide/checks.md) for the steps). Results on the four r
 
 * **Negative controls.** A check that passes the first time is run where it must fail: the gapless check forced onto
   V1.7.8 (which fades out and restarts at every track end) fails; the M7C silence check fails on the image with the
-  mute leak.
-* **Real signals.** FLAC and ALAC are compared on a noisy three-tone signal, so the decoders' prediction filters
+  mute leak; the APE checks run on a build without the APE filters (input passed through) fail.
+* **Real signals.** FLAC, ALAC and APE are compared on a noisy three-tone signal, so the decoders' prediction filters
   (which run on the accelerator) are exercised at orders of 3 and above, not on a pure tone that bypasses them.
 * **Off the grid.** The gapless check cuts the signal 2.5 s + 37 frames in, so the join does not fall on a FLAC block
   boundary.

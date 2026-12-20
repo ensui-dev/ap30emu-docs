@@ -20,7 +20,7 @@ The main kinds (the log names each with a short key, such as `vop-cmd-in-split-m
 | Audio PLL | outside its VCO range (the stock 176.4 kHz setting); used before it locks |
 | DAC | the full-scale setting changed while the output is on (data sheet 7.5.1) |
 | Storage | card clock above 50 MHz in high-speed mode or above 400 kHz during identification; a command while data moves or with the card clock off; FIFO overrun or underrun; data timeout; bus width not matching the card; a write to the boot area (physical sectors below 0x2000: on a device it destroys the boot loader) |
-| Accelerators | IMDCT36 / SYNTH used while off; IMDCT36 without its output shift (saturates on the device); a HIFIACC filter below order 3 (wrong results on the device, from the Echo Mini study); HIFIACC FIFO overrun or reads from an empty FIFO; HIFIACC functions that are not modelled (APE, FFT, MAC) |
+| Accelerators | IMDCT36 / SYNTH used while off; IMDCT36 without its output shift (saturates on the device); a HIFIACC filter below order 3 (wrong results on the device, from the Echo Mini study); HIFIACC FIFO overrun or reads from an empty FIFO; HIFIACC functions that are not modelled (FFT, MAC); an APE filter configuration that is none of levels 2000-5000 |
 
 ## From official firmware
 

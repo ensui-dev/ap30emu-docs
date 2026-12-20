@@ -49,4 +49,7 @@ its tags; playback starts with the next.)
   decoding high-rate files) can run slower than real time; the window's sound then stutters, recorded output
   (`--wav`) does not.
 * The first boot takes a few seconds of emulated time longer than later boots: it formats the user volume.
-* USB and Bluetooth are not emulated: USB modes and Bluetooth menus do nothing.
+* USB: with `--usb pc`, plugging the cable in (F5 in the window, `vbus on` in a script) attaches a built-in PC. The
+  USB Mode menu appears; File Transfer enumerates as the real player does (`071b:3203`, two drives: the internal
+  volume and the microSD slot), and the log shows what the PC found. Without `--usb pc` the cable is a charger.
+  USB audio and Bluetooth are not emulated.

@@ -76,7 +76,8 @@ The window plays what the emulated DAC outputs, after its volume and mute. `--no
 | Option | Effect |
 |---|---|
 | `--battery MV` | battery voltage seen by the ADC (default 3950 mV) |
-| `--vbus` | USB power connected from the start |
+| `--vbus` | USB power connected from the start (a player that is off then starts in its charge screen) |
+| `--usb pc` | the cable leads to a computer: plugging it in shows the USB Mode menu, File Transfer connects (the log shows what the computer sees); default `charger` |
 | `--headphone-35`, `--headphone-44` | a plug in from the start |
 | `--microsd`, `--sd FILE`, `--sd-dir DIR` | a card in the slot (blank 1 GiB FAT32, an image file, or built from a folder) |
 | `--rtc "Y-M-D H:M:S"` | the RTC's time at power-on (default: the host's local time) |

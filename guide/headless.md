@@ -51,6 +51,7 @@ run continues bit for bit as the run that saved it: same picture, same audio, sa
 | `--stop-on-reset` | stop at the first system reset after boot (exit 4) |
 | `--trace-pc A[,A..]` | log registers, flags and IT state whenever a core reaches an address |
 | `--watch A[,A..]` | log every CPU or DMA store that changes one of these words (up to 16) |
+| `--trace-dev NAME[,NAME]` | log every register access to these devices (`usb`, `grf`, `mailbox`, ...) |
 | `--profile FILE` | sample both cores' PCs every 997 cycles of running (sleep is not sampled, so samples × 997 / clock = busy time) |
 | `--no-jit` | interpreter only |
 | `--ram-init random[:SEED]` | fill all RAM with noise at power-on, as a cold device has, instead of zeros: firmware that reads memory it never wrote behaves differently per seed (the same seed repeats exactly) |

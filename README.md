@@ -31,8 +31,8 @@ and the emulator never writes to them.
 | Board | panel with the real panel's tearing, internal SD-NAND, microSD from a host folder, RTC, CS43198 DAC, audio out to WAV or speakers, buttons and volume wheel |
 | MUNIX | test images T0, M2, M3, M4, M4D, M4N, M6B, M7A, M7B, M7C pass |
 | Official firmware | V1.8.3, V1.7.8, the factory 5.0.0 and the July 0.0.0 build boot, keep settings and play WAV, FLAC, ALAC, MP3, AAC, Ogg Vorbis; V1.8.3's gapless FLAC joins sample for sample |
-| USB | controller in device mode; a built-in PC enumerates the stock firmware's File Transfer (both drives) |
-| Missing | APE's accelerator filters, USB audio, connecting a real computer, Bluetooth |
+| USB | controller in device mode; File Transfer to a built-in PC, or to a real computer over USB/IP |
+| Missing | APE's accelerator filters, USB audio, Bluetooth |
 
 Details: [Validation](validation/README.md).
 

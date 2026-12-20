@@ -82,3 +82,27 @@ The window plays what the emulated DAC outputs, after its volume and mute. `--no
 | `--microsd`, `--sd FILE`, `--sd-dir DIR` | a card in the slot (blank 1 GiB FAT32, an image file, or built from a folder) |
 | `--rtc "Y-M-D H:M:S"` | the RTC's time at power-on (default: the host's local time) |
 | `--fw2` | boot as if the loader had fallen back to the second firmware slot |
+
+## Connect a real computer (USB/IP)
+
+`--usbip PORT` makes the emulated player's USB port reachable over the network with the USB/IP protocol. A computer
+that attaches it sees the player as if it were plugged in: in File Transfer, its internal volume and microSD card
+become two disks you can browse, copy to and from, and eject.
+
+On Linux (the `usbip` tools, usually a package of that name; the kernel module `vhci-hcd`):
+
+```sh
+sudo modprobe vhci-hcd
+ap30emu HIFIYF23.IMG --usbip 3240 --persist ~/ap30-state   # then F5 (cable in), choose File Transfer
+sudo usbip attach -r 127.0.0.1 -b 1-1                      # the two disks appear (lsblk)
+sudo usbip detach -p 0                                     # when done (eject the disks first)
+```
+
+* The device can be attached once the player is connected: cable in (F5), File Transfer chosen. The log says
+  `usbip: device 071b:3203 ready to attach as bus id 1-1`.
+* Without `--persist`, everything written to the disks is gone when the emulator exits.
+* It listens on 127.0.0.1 only; `--usbip 0.0.0.0:3240` accepts other machines (a VM, WSL, another computer on your
+  network): only do that on a network you trust, USB/IP has no authentication.
+* On Windows, [usbip-win2](https://github.com/vadimgrn/usbip-win2) attaches it.
+* Unplugging (F5) or a reset of the player detaches it from the computer.
+* Headless runs (`--headless --usbip ...`) keep to wall time, since the computer's timeouts are in real time.

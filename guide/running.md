@@ -63,8 +63,12 @@ build/ap30emu HIFIYF23.IMG --sd-dir ~/Music --state hifiyf23-menu.state     # F1
 ```
 
 A state belongs to the emulator build that wrote it, to one image and to the same cards (`--sd`, `--sd-dir`,
-`--microsd`, `--emmc`, the folder's contents included). A state that doesn't match is refused before anything
-changes. The window, sound device, recordings and input scripts are not part of a state.
+`--microsd`, `--emmc`, the folder's contents included) and the same USB setting (`--usb charger`, `--usb pc`,
+`--usbip`). A state that doesn't match is refused before anything changes. The window, sound device, recordings and
+input scripts are not part of a state. With `--usb pc` the computer at the other end of the cable is: a state saved
+mid-enumeration or mid-transfer continues exactly. A USB/IP client can't be saved, so after loading with `--usbip`
+the computer sees the device disconnect and plugs it in again (bus reset, enumeration); a client attached at the
+time has to attach again.
 
 ## Sound
 

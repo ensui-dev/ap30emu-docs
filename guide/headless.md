@@ -50,7 +50,7 @@ run continues bit for bit as the run that saved it: same picture, same audio, sa
 | `--strict` | stop at the first [hardware warning](../emulation/hardware_warnings.md) (exit 3) |
 | `--stop-on-reset` | stop at the first system reset after boot (exit 4) |
 | `--trace-pc A[,A..]` | log registers, flags and IT state whenever a core reaches one of these addresses (up to 32) |
-| `--watch A[,A..]` | log every CPU or DMA store that changes one of these words (up to 16) |
+| `--watch A[,A..]` | log every CPU or DMA store that changes one of these words, through any alias (core B's HIGHRAM0 at 0), and every CPU write to a device register at one of them (up to 16) |
 | `--usbip [ADDR:]PORT` | export the USB device over USB/IP; the run then keeps to wall time (see [Running](running.md#connect-a-real-computer-usb-ip)) |
 | `--trace-dev NAME[,NAME]` | log every register access to these devices (`usb`, `grf`, `mailbox`, ...) |
 | `--profile FILE` | sample both cores' PCs every 997 cycles of running (sleep is not sampled, so samples × 997 / clock = busy time) |

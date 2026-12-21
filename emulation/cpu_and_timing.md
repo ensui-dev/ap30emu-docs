@@ -18,7 +18,7 @@ Both cores are Cortex-M3 (ARMv7-M, no FPU, no DSP extensions), emulated by the e
 |---|---|
 | Decoded-instruction cache | one entry per halfword of executable RAM, filled on first execution, dropped by any write that overlaps it (code overlays and core-B modules are reloaded often) |
 | Chained interpreter | runs straight through decoded entries; register-only instructions skip per-instruction checks |
-| JIT (x86-64, ARM64) | blocks start at branch targets reached 8 times (up to 48 instructions); register-only instructions, branches, loads / stores and PUSH / POP / LDM / STM become inline host code; blocks jump to each other directly |
+| JIT (x86-64, ARM64) | blocks start at branch targets reached 8 times (up to 48 instructions); register-only instructions, branches, IT blocks (x86-64), loads / stores and PUSH / POP / LDM / STM become inline host code; blocks jump to each other directly |
 | Delay-loop skipping | `subs rX, rX, #1; bne` countdown loops run in whole passes within the cycle budget (14 % of core A's and up to half of core B's instructions) |
 
 Time stays exact in the JIT: a run of instructions is entered only if the next event cannot fall inside it. The JIT
@@ -46,3 +46,7 @@ playback never started. See [Findings](../validation/findings.md).
 | first interpreter | ~200 per emulated instruction |
 | decoded-instruction cache | 134 G |
 | JIT, all steps | 62 G (about 12-13 s of wall time) |
+| JIT with IT blocks and indexed / literal loads and stores inline (x86-64) | 42 G |
+
+Playback costs more per emulated second than the menus, since core B decodes while core A runs: 3 s of 24-bit
+96 kHz FLAC took 21.4 G host instructions, 15.9 G with the inline IT blocks and loads / stores.

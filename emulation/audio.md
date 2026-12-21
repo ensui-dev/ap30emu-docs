@@ -19,7 +19,8 @@ model runs it at that rate and reports a hardware warning.
 I2S1's 32-word FIFO drains one word per channel slot. A DMA write to a full FIFO waits for the next slot (the request
 handshake); a CPU write to a full FIFO is lost. When the FIFO runs dry while running the emulator plays silence and
 counts an underrun. One that cuts off sound would be an audible gap on the device; one after silence (the firmware
-stopping a stream after its fade-out) is not, and the end-of-run report tells them apart.
+stopping a stream after its fade-out) is not, and the end-of-run report tells them apart. After an underrun the output resumes
+at the next left slot, as on the device (MUNIX T10): left and right never swap.
 
 ## The DAC
 

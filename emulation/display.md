@@ -9,10 +9,10 @@ frame-time measurements, all within 0.1 % of the device. Byte and half-word orde
 The VOP's hazards, measured on the device, are [hardware warnings](hardware_warnings.md): reconfiguring it with words
 still waiting in the FIFO corrupts the transfer, a command store in a split mode sends an extra command cycle.
 
-The entry already on the bus (its first bus cycle started) is in the output stage and finishes as stored. So a
-command followed at once by a mode change, such as RAMWR and then CON = two-phase, is sent. This part is an
-assumption: the device evidence covers whole bursts still waiting, not one entry already on its way. Third-party
-firmware that works on the device (Aerogel) depends on it.
+The entry already on the bus (its first bus cycle started) and the one queued right behind it finish as stored:
+RAMWR, one data byte, then CON = two-phase sends both, as measured with MUNIX T10. Entries further back are dropped,
+as whole queued bursts were in M4; how deep the output stage is beyond that one entry is not measured. Third-party
+firmware that works on the device (Aerogel) depends on the command going out.
 
 ## Panel controller
 

@@ -48,7 +48,9 @@ playback never started. See [Findings](../validation/findings.md).
 | JIT, all steps | 62 G (about 12-13 s of wall time) |
 | JIT with IT blocks and indexed / literal loads and stores inline (x86-64) | 42 G |
 | ... and BX, 32-bit data processing and long multiplies inline (x86-64) | 32 G |
+| ... and IT blocks with 32-bit data processing or a last POP / LDM inline (x86-64) | 27 G |
 
 Playback costs more per emulated second than the menus, since core B decodes while core A runs: 3 s of 24-bit
 96 kHz FLAC took 21.4 G host instructions, 15.9 G with the inline IT blocks and loads / stores, 11.8 G with BX,
-32-bit data processing and the long multiplies inline as well.
+32-bit data processing and the long multiplies inline as well, 10.8 G with more IT blocks inline. Most of the rest is
+the cost of switching between the two cores every 250 ns while both run.

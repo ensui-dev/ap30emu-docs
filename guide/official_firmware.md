@@ -42,6 +42,38 @@ its tags; playback starts with the next.)
 
 `--sd FILE` uses a card image instead; `--export-sd FILE` writes the card as the firmware left it.
 
+Embedded covers: the firmware shows one only if it is a baseline (not progressive) JPEG of at most 600 x 600 pixels
+and 256 KiB; anything else gets the default artwork (seen in the emulator with V1.8.3, and in the firmware's code).
+Shrink larger covers before embedding them.
+
+## Library rescans and switching off
+
+The firmware does not look for changed files. It rebuilds its music library (the "Updating Library..." screen) only
+when something tells it the contents may have changed. Runs of V1.8.3 with `--persist` (*inferred from emulation*;
+they match what a user reported from a device):
+
+| What you do | Rescan at the next chance |
+|---|---|
+| Pull the card and insert it again while the player runs (F8 in the window, `microsd off` / `microsd on` in a script) | yes, at once |
+| Start without the card, then insert it | yes, at insertion (starting without it counts as a card change too) |
+| Edit tags, or add or remove files, while the player is off, then start | no: the library keeps the old contents |
+| Quit without powering off, then start again | yes, at start-up |
+| Power off from the firmware, then start | no |
+
+So in the emulator, "switching off" has two meanings:
+
+* **Powering off** as on a device: hold Power (P or W in the window; `tap power 3s` in a script). The firmware saves
+  its state and drops its power line, and the next start is a clean one.
+* **Quitting** (Escape, closing the window, `quit` in a script, the end of `--until`): the firmware is cut off
+  without saving, like a battery pulled. The next start rescans the library.
+
+To make the library pick up files changed on the host: start, then pull and reinsert the card (F8 twice). On a
+device a card change also clears the favourites.
+
+Without `--persist` every start is a first start: the firmware formats the user volume and builds a new library.
+A card that is in from that first start is left alone by the first library scan, which covers the internal storage
+only. Opening Library takes the card in and scans it then; from then on every start reads it.
+
 ## What to expect
 
 * Speed: about real time or a little faster on a laptop-class host with the JIT. Heavy phases (library scans,

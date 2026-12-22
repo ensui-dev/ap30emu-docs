@@ -67,9 +67,9 @@ marked as a pre-release.
 
 * **Linux x86-64:** the main target. Hot code is compiled to host code by the JIT (`--no-jit` turns it off).
 * **Intel Macs:** the x86-64 JIT runs too.
-* **Linux AArch64 and Apple silicon Macs:** an ARM64 JIT (new in this version) compiles the same blocks. It gives
-  exactly the interpreter's results (checked by instruction counts, frames and checksums against `--no-jit`); its
-  speed has not been measured on hardware yet.
+* **Linux AArch64 and Apple silicon Macs:** an ARM64 JIT compiles the same blocks and the same instructions as the
+  x86-64 one. It gives exactly the interpreter's results (checked by instruction counts, frames, checksums and
+  decoded audio against `--no-jit`); its speed has not been measured on hardware yet.
 * **Windows x86-64:** the x86-64 JIT runs too (the same blocks, the Windows calling convention), about 1.6 times the
   interpreter's speed. Names outside ASCII in `--sd-dir` folders need Windows 10 version 1903 or later: the
   emulator's manifest runs it in UTF-8 there.

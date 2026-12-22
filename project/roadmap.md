@@ -4,8 +4,7 @@ Planned, roughly in order. Hardware facts the specifications don't cover are mea
 
 | Item | Needs |
 |---|---|
-| I2S0 receive rate | the ADC rate measured with MUNIX M7C on a device; the TRM's worked example and its register pages disagree on one divider |
-| Core-B start-up timing | calibration against MUNIX M3 (READY 13 µs emulated against 36 µs measured) |
+| Core-B start-up timing | MUNIX M3: READY 15.7 µs emulated against 36.2 µs measured; a device run that splits reset release, core B's set-up and core A's wake-up |
 | Per-instruction cycle costs | load / store pipelining and barrier costs, to be fitted to MUNIX T10's second device run |
 | microSD PIO rate | an explanation for the card's slower PIO reads on the device |
 | USB audio | the hand-over to the separate USB-audio chip |

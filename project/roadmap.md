@@ -4,7 +4,7 @@ Planned, roughly in order. Hardware facts the specifications don't cover are mea
 
 | Item | Needs |
 |---|---|
-| Core-B start-up timing | MUNIX M3: READY 15.7 µs emulated against 36.2 µs measured; a device run that splits reset release, core B's set-up and core A's wake-up |
+| Core-B start-up timing | MUNIX M3: READY 32.8 µs emulated against 36.2 µs measured; MUNIX T10's second run splits it into reset release, core B's set-up and core A's wake-up |
 | Per-instruction cycle costs | load / store pipelining and barrier costs, to be fitted to MUNIX T10's second device run |
 | microSD PIO rate | an explanation for the card's slower PIO reads on the device |
 | USB audio | the hand-over to the separate USB-audio chip |

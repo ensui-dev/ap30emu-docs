@@ -22,8 +22,8 @@ byte-identical audio output on the same run.
 | The same, microSD | 4 001 / 10 668 / 17 459 / 19 531 | 4 007 / 11 173 / 17 262 / 19 722 |
 | 176.4 kHz output (stock PLL setting) | 177 606 Hz | 177 606 Hz |
 | CS43198 audio stop phase (soft ramp + power-down) | 84 ms | 81 ms |
-| M2 inter-processor timings | IPC 686, notify 366, timer lateness 434 ticks | 726, 396, 489-500 ticks (5-12 % shorter; per-instruction costs to be measured, MUNIX T10) |
-| M3 core-B start-up (the device-tested image) | READY 14.0 µs, echo 39.2 µs, restart 171 µs | 36.2 µs, 42.2 µs, 295 µs (core A's accesses across the async bridge into HIGHRAM look slower on the device; to be measured, MUNIX T10) |
+| M2 inter-processor timings | IPC 641, notify 339, timer lateness 409 ticks | 726, 396, 489-500 ticks (12-18 % shorter; barrier and load / store costs still to be fitted, MUNIX T10's second run) |
+| M3 core-B start-up (the device-tested image) | READY 32.8 µs, echo 39.9 µs, restart 278 µs | 36.2 µs, 42.2 µs, 295 µs (MUNIX T10's second run splits the start-up into its stages) |
 | SD PIO read, microSD (MUNIX M6B) | 10 934 KiB/s | 8 523 KiB/s (open) |
 
 Open differences are listed as such; none affects the official firmware's behaviour as far as the checks see.

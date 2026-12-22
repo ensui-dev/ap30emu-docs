@@ -8,9 +8,20 @@ Both cores are Cortex-M3 (ARMv7-M, no FPU, no DSP extensions), emulated by the e
   escalation, SysTick, SCB. Local exclusive monitor only: the RKNanoD has no global monitor (measured on a device).
 * **Address maps:** each core has its own; core B sees its HIGHRAM bank aliased at 0. Bit-band is modelled for the
   peripheral window (wired, not yet confirmed on a device).
-* **Cycle accounting:** per-instruction cycle estimates, plus one wait cycle per SRAM load or instruction fetch while
-  the SRAM's response-cycle bit is set (stores go through the write buffer). Calibrated against MUNIX M4D's device
-  run: a busy loop's ratio of 305 against the device's 300.
+* **Cycle accounting:** per-instruction costs fitted to a table of access costs measured on a device with a MUNIX
+  test image (T10, at 48 and 200 MHz):
+  * a load waits one more cycle while its SRAM's response-cycle bit is set; stores go through the write buffer;
+    a read from a peripheral waits for the APB transfer;
+  * sequential instruction fetch is hidden by the prefetch, except that a 32-bit instruction lasts at least one word
+    fetch; a taken branch costs 2 cycles plus refilling from its target (one more word for a 32-bit target across a
+    word boundary);
+  * exception entry, return and tail-chaining as measured (an SVC in and out: 26 cycles at 48 MHz);
+  * accesses across the bridge between the two cores' clock domains (core A to HIGHRAM, core B to the system RAMs
+    and peripherals) cost 8 to 15 cycles depending on both clocks, as measured.
+
+  Not yet modelled: load / store pipelining, barrier costs and code / data contention in one SRAM bank. Whole
+  programs the device ran agree within about 5 to 25 %: core-to-core messages 5 % faster than on the device,
+  kernel context switches 12 % faster, a drawing-heavy test page about 25 % faster.
 
 ## Interpreter and JIT
 

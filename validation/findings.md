@@ -7,7 +7,7 @@ a device confirmed it, that is said.
 
 | Finding | Status |
 |---|---|
-| Core B sends two mailbox messages on the same channel (a handshake, then a read request) about 190 core-B cycles apart without waiting for core A to take the first. If core A's interrupt comes late, the first is overwritten and the file never opens. | confirmed in the firmware's code; not seen on a device (depends on core A's interrupt latency) |
+| Core B sends two mailbox messages on the same channel (a handshake, then a read request) about 190 core-B cycles apart without waiting for core A to take the first. If core A's interrupt comes late, the first is overwritten and the player waits out a 5 s timeout before the track starts. Core A reads the card inside its mailbox interrupt, so a timer tick that falls due during the read is taken first; with the microSD's measured read time (about 0.7 ms per single block) that happens to roughly one track start in 14 in the older builds. | confirmed in the firmware's code; not seen on a device (depends on core A's interrupt latency) |
 | The July 0.0.0 build clocks the microSD at 75-80 MHz in high-speed mode (SD 2.0 allows 50 MHz); later builds use 50 MHz. | confirmed in its code |
 | The July 0.0.0 build has no first-boot language list; later builds open Settings → Language when the stored firmware version differs from the running one. | confirmed in the firmware's code |
 | Every WAV playback has two I2S underruns: a short 48 kHz session fed only zeros before playback, and the end of the track after the fade-out has reached silence. Neither is audible. | emulation |

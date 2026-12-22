@@ -22,7 +22,7 @@ through MUNIX test images.
 | I2S0 | receive from the ACODEC ADC (a stand-in signal, nothing measured) | receive DMA, interrupts |
 | ACODEC | the audio PLL (with the measured error of the stock 176.4 kHz setting), ADC side registers | the ACODEC's own DAC and headphone output (the AP30 uses the CS43198) |
 | Core-B accelerators | IMDCT36 and SYNTH (MP3), HIFIACC's FLAC, ALAC and APE filters, exact integer maths | HIFIACC's FFT and MAC functions (pass-through with a warning) |
-| USB | | not modelled |
+| USB OTG | device mode, slave (CPU moves the data): registers as read on the device, shared transmit FIFO with the device's fixed sizes, the request queue, SETUP / OUT / IN with NAK and STALL, bus reset and enumeration at the speed asked for, suspend while the host is idle; a computer at the other end (`--usb pc`) or a real one over USB/IP | host mode, DMA, SOF, resume and remote wake-up, isochronous timing |
 
 ## Board
 

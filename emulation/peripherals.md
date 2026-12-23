@@ -13,7 +13,7 @@ through MUNIX test images.
 | SAR-ADC | the key ladder on channel 1, battery voltage | |
 | PWM | backlight; duty is the off time, minimum on-pulse (measured) | |
 | UART | output to the log | input; the Bluetooth module |
-| DMAC1 / DMAC2 | DesignWare: linked lists, widths, all four transfer types, hardware handshake (I2S1, SD/MMC, VOP), interrupts | DMA / CPU bus contention (none measurable on the device either) |
+| DMAC1 / DMAC2 | DesignWare: linked lists, widths, all four transfer types, hardware handshake (I2S1, SD/MMC, VOP), interrupts; channels take turns on the bus by priority (reset priority = channel number, a tie to the lower number), and copies across the clock-domain bridge pay its crossing cost (a 4 KiB copy between SYSRAM0 and HIGHRAM1: 215-231 µs, measured 225 / 226 µs) | the slow-down of a DMA copy while a core loads the same RAM or an audio stream runs (MUNIX M3B: +20 and +100 µs) |
 | Mailbox | 4 channels each way, doorbell on the data write, IRQ 9 + channel; no status bit while core B is held or its clock gated (measured) | |
 | VOP | i8080 bus to the panel with the device's byte timing, FIFO, split modes | see [Display](display.md) |
 | SD/MMC hosts | DesignWare MSHC: registers, FIFO, PIO and DMA, card clock from the CRU | see [Storage](storage.md) |
@@ -22,7 +22,7 @@ through MUNIX test images.
 | I2S0 | receive from the ACODEC ADC (a stand-in signal, nothing measured) | receive DMA, interrupts |
 | ACODEC | the audio PLL (with the measured error of the stock 176.4 kHz setting), ADC side registers | the ACODEC's own DAC and headphone output (the AP30 uses the CS43198) |
 | Core-B accelerators | IMDCT36 and SYNTH (MP3), HIFIACC's FLAC, ALAC and APE filters, exact integer maths | HIFIACC's FFT and MAC functions (pass-through with a warning) |
-| USB OTG | device mode, slave (CPU moves the data): registers as read on the device, shared transmit FIFO with the device's fixed sizes, the request queue, SETUP / OUT / IN with NAK and STALL, bus reset and enumeration at the speed asked for, suspend while the host is idle; a computer at the other end (`--usb pc`) or a real one over USB/IP | host mode, DMA, SOF, resume and remote wake-up, isochronous timing |
+| USB OTG | device mode, slave (CPU moves the data): registers as read on the device, transfer counters 11 / 4 bits wide (2047 bytes, 15 packets per transfer), shared transmit FIFO with the device's fixed sizes, the request queue, SETUP / OUT / IN with NAK and STALL, bus reset and enumeration at the speed asked for, suspend while the host is idle; a computer at the other end (`--usb pc`) or a real one over USB/IP | host mode, DMA, SOF, resume and remote wake-up, isochronous timing |
 
 ## Board
 

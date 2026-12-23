@@ -23,7 +23,9 @@ byte-identical audio output on the same run.
 | 176.4 kHz output (stock PLL setting) | 177 606 Hz | 177 606 Hz |
 | CS43198 audio stop phase (soft ramp + power-down) | 84 ms | 81 ms |
 | M2 inter-processor timings | IPC 680, notify 364, timer lateness 422 ticks | 726, 396, 489-500 ticks (6-14 % shorter; code / data contention in one SRAM bank not modelled yet) |
-| M3 core-B start-up (the device-tested image) | READY 34.4 µs, echo 40.0 µs, restart 285 µs | 36.2 µs, 42.2 µs, 295 µs |
+| M3 core-B start-up (the device-tested image) | READY 34.5 µs, echo 40.0 µs, restart 285 µs | 36.2 µs, 42.2 µs, 295 µs |
+| Back-to-back peripheral stores, cycles each at 48 / 200 MHz (MUNIX T10) | 3.62 / 15.49 | 3.62 / 15.50 |
+| DMA copy of 4 KiB, SYSRAM0 to HIGHRAM1 and back (MUNIX M3B) | 215-231 µs | 225 / 226 µs |
 | SD PIO read, microSD (MUNIX M6B) | 10 934 KiB/s | 8 523 KiB/s (open) |
 
 Open differences are listed as such; none affects the official firmware's behaviour as far as the checks see.

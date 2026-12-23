@@ -20,10 +20,13 @@ Both cores are Cortex-M3 (ARMv7-M, no FPU, no DSP extensions), emulated by the e
     word boundary);
   * exception entry, return and tail-chaining as measured (an SVC in and out: 26 cycles at 48 MHz);
   * accesses across the bridge between the two cores' clock domains (core A to HIGHRAM, core B to the system RAMs
-    and peripherals) cost 8 to 15 cycles depending on both clocks, as measured.
+    and peripherals) cost 8 to 15 cycles depending on both clocks, as measured;
+  * a store from core A to a peripheral keeps the APB bridge busy for 2 × (core clock / pclk) cycles, and the next
+    peripheral store or read waits for it (T10: back-to-back UART stores 3.62 / 15.49 cycles each at 48 / 200 MHz,
+    measured 3.62 / 15.50).
 
   Not yet modelled: code / data contention in one SRAM bank (a loop whose data lives in the bank it runs from is
-  up to a cycle per access slower on the device), and a peripheral store waiting for the previous one. Whole
+  up to a cycle per access slower on the device). Whole
   programs the device ran agree within about 5 to 30 %: core-to-core messages 6-14 % faster than on the device,
   core B's start 5 %, a drawing-heavy test page about 30 % faster.
 

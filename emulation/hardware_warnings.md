@@ -28,4 +28,5 @@ The main kinds (the log names each with a short key, such as `vop-cmd-in-split-m
 | Release | Warning | Cause |
 |---|---|---|
 | all | `acodec-pll-vco-range` when playing at 176.4 kHz | the stock PLL setting for that rate is outside the TRM's VCO range; it runs 0.68 % fast on the device |
+| V1.7.8, V1.8.3 | `dac-outfs-while-on` when High gain is chosen during playback | the firmware changes the DAC's full-scale setting (OUT_FS 11 to 01, a value the data sheet lists as reserved) with the headphone amp powered; the data sheet asks for the amp to be powered down first |
 | July 0.0.0 build | `sd-clock-too-fast` | that build raises the microSD's 50 MHz high-speed clock request to 80 MHz (75 MHz at some PLL settings); later builds use 50 MHz |

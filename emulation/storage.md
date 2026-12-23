@@ -72,6 +72,7 @@ Inferred from emulation with `--write-log` (sectors relative to the settings par
 | Sectors | When |
 |---|---|
 | 0x00000-0x0000F | every start-up, every settings change, after a library build |
+| 0x00400-0x0040F | the e-book reader: reading position and bookmarks |
 | 0x00800-0x0080F | first start-up only |
 | 0x00C00-0x00C0F | after a library build, and on every "add to favourites" |
 | 0x01400 onwards | library build: 4 sectors per track |

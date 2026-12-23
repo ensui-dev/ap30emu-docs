@@ -17,7 +17,8 @@ a device confirmed it, that is said.
 | The stock DMA writes I2S1's transmit data to offset +0x24; the TRM lists only the 0x400-0x7FC window. | emulation (the firmware plays on the device, so the hardware decodes it) |
 | With no system zone in the boot area, the firmware would place its settings partition over FW1. | emulation; now a hardware warning for writes to the boot area |
 | The stock SD driver fills the FIFO before it sends a write command. | emulation |
-| V1.8.3 and V1.7.8 write their settings partition only below sector 0x5CE00 of it (highest 0x5441F with a 5 000-track library; the library's per-track tables grow from 0x01400 and 0x11400, the rest have fixed places): see [Storage](../emulation/storage.md#what-the-official-firmware-writes). | emulation |
+| Choosing High gain during playback (V1.8.3, V1.7.8) rewrites the DAC's headphone full-scale setting with the amp running, to a value the data sheet lists as reserved (OUT_FS 01); the data sheet asks for the amp to be powered down first (7.5.1). Whether it pops on a device is not known. | emulation |
+| V1.8.3 and V1.7.8 write their settings partition only below sector 0x5CE00 of it (highest 0x5441F with a 5 000-track library; e-book bookmarks at 0x00400; the library's per-track tables grow from 0x01400 and 0x11400, the rest have fixed places): see [Storage](../emulation/storage.md#what-the-official-firmware-writes). | emulation |
 | An interrupted first-start format of the user volume is not redone at the next start (V1.8.3, power cut 600 sectors into it). | emulation |
 | With its default settings, V1.8.3 turns the screen off about a minute after start-up or the last key; then only Power wakes it (A and the D-pad do nothing), and a finished library build is shown only after that. | emulation |
 

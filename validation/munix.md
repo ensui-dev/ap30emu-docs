@@ -26,6 +26,7 @@ those device results.
 | M7D | microphone probe | read off the screen: LICFG4 at its reset value 0x33 as measured, the six input settings probed, no overrun, ADC at 48 kHz (the ADC data is a stand-in) |
 | M8A | WAV playback from the microSD on core A | the test set's 60 s tone unbroken across three gapless files; 48 / 88.2 / 96 / 192 kHz files at their pitch; read off the screen: each file's format, the bad files refused with the right reason, the counters clean, "NO GAP" at the joins; no warning or underrun (no device run yet) |
 | M8B | the audio engine on two cores: core B decodes a loaded module | the same as M8A, with decoding on core B |
+| M12B | a settings store in the last MiB of the settings partition, across power cuts | three cuts (`--power-cut`): in the first save, inside a record, between two saves; read off the screen: the store opens fresh after the first and OK after the others, sees the torn slots, counts the boots, keeps its settings and counter; the write guard refuses a probe below the area; every write inside the area |
 
 Checks marked "read off the screen" read the text MUNIX draws with `tests/screentext.py`: the emulator's frame is
 pixel-exact, so each character is matched against MUNIX's own 5×7 font (loaded from the MUNIX checkout) exactly.

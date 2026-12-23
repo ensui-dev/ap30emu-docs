@@ -37,6 +37,11 @@ build/ap30emu IMAGE.IMG --headless --until 30s --input keys.txt --dump-frame 12s
 | `--export-sd FILE`, `--export-emmc FILE` | at exit, the card or internal flash as the firmware left it (sparse raw image) |
 | `--gif FILE` | the screen as an animated GIF, 25 frames per emulated second, only the changed area per frame |
 | `--save-state T:FILE` | the whole machine at emulated time T (load it with `--load-state`, or F10 in the window with `--state FILE`) |
+| `--write-log FILE` | one line per write command to either card: emulated time, device (`internal` or `sd`), first physical sector, count |
+
+Pictures show the panel's memory whether its backlight is on or not; the log says when the backlight goes off and
+on (`board: backlight off`). The official firmware turns the screen off about a minute after the last key, and only
+Power wakes it, so a run whose pictures stop changing may just have a dark screen.
 
 `--load-state FILE` starts from a saved state instead of power-on. Every time on the command line and in the input
 script then counts from the state's moment, so a script written for a fresh boot needs its times shifted. A loaded
@@ -57,6 +62,8 @@ run continues bit for bit as the run that saved it: same picture, same audio, sa
 | `--profile FILE` | sample both cores' PCs every 997 cycles of running (sleep is not sampled, so samples × 997 / clock = busy time) |
 | `--no-jit` | interpreter only |
 | `--ram-init random[:SEED]` | fill all RAM with noise at power-on, as a cold device has, instead of zeros: firmware that reads memory it never wrote behaves differently per seed (the same seed repeats exactly) |
+| `--power-cut DEV:N[b]` | cut the power after N sectors (N bytes with `b`) of write data to `internal` or `sd`, then power on again (see [Storage](../emulation/storage.md#writes-and-power-cuts)); repeatable |
+| `--power-cut-torn MODE` | what the sector in progress holds after a cut: `mix` (default), `old` or `ecc` (unreadable until written again) |
 | `--no-tearing` | show panel memory directly instead of the scan-out |
 | `--quantum TIME` | longest slice one core runs ahead of the other (default 250 ns; larger values lose the official firmware's back-to-back mailbox messages and break playback) |
 

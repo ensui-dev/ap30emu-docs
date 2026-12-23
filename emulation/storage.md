@@ -36,6 +36,51 @@ clock (MUNIX M6B: 8 523 KiB/s measured against 10 934 emulated).
 
 A card clock above 50 MHz in high-speed mode is a hardware warning (the July 0.0.0 build runs the microSD at 75-80 MHz).
 
+## Writes and power cuts
+
+Both hosts write as the chip does: CMD24 / CMD25 with the CMD register's read_write bit (bit 10) set, data from the TX
+FIFO by PIO or DMA, ended by CMD12 or the host's auto stop. After the data the card programs: STATUS data_busy (bit 9)
+stays set and CMD13 reports state prg with READY_FOR_DATA clear, then the card returns to tran and the host signals
+data transfer over. A data command whose read_write bit disagrees with the card moves no data and ends with a data
+timeout or a data CRC error (hardware warning `sd-cmd-direction`). The programming time is not measured yet: the
+emulator holds the card busy for 250 µs after a write command's last block and does not pause between the blocks of a
+CMD25.
+
+Written sectors go to the disk's overlay (see below). Three options help when testing what firmware writes:
+
+| Option | What it does |
+|---|---|
+| `--write-log FILE` | one line per write command: emulated time, device (`internal` or `sd`), first physical sector, count |
+| `--power-cut internal:N` / `sd:N` | the card loses power after N sectors of write data from the start of the run (`Nb`: N bytes); repeatable, up to 8 per device |
+| `--power-cut-torn MODE` | what the sector in progress holds after a cut: `mix` (default: the bytes received over the old contents), `old`, or `ecc` (unreadable until written again) |
+
+At a cut every completed sector has landed, the sector in progress is torn as `--power-cut-torn` says, and the rest of
+the transfer is lost. The machine then powers on again within the same run: RAM cleared (or noise with
+`--ram-init random`), the cards back to idle, the firmware booted anew, and the run goes on to `--until`. In `ecc` mode a read
+that reaches a torn sector gets R1 bit 19 (ERROR), no data, and the host's data timeout (TMOUT); the mark lasts across
+the power cycles of one run, not into the next run. A real card's flash translation layer can also disturb other
+sectors; that is not modelled.
+
+MUNIX M12b, a settings store in the last MiB of the settings partition, runs under `make check` with three cuts: in
+its first save, inside a record, and between two saves.
+
+### What the official firmware writes
+
+Inferred from emulation with `--write-log` (sectors relative to the settings partition, which starts at physical
+0x20000), V1.8.3 and V1.7.8 alike, with a 5 000-track card:
+
+| Sectors | When |
+|---|---|
+| 0x00000-0x0000F | every start-up, every settings change, after a library build |
+| 0x00800-0x0080F | first start-up only |
+| 0x00C00-0x00C0F | after a library build, and on every "add to favourites" |
+| 0x01400 onwards | library build: 4 sectors per track |
+| 0x11400 onwards | library build: 1 sector per track |
+| 0x41400, 0x43400, 0x53400-0x5376F, 0x54400 | library build: indexes and sort tables |
+
+The highest sector written is 0x5441F; nothing at or above 0x5CE00. The first start-up also formats the user volume
+(physical 0x84000 onwards).
+
 ## The internal flash
 
 983 040 sectors, laid out as on the AP30

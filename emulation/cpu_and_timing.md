@@ -10,8 +10,11 @@ Both cores are Cortex-M3 (ARMv7-M, no FPU, no DSP extensions), emulated by the e
   peripheral window (wired, not yet confirmed on a device).
 * **Cycle accounting:** per-instruction costs fitted to a table of access costs measured on a device with a MUNIX
   test image (T10, at 48 and 200 MHz):
-  * a load waits one more cycle while its SRAM's response-cycle bit is set; stores go through the write buffer;
-    a read from a peripheral waits for the APB transfer;
+  * a load costs 2 cycles, 1 right after another load (the two overlap) unless its address uses the first one's
+    result; +1 when the next instruction uses the loaded value, +1 right after a store to the same word; one more
+    cycle while its SRAM's response-cycle bit is set. A store costs 1 cycle (3 with a register offset): the write
+    buffer hides its wait. POP / LDM pay the response cycle once for all their words. A read from a peripheral
+    waits for the APB transfer. ISB costs 3 cycles plus the refill;
   * sequential instruction fetch is hidden by the prefetch, except that a 32-bit instruction lasts at least one word
     fetch; a taken branch costs 2 cycles plus refilling from its target (one more word for a 32-bit target across a
     word boundary);
@@ -19,9 +22,10 @@ Both cores are Cortex-M3 (ARMv7-M, no FPU, no DSP extensions), emulated by the e
   * accesses across the bridge between the two cores' clock domains (core A to HIGHRAM, core B to the system RAMs
     and peripherals) cost 8 to 15 cycles depending on both clocks, as measured.
 
-  Not yet modelled: load / store pipelining, barrier costs and code / data contention in one SRAM bank. Whole
-  programs the device ran agree within about 5 to 25 %: core-to-core messages 5 % faster than on the device,
-  kernel context switches 12 % faster, a drawing-heavy test page about 25 % faster.
+  Not yet modelled: code / data contention in one SRAM bank (a loop whose data lives in the bank it runs from is
+  up to a cycle per access slower on the device), and a peripheral store waiting for the previous one. Whole
+  programs the device ran agree within about 5 to 30 %: core-to-core messages 6-14 % faster than on the device,
+  core B's start 5 %, a drawing-heavy test page about 30 % faster.
 
 ## Interpreter and JIT
 

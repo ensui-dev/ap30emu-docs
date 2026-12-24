@@ -82,4 +82,5 @@ playback never started. See [Findings](../validation/findings.md).
 Playback costs more per emulated second than the menus, since core B decodes while core A runs: 3 s of 24-bit
 96 kHz FLAC took 21.4 G host instructions, 15.9 G with the inline IT blocks and loads / stores, 11.8 G with BX,
 32-bit data processing and the long multiplies inline as well, 10.8 G with more IT blocks inline. Most of the rest is
-the cost of switching between the two cores every 250 ns while both run.
+the cost of switching between the two cores every 250 ns while both run. With the instruction fetch unit modelled and
+blocks that finish their own time slices, 10 s take 31.4 G, about 7 s of wall time on a 2017 laptop.

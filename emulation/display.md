@@ -6,6 +6,12 @@ The VOP sends commands and pixels to the panel controller over an i8080-style bu
 the FIFO on timed beats: per byte `csrw + rwpw + rwcs + 3` hclk, plus 2 per FIFO entry. Fitted to MUNIX M4's eight
 frame-time measurements, all within 0.1 % of the device. Byte and half-word orders follow the 2- and 4-phase modes.
 
+The FIFO has 32 entries and asks a store to wait when only two are free, so at most 30 wait behind the one being
+sent. DMA refills it a burst at a time when it has run down to the "almost empty" watermark, 0 unless the firmware
+sets it (neither the stock firmware nor MUNIX does). The watermarks are the TRM's; the 30 is what a device's status
+register showed after a long burst (MUNIX M4), and the depth follows from it. With this, nine DMA frame times from
+4.6 to 40 ms, at 48 and 200 MHz, are within 2 µs of the device's (MUNIX M4D); none of them was used for a fit.
+
 The VOP's hazards, measured on the device, are [hardware warnings](hardware_warnings.md): reconfiguring it with words
 still waiting in the FIFO corrupts the transfer, a command store in a split mode sends an extra command cycle.
 

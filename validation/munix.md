@@ -13,7 +13,7 @@ those device results.
 | M3 | core B: start, mailbox, PD_HIGH, HIGHRAM | passes; READY, echo and restart times reported next to the device's |
 | M3B | DMA into core B's memory, core-B interrupt routing, audio ring placement | the tone plays unbroken from HIGHRAM1 (with core B's memory load), PMU-SRAM and SYSRAM0, at 48 and 88.2 kHz; read off the screen: every DMA reach cell OK and the interrupt routing as modelled (these say nothing about the device); no warning or underrun (no device run yet) |
 | M4 | VOP and panel: bands, byte orders, frame times | the picture as on the device; frame times within 0.1 % |
-| M4D | DMA to the VOP, 200 MHz | DMA bands and patches drawn, no hardware warning |
+| M4D | DMA to the VOP, 200 MHz | DMA bands and patches drawn, no hardware warning; nine full-frame times (4.6-40 ms) within 0.1 % of the device, in fact within 2 µs |
 | M4N | panel refresh beat | tear drift 0.17 screen widths/s at 16.66 ms (device 0.19) |
 | M5 | live input and power monitor | read off the screen: all eight keys at their ladder codes; the wheel at 2 counts per detent both ways; Power, USB; power-off held by USB and done without it |
 | M5B | input service, charge screen | short / long / repeat presses, wheel volume, Power; the charge screen with USB from boot, the monitor and back; power-off 2.7 s after unplugging |

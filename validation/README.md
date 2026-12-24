@@ -16,6 +16,7 @@ byte-identical audio output on the same run.
 | Quantity | Emulated | Device |
 |---|---|---|
 | M4 frame times (eight cases) | within 0.1 % | measured |
+| M4D frames sent by DMA at 1/1/1, 48 / 200 MHz (nine cases in all, each within 2 µs) | 19 279 / 4 650 µs | 19 281 / 4 650 µs |
 | Panel refresh | 16.69 ms | 16.69 ms (beat zero) |
 | Tear drift at a 16.66 ms update period | 0.17 screen widths/s | 0.19 |
 | SD DMA read by command size, 8 / 32 / 128 / 256 sectors (MUNIX T11, KiB/s): internal | 8 000 / 16 189 / 18 553 / 19 367 | 8 000 / 16 000 / 18 287 / 19 350 |

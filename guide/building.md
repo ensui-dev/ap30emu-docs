@@ -70,13 +70,13 @@ marked as a pre-release.
 * **Linux AArch64 and Apple silicon Macs:** an ARM64 JIT compiles the same blocks and the same instructions as the
   x86-64 one. It gives exactly the interpreter's results (checked by instruction counts, frames, checksums and
   decoded audio against `--no-jit`); its speed has not been measured on hardware yet.
-* **Windows x86-64:** the x86-64 JIT runs too (the same blocks, the Windows calling convention), about 1.6 times the
-  interpreter's speed. Names outside ASCII in `--sd-dir` folders need Windows 10 version 1903 or later: the
+* **Windows x86-64:** the x86-64 JIT runs too (the same blocks, the Windows calling convention), about 4 times the
+  interpreter's speed under Wine. Names outside ASCII in `--sd-dir` folders need Windows 10 version 1903 or later: the
   emulator's manifest runs it in UTF-8 there.
 
 ## Speed
 
 The official firmware keeps core A at 200-225 MHz with a main loop that never sleeps, so real time needs about
-200 million emulated instructions per second. With the JIT, 20 s of the official firmware runs in about 12-13 s of
-wall time on a laptop-class host. Headless results (frames, WAV files) are identical whatever the host speed; only
-the window's sound can stutter in heavy phases on a slow host.
+200 million emulated instructions per second. With the JIT, 20 s of the official firmware, from power-on, runs in
+about 5.5 s of wall time on a 2017 quad-core laptop (27 s with `--no-jit`). Headless results (frames, WAV files) are
+identical whatever the host speed; only the window's sound can stutter in heavy phases on a slow host.

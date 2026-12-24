@@ -76,9 +76,9 @@ only. Opening Library takes the card in and scans it then; from then on every st
 
 ## What to expect
 
-* Speed: about real time or a little faster on a laptop-class host with the JIT. Heavy phases (library scans,
-  decoding high-rate files) can run slower than real time; the window's sound then stutters, recorded output
-  (`--wav`) does not.
+* Speed: the first 20 s from power-on run about 3.5 times faster than real time on a 2017 laptop with the JIT. Heavy
+  phases (library scans, decoding high-rate files) can run slower than real time; the window's sound then stutters,
+  recorded output (`--wav`) does not.
 * The first boot takes a few seconds of emulated time longer than later boots: it formats the user volume.
 * USB: with `--usb pc`, plugging the cable in (F5 in the window, `vbus on` in a script) attaches a built-in PC. The
   USB Mode menu appears; File Transfer enumerates as the real player does (`071b:3203`, two drives: the internal

@@ -8,6 +8,7 @@ computer, and MUNIX images pass checks that were measured on a real player.
 * **Code:** [github.com/ensui-dev/ap30emu](https://github.com/ensui-dev/ap30emu) (MIT)
 * **This site:** [github.com/ensui-dev/ap30emu-docs](https://github.com/ensui-dev/ap30emu-docs) (CC BY 4.0)
 * **The AP30 itself:** [hidizs-ap30-docs](https://ap30.ensui.dev): hardware, firmware, formats, recovery
+* **Related projects:** [MUNIX, Aerogel and others](project/README.md#related-projects)
 
 Not affiliated with Hidizs or Rockchip. **No firmware is included or downloaded:** official images are your own copy,
 and the emulator never writes to them.
@@ -29,7 +30,7 @@ and the emulator never writes to them.
 | CPU | both Cortex-M3 cores, exception model, NVIC; interpreter plus JITs for x86-64 and ARM64 hosts |
 | SoC | clocks and PLLs, timers, watchdog, GPIO, ADC keys, PWM backlight, both DMA controllers, mailbox, core B with its power domain and accelerators (MP3, FLAC, ALAC, APE) |
 | Board | panel with the real panel's tearing, internal SD-NAND, microSD from a host folder, RTC, CS43198 DAC, audio out to WAV or speakers, buttons and volume wheel |
-| MUNIX | test images T0, M2, M3, M4, M4D, M4N, M6B, M7A, M7B, M7C pass |
+| MUNIX | all 19 checks pass, T0 to M12B ([list](validation/munix.md)) |
 | Official firmware | V1.8.3, V1.7.8, the factory 5.0.0 and the July 0.0.0 build boot, keep settings and play WAV, FLAC, ALAC, APE, MP3, AAC, Ogg Vorbis; V1.8.3's gapless FLAC joins sample for sample |
 | USB | controller in device mode; File Transfer to a built-in PC, or to a real computer over USB/IP |
 | Missing | USB audio, Bluetooth |

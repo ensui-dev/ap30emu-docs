@@ -19,10 +19,17 @@ the card pauses briefly before each further block:
 | Internal SD-NAND | 100 µs | 3.0 µs | MUNIX M6A (single blocks), M6B and T11 (DMA rates) |
 | microSD | 650 µs + 198 card clocks in high-speed mode, 805 µs + 198 in default speed | 0.55 µs | MUNIX M6A (single blocks), T11 (rate by command size) |
 
-The microSD figures come from one 512 GB card, its single blocks read 97 sectors apart; other cards differ, and
-consecutive single-sector reads are not measured yet (a third-party firmware that makes about 2 300 of them in a row
-ran that part about twice as fast on a player as here: about 0.27 ms per command fits it). `--sd-read-latency US` replaces its first-block
-time. MUNIX T11's DMA read rates at a 48 MHz core, device against emulator, in KiB/s:
+The microSD figures come from one 512 GB card; other cards differ.
+
+The card also keeps the 4 KiB page it read last: a read command that starts in that page waits 200 µs instead of the
+full access time. This matters for firmware that reads a file one sector per command. It is inferred, not measured per
+command: a third-party firmware that makes about 2 300 such reads in a row took 1 517 ms on a player with the same
+card, 2 822 ms emulated without the buffer and 1 532 ms with it. The 200 µs are fitted to that figure. The
+measurements in the table never read the same page twice in a row.
+
+`--sd-read-latency US` replaces the microSD's first-block time (and the 200 µs, when it is lower).
+
+MUNIX T11's DMA read rates at a 48 MHz core, device against emulator, in KiB/s:
 
 | Sectors per command | Internal, device | Internal, emulated | microSD, device | microSD, emulated |
 |---|---|---|---|---|

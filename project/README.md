@@ -25,8 +25,9 @@ Developer Certificate of Origin. The [code of conduct](../CODE_OF_CONDUCT.md) ap
 
 ## Related projects
 
-* [MUNIX](https://github.com/ensui-dev/munix): free firmware for the AP30; its test images are this emulator's
+* [MUNIX](https://munix.ensui.dev) ([code](https://github.com/ensui-dev/munix)): free firmware for the AP30; its test images are this emulator's
   hardware tests.
 * [hidizs-ap30-docs](https://ap30.ensui.dev): open documentation of the AP30's hardware, firmware and recovery.
+* [Aerogel](https://github.com/mime-r/aerogel): third-party firmware for the AP30; it runs in the emulator.
 * [echo-mini-newfw](https://github.com/iamcheyan/echo-mini-newfw): from-scratch firmware for the Snowsky Echo Mini,
   which uses the same SoC.

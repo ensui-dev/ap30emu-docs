@@ -22,7 +22,6 @@ those device results.
 | M7A | CS43198 bring-up | the DAC does not answer unpowered, the stock power-up order works, headphone detect reached |
 | M7B | first sound, six sample rates | tone and level per rate as on the device; 176.4 kHz 0.68 % fast as on the device; no underrun |
 | M7C | mute, audio power cycle, microphone probe | B mutes; Play long powers the path down (DAC off, no answer) and up (stream restarts muted); 88.2 kHz and back; silence from the mute to the end; I2S0 read |
-
 | M7D | microphone probe | read off the screen: LICFG4 at its reset value 0x33 as measured, the six input settings probed, no overrun, ADC at 48 kHz (the ADC data is a stand-in) |
 | M8A | WAV playback from the microSD on core A | the test set's 60 s tone unbroken across three gapless files; 48 / 88.2 / 96 / 192 kHz files at their pitch; read off the screen: each file's format, the bad files refused with the right reason, the counters clean, "NO GAP" at the joins; no warning or underrun (no device run yet) |
 | M8B | the audio engine on two cores: core B decodes a loaded module | the same as M8A, with decoding on core B |

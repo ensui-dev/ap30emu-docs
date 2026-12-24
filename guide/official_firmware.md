@@ -83,6 +83,6 @@ only. Opening Library takes the card in and scans it then; from then on every st
 * USB: with `--usb pc`, plugging the cable in (F5 in the window, `vbus on` in a script) attaches a built-in PC. The
   USB Mode menu appears; File Transfer enumerates as the real player does (`071b:3203`, two drives: the internal
   volume and the microSD slot), and the log shows what the PC found. With `--usbip PORT` a real computer takes the
-  PC's place ([Running: connect a real computer](running.md#connect-a-real-computer-usb-ip)). Without either, the
+  PC's place ([Running: connect a real computer](running.md#connect-a-real-computer-usbip)). Without either, the
   cable is a charger.
   USB audio and Bluetooth are not emulated.

@@ -32,6 +32,7 @@ byte-identical audio output on the same run.
 | Back-to-back peripheral stores, cycles each at 48 / 200 MHz (MUNIX T10) | 3.62 / 15.49 | 3.62 / 15.50 |
 | DMA copy of 4 KiB, SYSRAM0 to HIGHRAM1 and back (MUNIX M3B) | 215-231 µs | 225 / 226 µs |
 | SD PIO read, microSD (MUNIX M6B) | 10 800 KiB/s | 8 523 KiB/s (open) |
+| USB disk, one 512-byte packet per transfer (MUNIX M13A) | 32 µs a packet | about 105-130 µs (4.1 MB/s in all; open) |
 
 Open differences are listed as such; none affects the official firmware's behaviour as far as the checks see.
 

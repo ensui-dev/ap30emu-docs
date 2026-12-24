@@ -33,6 +33,9 @@ those device results.
 | T10 | the cost of each kind of access and branch, at 48 and 200 MHz | read off the screen: 34 rows against the device's, 19 within 0.07 cycles, the others within their known differences |
 | T11 | read rates of both storage devices by command size | read off the screen: 256 sectors per command within 1 % of the device, smaller commands within 12 % (they land on whole steps of the driver's sleep) |
 | T12 | how often the inputs wake the CPU | read off the screen: 2 002 / 202 task switches per second in the two modes as on the device; a turn of 12 detents each way, none lost |
+| T13 | the display service (full frames by DMA) against direct drawing | read off the screen: 60 fps in both modes, longest flush 4 819 µs (device 4 867), the service leaves more CPU than direct drawing |
+| T16 | JPEG covers from files, MP3 and FLAC tags | read off the screen: seven covers decoded at the device's sizes and scales, two kinds refused, times within 12 % of the device's (3-11 % shorter, with a newer build than the one the device ran). The check makes the pictures and needs Pillow |
+| M13A | the player as a read-only USB disk | the built-in PC finds and reads both disks, again after the cable was out; read off the screen: the controller's identification, FIFO and configuration registers as the device showed them |
 | Player preset | MUNIX's first complete player | the recording: a file whose pitch rises every half second plays in order; paused, reset by the input script and started again it goes on at the same place; silent after a power cut, which loses the RAM its settings are kept in (no device run yet) |
 
 Checks marked "read off the screen" read the text MUNIX draws with `tests/screentext.py`: the emulator's frame is

@@ -32,8 +32,8 @@ and the emulator never writes to them.
 | Board | panel with the real panel's tearing, internal SD-NAND, microSD from a host folder, RTC, CS43198 DAC, audio out to WAV or speakers, buttons and volume wheel |
 | MUNIX | all 20 checks pass, T0 to M12B ([list](validation/munix.md)) |
 | Official firmware | V1.8.3, V1.7.8, the factory 5.0.0 and the July 0.0.0 build boot, keep settings and play WAV, FLAC, ALAC, APE, MP3, AAC, Ogg Vorbis; V1.8.3's gapless FLAC joins sample for sample |
-| USB | controller in device mode; File Transfer to a built-in PC, or to a real computer over USB/IP |
-| Missing | USB audio, Bluetooth |
+| USB | controller in device mode; File Transfer to a built-in PC, or to a real computer over USB/IP; the switch to the USB audio chip |
+| Missing | the USB audio chip itself, Bluetooth |
 
 Details: [Validation](validation/README.md).
 

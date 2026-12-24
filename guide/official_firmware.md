@@ -42,6 +42,26 @@ its tags; playback starts with the next.)
 
 `--sd FILE` uses a card image instead; `--export-sd FILE` writes the card as the firmware left it.
 
+### Music on the internal storage: `--internal-dir`
+
+The firmware also plays from the player's own storage, without a card. On its first start it formats that storage, so a
+folder has to go in after that:
+
+```
+build/ap30emu HIFIYF23.IMG --persist ~/.local/share/ap30emu                                    # once: to the menu, then quit
+build/ap30emu HIFIYF23.IMG --persist ~/.local/share/ap30emu --internal-dir ~/Music/some-album
+```
+
+`--internal-dir DIR` builds the user volume (216 MiB) from the folder. The settings come from the player saved by the first
+command, which is not changed; what the firmware writes from then on is kept in a file of its own for that folder's
+contents. In the firmware: Files, then the only entry. If the firmware formats the volume after all, the log says
+that the files are gone.
+
+`--internal-fs fat16:32K` builds it as FAT16 with 32 KiB clusters instead (default: FAT32 with 512-byte clusters, the
+format the firmware makes itself). V1.8.3 plays from both.
+
+### Covers
+
 Embedded covers: the firmware shows one only if it is a baseline (not progressive) JPEG of at most 600 x 600 pixels
 and 256 KiB; anything else gets the default artwork (seen in the emulator with V1.8.3, and in the firmware's code).
 Shrink larger covers before embedding them.

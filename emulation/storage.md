@@ -107,7 +107,7 @@ The highest sector written is 0x5441F; nothing at or above 0x5CE00. The first st
 | Boot area (physical 0x0000-0x1FFF) | the tag sectors the firmware checks: IDB magic, `NANO` tag, system-zone size, loader version |
 | FW1, FW2 | the image, in both slots |
 | Settings partition | empty: the firmware starts from factory defaults |
-| User volume | MBR + FAT32 (the emulator's own formatter); the firmware formats it again on first boot |
+| User volume | MBR + FAT32 (the emulator's own formatter), empty or holding a folder (`--internal-dir`, also as FAT16); the official firmware formats it again on its first start |
 
 `--emmc FILE` replaces all of this with a raw dump of a real player.
 
@@ -115,8 +115,9 @@ The highest sector written is 0x5441F; nothing at or above 0x5CE00. The first st
 
 Every disk is a copy-on-write overlay over synthesized sectors over read-only file extents:
 
-* **Read-only extents:** the image, a dump, a card image, or the files of a `--sd-dir` folder, read on demand.
-* **Synthesized:** layout sectors, FAT32 structures and directories built at start-up.
+* **Read-only extents:** the image, a dump, a card image, or the files of a `--sd-dir` or `--internal-dir`
+  folder, read on demand.
+* **Synthesized:** layout sectors, file system structures and directories built at start-up.
 * **Overlay:** whatever the firmware writes, in memory, or saved with `--persist` and checked against its base on
   the next load.
 

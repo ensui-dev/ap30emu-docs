@@ -63,8 +63,8 @@ build/ap30emu HIFIYF23.IMG --sd-dir ~/Music --state hifiyf23-menu.state     # F1
 ```
 
 A state belongs to the emulator build that wrote it, to one image and to the same cards (`--sd`, `--sd-dir`,
-`--microsd`, `--emmc`, the folder's contents included) and the same USB setting (`--usb charger`, `--usb pc`,
-`--usbip`). A state that doesn't match is refused before anything changes. The window, sound device, recordings and
+`--microsd`, `--emmc`, `--internal-dir`, the folders' contents included) and the same USB setting (`--usb charger`,
+`--usb pc`, `--usbip`). A state that doesn't match is refused before anything changes. The window, sound device, recordings and
 input scripts are not part of a state. With `--usb pc` the computer at the other end of the cable is: a state saved
 mid-enumeration or mid-transfer continues exactly. A USB/IP client can't be saved, so after loading with `--usbip`
 the computer sees the device disconnect and plugs it in again (bus reset, enumeration); a client attached at the
@@ -84,6 +84,8 @@ The window plays what the emulated DAC outputs, after its volume and mute. `--no
 | `--usb pc` | the cable leads to a computer: plugging it in shows the USB Mode menu, File Transfer connects (the log shows what the computer sees); default `charger` |
 | `--headphone-35`, `--headphone-44` | a plug in from the start |
 | `--microsd`, `--sd FILE`, `--sd-dir DIR` | a card in the slot (blank 1 GiB FAT32, an image file, or built from a folder) |
+| `--internal-dir DIR` | the internal storage's user volume (216 MiB) built from a folder. The official firmware formats it on a first start: see [music on the internal storage](./official_firmware.md#music-on-the-internal-storage---internal-dir) |
+| `--internal-fs fat32\|fat16[:CLUSTER]` | its file system: FAT32 with 512-byte clusters by default (up to `2K`), or FAT16 with `4K` (default) to `32K` |
 | `--sd-fs fat32\|exfat[:CLUSTER]` | the file system of a built card (`--sd-dir`, blank `--microsd`): FAT32 (default) or exFAT, cluster size such as `32K` or `128K` (default by card size); exFAT files and folders are contiguous (NoFatChain) |
 | `--sd-read-latency US` | the microSD's read access time before each command's first block, in µs. The default matches the card MUNIX M6a and T11 measured (about 0.9 ms per single-block read at 24 MHz, 0.73 ms at 48 MHz; reads that stay in the 4 KiB page read last take about 0.2 ms, or this value if lower); `m6a` names the default |
 | `--rtc "Y-M-D H:M:S"` | the RTC's time at power-on (default: the host's local time) |

@@ -9,6 +9,7 @@ playback (see [Checks](../guide/checks.md) for the steps). Results on the four r
 | D-pad and A work | pass | pass | pass | pass |
 | Second boot keeps the settings | pass | pass | pass | pass (no language list in this build) |
 | Tone from microSD: 44.1 kHz, 440 / 660 Hz, -43 dB | pass | pass | pass | pass |
+| The same tone from the internal storage, no card: FAT32, and FAT16 with 32 KiB clusters | pass | pass | pass | pass |
 | FLAC and ALAC bit-exact against WAV | pass | pass | pass | pass |
 | APE bit-exact against WAV (level 5000 over frames; 24-bit level 4000, version 3970) | pass | pass | pass | pass |
 | MP3 frequency and level | pass | pass | pass | pass |

@@ -11,6 +11,8 @@ Runs in seconds and needs nothing but the build tools; this is what CI runs.
 * **Instruction tests:** assembled Thumb-2 programs with expected registers, flags and memory: IT blocks, branches,
   SVC, fault escalation, NVIC priorities, BASEPRI / PRIMASK, tail-chaining, stack alignment, exclusives, the JIT's
   invalidation on self-modifying code, and regression tests for every CPU bug found so far.
+* **JIT against interpreter:** 600 random loops with the same registers, flags, memory and cycles
+  (`tests/jit_loops.py` runs more).
 * **Tool tests:** the image builder and the GPIO-trace decoder.
 
 A developer-only differential test (`tests/diff_unicorn.py`) compares random instructions and instruction sequences,

@@ -18,15 +18,19 @@ byte-identical audio output on the same run.
 | M4 frame times (eight cases) | within 0.1 % | measured |
 | Panel refresh | 16.69 ms | 16.69 ms (beat zero) |
 | Tear drift at a 16.66 ms update period | 0.17 screen widths/s | 0.19 |
-| SD DMA read by command size, 8 / 32 / 128 / 256 sectors (MUNIX T11, KiB/s): internal | 8 000 / 16 004 / 18 581 / 19 526 | 8 000 / 16 000 / 18 287 / 19 350 |
-| The same, microSD | 4 001 / 10 668 / 17 459 / 19 531 | 4 007 / 11 173 / 17 262 / 19 722 |
+| SD DMA read by command size, 8 / 32 / 128 / 256 sectors (MUNIX T11, KiB/s): internal | 8 000 / 16 189 / 18 553 / 19 367 | 8 000 / 16 000 / 18 287 / 19 350 |
+| The same, microSD | 4 101 / 10 669 / 17 427 / 19 693 | 4 007 / 11 173 / 17 262 / 19 722 |
+| Loading a 1.6 KiB app from the microSD at 200 MHz (MUNIX M10B) | read 882 µs, placed 3.8 ms | 672-883 µs, 3.8-4.0 ms |
+| One pass of the memory integrity monitor, 113 KiB (MUNIX M11B) | 604 ms | 606 ms |
 | 176.4 kHz output (stock PLL setting) | 177 606 Hz | 177 606 Hz |
 | CS43198 audio stop phase (soft ramp + power-down) | 84 ms | 81 ms |
-| M2 inter-processor timings | IPC 680, notify 364, timer lateness 422 ticks | 726, 396, 489-500 ticks (6-14 % shorter; code / data contention in one SRAM bank not modelled yet) |
-| M3 core-B start-up (the device-tested image) | READY 34.5 µs, echo 40.0 µs, restart 285 µs | 36.2 µs, 42.2 µs, 295 µs |
+| M2 inter-processor timings | IPC 718, notify 381, timer lateness 454 ticks | 726, 396, 489-500 ticks (1-9 % shorter) |
+| M3 core-B start-up (the device-tested image) | READY 35.1 µs, echo 41.3 µs, restart 296 µs | 36.2 µs, 42.2 µs, 295 µs |
+| JPEG cover decoding at 200 MHz, seven covers (MUNIX T16) | 92 / 206 / 506 / 149 / 116 / 276 / 309 ms | 96 / 215 / 526 / 154 / 123 / 287 / 321 ms (4-6 % shorter) |
+| Taken branches at 200 MHz, four forms, cycles each (MUNIX T10) | 4.00 / 4.24 / 4.00 / 6.00 | 3.99 / 4.25 / 4.01 / 5.98 |
 | Back-to-back peripheral stores, cycles each at 48 / 200 MHz (MUNIX T10) | 3.62 / 15.49 | 3.62 / 15.50 |
 | DMA copy of 4 KiB, SYSRAM0 to HIGHRAM1 and back (MUNIX M3B) | 215-231 µs | 225 / 226 µs |
-| SD PIO read, microSD (MUNIX M6B) | 10 934 KiB/s | 8 523 KiB/s (open) |
+| SD PIO read, microSD (MUNIX M6B) | 10 800 KiB/s | 8 523 KiB/s (open) |
 
 Open differences are listed as such; none affects the official firmware's behaviour as far as the checks see.
 

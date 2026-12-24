@@ -22,8 +22,21 @@ build/ap30emu IMAGE.IMG --headless --until 30s --input keys.txt --dump-frame 12s
 4s   microsd hang     # the inserted card stops answering; `microsd ok`: it answers again
 5s   battery 3600     # battery voltage in mV from now on
 6s   battery 3300 60s # ... or a linear change from the current voltage over 60 s (10 ms steps)
+7s   reset            # a system reset, as the watchdog's: RAM is kept
+8s   power_cut        # the supply fails and comes back at once: RAM is lost, the firmware boots anew
 9s   dump out.png     # the panel picture now
 10s  quit
+```
+
+When the firmware powers the player off, the run ends with exit status 6. If the script presses Power or connects USB
+power later, the run goes on instead: the player stays off until then and starts again, as on the device. What the
+firmware wrote before shutting down is still on its storage, so one run can test a shutdown and what comes back after it:
+
+```
+10s  press power      # hold Power until the firmware shuts down
+14s  release power
+18s  tap power 2s     # switch it on again
+28s  dump after.png
 ```
 
 ## Output
@@ -78,7 +91,7 @@ run continues bit for bit as the run that saved it: same picture, same audio, sa
 | 3 | hardware warning with `--strict` |
 | 4 | reset, with `--stop-on-reset` |
 | 5 | core A locked up or halted |
-| 6 | powered off (the firmware released its power hold) |
+| 6 | powered off (the firmware released its power hold) and nothing later in the script starts the player again |
 
 At the end of every run the log lists both cores' state and instruction counts, each kind of hardware warning with
 its first occurrence, I2S underruns (and how many cut off sound), the audio frames written and the sectors read and

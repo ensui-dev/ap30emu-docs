@@ -25,7 +25,15 @@ those device results.
 | M7D | microphone probe | read off the screen: LICFG4 at its reset value 0x33 as measured, the six input settings probed, no overrun, ADC at 48 kHz (the ADC data is a stand-in) |
 | M8A | WAV playback from the microSD on core A | the test set's 60 s tone unbroken across three gapless files; 48 / 88.2 / 96 / 192 kHz files at their pitch; read off the screen: each file's format, the bad files refused with the right reason, the counters clean, "NO GAP" at the joins; no warning or underrun (no device run yet) |
 | M8B | the audio engine on two cores: core B decodes a loaded module | the same as M8A, with decoding on core B |
+| M10A | unprivileged tasks, 13 ways for one to end | read off the screen: 13 of 13 end as expected, no reset, the heartbeat never more than 1 ms late |
+| M10B | apps loaded from the microSD | read off the screen: the list and its refusals; five crash tests end with the fault addresses and causes the device showed; load times |
+| M11A | an app that corrupts memory on purpose, 7 ways | read off the screen: writes next to its own memory end the app; writes to kernel code, a task record and the vector table each reboot the player with the reason, and the music comes back; two writes nobody looks at go unnoticed: all as on the device |
+| M11B | WebAssembly apps in an interpreter | read off the screen: ten test cases end with the device's exit codes; the kill chord takes 1 001 ms (device 1 001); an app starts in 10.0-10.2 ms (device 10.4-12.3) |
 | M12B | a settings store in the last MiB of the settings partition, across power cuts | three cuts (`--power-cut`): in the first save, inside a record, between two saves; read off the screen: the store opens fresh after the first and OK after the others, sees the torn slots, counts the boots, keeps its settings and counter; the write guard refuses a probe below the area; every write inside the area |
+| T10 | the cost of each kind of access and branch, at 48 and 200 MHz | read off the screen: 34 rows against the device's, 19 within 0.07 cycles, the others within their known differences |
+| T11 | read rates of both storage devices by command size | read off the screen: 256 sectors per command within 1 % of the device, smaller commands within 12 % (they land on whole steps of the driver's sleep) |
+| T12 | how often the inputs wake the CPU | read off the screen: 2 002 / 202 task switches per second in the two modes as on the device; a turn of 12 detents each way, none lost |
+| Player preset | MUNIX's first complete player | the recording: a file whose pitch rises every half second plays in order; paused, reset by the input script and started again it goes on at the same place; silent after a power cut, which loses the RAM its settings are kept in (no device run yet) |
 
 Checks marked "read off the screen" read the text MUNIX draws with `tests/screentext.py`: the emulator's frame is
 pixel-exact, so each character is matched against MUNIX's own 5×7 font (loaded from the MUNIX checkout) exactly.

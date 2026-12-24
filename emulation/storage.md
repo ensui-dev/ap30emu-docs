@@ -16,32 +16,38 @@ the card pauses briefly before each further block:
 
 | Card | Before the first block | Between blocks | Measured by |
 |---|---|---|---|
-| Internal SD-NAND | 100 µs | 3.0 µs | MUNIX M6A (single blocks), M6B and T11 (DMA rates) |
+| Internal SD-NAND | 100 µs | 3.15 µs | MUNIX M6A (single blocks), T11 (DMA rate) |
 | microSD | 650 µs + 198 card clocks in high-speed mode, 805 µs + 198 in default speed | 0.55 µs | MUNIX M6A (single blocks), T11 (rate by command size) |
 
 The microSD figures come from one 512 GB card; other cards differ.
 
-The card also keeps the 4 KiB page it read last: a read command that starts in that page waits 200 µs instead of the
+The card also keeps the 4 KiB page it read last: a read command that starts in that page waits 165 µs instead of the
 full access time. This matters for firmware that reads a file one sector per command. It is inferred, not measured per
 command: a third-party firmware that makes about 2 300 such reads in a row took 1 517 ms on a player with the same
-card, 2 822 ms emulated without the buffer and 1 532 ms with it. The 200 µs are fitted to that figure. The
+card, 2 822 ms emulated without the buffer and 1 517 ms with it. The 165 µs are fitted to that figure. The
 measurements in the table never read the same page twice in a row.
 
-`--sd-read-latency US` replaces the microSD's first-block time (and the 200 µs, when it is lower).
+A stopped read (CMD12) has no busy phase: the card has nothing to program. This was measured with MUNIX's app loader,
+whose driver sleeps in 200 µs steps while a transfer runs, so the time of one short read shows any fixed cost around it.
+On the player the loads took 672, 673, 883 and 1 091 µs; emulated, with the access time swept, they take 672, 674, 883
+and 1 092 µs. The same loads show that a card's access time varies from read to read, by a few hundred µs. The emulator
+uses one fixed time.
+
+`--sd-read-latency US` replaces the microSD's first-block time (and the 165 µs, when it is lower).
 
 MUNIX T11's DMA read rates at a 48 MHz core, device against emulator, in KiB/s:
 
 | Sectors per command | Internal, device | Internal, emulated | microSD, device | microSD, emulated |
 |---|---|---|---|---|
-| 8 | 8 000 | 8 000 | 4 007 | 4 001 |
-| 32 | 16 000 | 16 004 | 11 173 | 10 668 |
-| 128 | 18 287 | 18 581 | 17 262 | 17 459 |
-| 256 | 19 350 | 19 526 | 19 722 | 19 531 |
-| 256, spinning | 19 696 | 19 692 | 19 940 | 19 971 |
+| 8 | 8 000 | 8 000 | 4 007 | 4 101 |
+| 32 | 16 000 | 16 189 | 11 173 | 10 669 |
+| 128 | 18 287 | 18 553 | 17 262 | 17 427 |
+| 256 | 19 350 | 19 367 | 19 722 | 19 693 |
+| 256, spinning | 19 696 | 19 697 | 19 940 | 20 004 |
 
 The image sleeps in short steps while each transfer runs, so the small reads land on whole steps (the round 8 000
 and 16 000) on both. Not modelled: the card reads more slowly when PIO lets the FIFO fill and the host stops its
-clock (MUNIX M6B: 8 523 KiB/s measured against 10 934 emulated).
+clock (MUNIX M6B: 8 523 KiB/s measured against 10 800 emulated).
 
 A card clock above 50 MHz in high-speed mode is a hardware warning (the July 0.0.0 build runs the microSD at 75-80 MHz).
 

@@ -10,14 +10,22 @@ Both cores are Cortex-M3 (ARMv7-M, no FPU, no DSP extensions), emulated by the e
   peripheral window (wired, not yet confirmed on a device).
 * **Cycle accounting:** per-instruction costs fitted to a table of access costs measured on a device with a MUNIX
   test image (T10, at 48 and 200 MHz):
-  * a load costs 2 cycles, 1 right after another load (the two overlap) unless its address uses the first one's
-    result; +1 when the next instruction uses the loaded value, +1 right after a store to the same word; one more
+  * handing the data bus over costs a cycle when an access does not directly follow another. A load costs 3 cycles
+    with it, 1 right after another load (the two overlap) unless its address uses the first one's result; one more
     cycle while its SRAM's response-cycle bit is set. A store costs 1 cycle (3 with a register offset): the write
-    buffer hides its wait. POP / LDM pay the response cycle once for all their words. A read from a peripheral
-    waits for the APB transfer. ISB costs 3 cycles plus the refill;
-  * sequential instruction fetch is hidden by the prefetch, except that a 32-bit instruction lasts at least one word
-    fetch; a taken branch costs 2 cycles plus refilling from its target (one more word for a 32-bit target across a
-    word boundary);
+    buffer hides its wait and its hand-over, which the access right after it pays. POP / LDM pay the response cycle
+    once for all their words. A read from a peripheral waits for the APB transfer. ISB costs 3 cycles plus the
+    refill;
+  * a load that updates its base register does not overlap the load before or after it (Cortex-M3 TRM; the load after
+    it is inferred);
+  * long multiplies cost 3 to 5 cycles (SMULL, UMULL), 4 to 6 (UMLAL) or 5 to 7 (SMLAL): one more for each operand
+    that does not fit 16 bits (the TRM gives the ranges, the step is inferred);
+  * SDIV and UDIV cost 2 to 12 cycles by both operands, few when they are close in size (Cortex-M3 TRM; the steps in
+    between are inferred);
+  * instructions come through a prefetch of three words that fetches one word per cycle, or per two while the RAM's
+    response-cycle bit is set. A taken branch costs 2 cycles plus its target's fetch, which waits for the one in
+    progress; a not-taken one has fetched its target for nothing. Data in the RAM bank the code runs from takes
+    turns with the fetch, and waits one more cycle after one. Per taken branch at 200 MHz: 4.00 to 6.00 cycles, measured 3.99 to 5.98;
   * exception entry, return and tail-chaining as measured (an SVC in and out: 26 cycles at 48 MHz);
   * accesses across the bridge between the two cores' clock domains (core A to HIGHRAM, core B to the system RAMs
     and peripherals) cost 8 to 15 cycles depending on both clocks, as measured;
@@ -25,10 +33,11 @@ Both cores are Cortex-M3 (ARMv7-M, no FPU, no DSP extensions), emulated by the e
     peripheral store or read waits for it (T10: back-to-back UART stores 3.62 / 15.49 cycles each at 48 / 200 MHz,
     measured 3.62 / 15.50).
 
-  Not yet modelled: code / data contention in one SRAM bank (a loop whose data lives in the bank it runs from is
-  up to a cycle per access slower on the device). Whole
-  programs the device ran agree within about 5 to 30 %: core-to-core messages 6-14 % faster than on the device,
-  core B's start 5 %, a drawing-heavy test page about 30 % faster.
+  Still off: data in the bank the code runs from costs up to a quarter of a cycle more per access on the device, and an
+  interrupt's entry and return up to 5 cycles less at 48 MHz. Whole programs the device ran agree within about 9 %:
+  core-to-core messages 1-9 % faster than on the device, core B's start 3 %, JPEG cover decoding 4-6 %, a
+  drawing-heavy test page 6 % (more CPU time left over). Audio decoding by a third-party firmware, compared with its
+  log from a player: 24-bit 48 kHz FLAC about 3 % faster than on the device, MP3, 16-bit and 96 kHz FLAC 8-9 %.
 
 ## Interpreter and JIT
 

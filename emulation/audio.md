@@ -32,6 +32,9 @@ reset values (measured). The output mute line, amplifier enable and source switc
 
 Volume and mute changes ramp as the data sheet describes for PCM_SZC = 2 (the reset value): in small steps at about
 1 dB/ms, modelled as 1.08 dB/ms, fitted to a device run in which a mute at -40 dB took 81 ms to reach PDN_DONE.
+The ramp steps with the serial clock: when the player stops I2S1 in the middle of one, it stands still, and PDN_DONE
+does not come until the clock runs again (seen on a device: never within 100 ms with the clock stopped, after 25 and
+43 ms with it running).
 PCM_SZC = 0 changes at once. So the first sound after power-up fades in from the reset volume (-60 dB), and a mute
 fades out instead of cutting off.
 

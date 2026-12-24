@@ -35,6 +35,12 @@ Volume and mute changes ramp as the data sheet describes for PCM_SZC = 2 (the re
 The ramp steps with the serial clock: when the player stops I2S1 in the middle of one, it stands still, and PDN_DONE
 does not come until the clock runs again (seen on a device: never within 100 ms with the clock stopped, after 25 and
 43 ms with it running).
+
+**Known difference:** in that last case the emulator reports PDN_DONE at the first poll, so a rate change is shorter
+than on the device: about 107-110 ms instead of 145-157 ms with Aerogel. The missing time is mostly the 25-43 ms wait,
+plus 4-11 ms elsewhere in the rate set-up. A slower ramp would fit this run but not the mute above, so the model is
+left as it is until the DAC has been measured in more detail.
+
 PCM_SZC = 0 changes at once. So the first sound after power-up fades in from the reset volume (-60 dB), and a mute
 fades out instead of cutting off.
 

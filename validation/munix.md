@@ -1,7 +1,7 @@
 # MUNIX checks
 
 [MUNIX](https://github.com/ensui-dev/munix) is a free firmware for the AP30. Each of its test images exercises one
-part of the hardware and is run on a real player first; the results are recorded in the MUNIX repository. `make check
+part of the hardware or of MUNIX; the results of runs on a real player are recorded in the MUNIX repository. `make check
 MUNIX=../munix` runs every built image headless in the emulator and checks it against the image's own criteria and
 those device results.
 
@@ -34,9 +34,18 @@ those device results.
 | T11 | read rates of both storage devices by command size | read off the screen: 256 sectors per command within 1 % of the device, smaller commands within 12 % (they land on whole steps of the driver's sleep) |
 | T12 | how often the inputs wake the CPU | read off the screen: 2 002 / 202 task switches per second in the two modes as on the device; a turn of 12 detents each way, none lost |
 | T13 | the display service (full frames by DMA) against direct drawing | read off the screen: 60 fps in both modes, longest flush 4 819 µs (device 4 867), the service leaves more CPU than direct drawing |
+| T14 | core A's clock at 200, 100, 50 and 200 MHz while music plays | the tone plays on throughout; read off the screen: the free time follows the clock |
+| T15 | the power manager: screen off after 15 s, back with Power | the picture goes dark and comes back; the tone plays on |
 | T16 | JPEG covers from files, MP3 and FLAC tags | read off the screen: seven covers decoded at the device's sizes and scales, two kinds refused, times within 12 % of the device's (3-11 % shorter, with a newer build than the one the device ran). The check makes the pictures and needs Pillow |
+| T17, T18, T19, T23 | the fonts, the UI's screens, its navigation, the UI as an app | the screens are drawn after each key, no reset, no hardware warning |
+| T20 | what the Bluetooth module sends by itself | the page comes up with all four rates; it receives nothing, as the module is not emulated |
+| T21 | the UI's two ways of redrawing, timed | read off the screen: the table is complete |
+| T22 | measurements for tuning this emulator | read off the screen: the first pages are complete, no hardware warning but the known one for the 176.4 kHz clock |
 | M13A | the player as a read-only USB disk | the built-in PC finds and reads both disks, again after the cable was out; read off the screen: the controller's identification, FIFO and configuration registers as the device showed them |
 | Player preset | MUNIX's first complete player | the recording: a file whose pitch rises every half second plays in order; paused, reset by the input script and started again it goes on at the same place; silent after a power cut, which loses the RAM its settings are kept in (no device run yet) |
+
+T14, T15, T17, T18 and T20 to T23 have no recorded run on a player yet, and T19's has no times. Their checks show that the
+images work in the emulator, not that their timing is the player's.
 
 Checks marked "read off the screen" read the text MUNIX draws with `tests/screentext.py`: the emulator's frame is
 pixel-exact, so each character is matched against MUNIX's own 5×7 font (loaded from the MUNIX checkout) exactly.

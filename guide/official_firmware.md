@@ -60,6 +60,11 @@ that the files are gone.
 `--internal-fs fat16:32K` builds it as FAT16 with 32 KiB clusters instead (default: FAT32 with 512-byte clusters, the
 format the firmware makes itself). V1.8.3 plays from both.
 
+If your own firmware writes to this volume: it comes with FAT32's hint for the next free cluster filled in, as a PC leaves
+it after copying files. Right after the official firmware has formatted the storage, that hint still points at the first
+cluster. Code that searches from there for every new cluster gets much slower as the volume fills: in one case, 108 s
+instead of 0.7 s with 122 MB on it. Test that case too.
+
 ### Covers
 
 Embedded covers: the firmware shows one only if it is a baseline (not progressive) JPEG of at most 600 x 600 pixels

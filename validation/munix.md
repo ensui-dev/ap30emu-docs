@@ -43,6 +43,7 @@ those device results.
 | T22 | measurements for tuning this emulator | read off the screen: the first pages are complete, no hardware warning but the known one for the 176.4 kHz clock |
 | M13A | the player as a read-only USB disk | the built-in PC finds and reads both disks, again after the cable was out; read off the screen: the controller's identification, FIFO and configuration registers as the device showed them |
 | Player preset | MUNIX's first complete player | the recording: a file whose pitch rises every half second plays in order; paused, reset by the input script and started again it goes on at the same place; silent after a power cut, which loses the RAM its settings are kept in (no device run yet) |
+| Player preset, failing card | how the player copes with a bad card (from MUNIX f6b90aa on) | the recording: the rising file plays in order through three missing blocks and a card that is silent for 0.1 s, with at most 1.5 s of silence; the folder screen is back after the card falls silent, or is pulled, as a folder opens. The faults come from the [input script](../guide/headless.md); how a real card behaves then is not measured |
 
 T14, T15, T17, T18 and T20 to T23 have no recorded run on a player yet, and T19's has no times. Their checks show that the
 images work in the emulator, not that their timing is the player's.

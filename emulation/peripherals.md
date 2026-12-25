@@ -6,7 +6,7 @@ through MUNIX test images.
 | Block | Modelled | Not modelled |
 |---|---|---|
 | Boot loader | its hand-off: image checks (magic, header copy), section load, FW1 / FW2 choice and the slot marker; the vendor loader itself is never run | loader USB mode |
-| CRU | PLLs (integer and fractional), lock time (measured: 328 reference cycles), slow mode, clock gates (core B, the high RAMs), every divider the firmware uses; the software reset of each block: registers back to their reset values, whatever it was doing stops, stores are lost while it is held (the log says so once) | clock gates of the other blocks; the resets of SRAM, boot ROM, bus matrix and core A |
+| CRU | PLLs (integer and fractional), lock time (measured: 328 reference cycles), slow mode, every divider the firmware uses; the software reset of each block: registers back to their reset values, whatever it was doing stops, stores are lost while it is held (the log says so once); the clock gate of each block: an access without the bus clock gives a hardware warning and a store is lost, timers, watchdog and DMA stand still, the ADC does not convert, audio and card clocks stop | the gates of whole bus branches, of the RAM banks in PD_LOGIC and of core A; the display controller, USB and accelerators stopping halfway; the resets of SRAM, boot ROM, bus matrix and core A |
 | GRF / PMU | SRAM response cycles, I2S0 routing, core status, PD_HIGH (core B's power domain): HIGHRAM lost across a power-down, any mailbox access with it down hangs the bus (measured) | |
 | TIMER, WDT, SysTick | as the TRM; watchdog reset | |
 | GPIO | levels, directions, the AP30's lines (power hold, audio power and mute, jack detect, card detect) | interrupts other than those the firmware uses |

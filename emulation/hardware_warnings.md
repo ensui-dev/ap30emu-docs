@@ -9,14 +9,14 @@ The main kinds (the log names each with a short key, such as `vop-cmd-in-split-m
 
 | Area | Warnings |
 |---|---|
-| Clocks and memory | SRAM accessed above 150 MHz without its response cycles; a narrow write to a CRU register; an access to RAM the core cannot reach (gated or powered down) |
-| Timers | a timer's load value written while it runs |
+| Clocks and memory | SRAM accessed above 150 MHz without its response cycles; a narrow write to a CRU register; an access to RAM the core cannot reach (gated or powered down); an access to a block whose bus clock is off (`clock-off-` and the block's name: a store is lost); the official firmware does that only to blocks it also holds in reset, which is a plain log line |
+| Timers, ADC | a timer's load value written while it runs; a timer enabled, or an ADC conversion started, with its clock off (it does not count, the conversion never ends) |
 | VOP and panel | the VOP reconfigured with words still waiting in the FIFO, or read with words queued (corrupts the transfer); a command store in a split mode (sends an extra command cycle); LCD pins not muxed; the panel addressed before it is ready, a command cut short, pixel data in a format other than 16 bpp (not modelled) |
 | DMA | registers written while a channel runs; a channel enabled while the controller is off; width or transfer-type mismatches; a transfer to RAM the controller cannot reach |
 | Power | PD_HIGH turned off while core B runs; mailbox access with PD_HIGH off (the bus hangs and the watchdog does not recover it: measured) |
 | Mailbox | a doorbell with core B's clock gated (no status bit rises) |
 | I2C | a START or data phase after a NAK without the block reset |
-| I2S | TXCR / CKR changed while running (the TRM forbids it); a CPU write to a full FIFO (the word is lost); DMA without the DMA enable; starting without a clock or with the PLL unlocked |
+| I2S | TXCR / CKR changed while running (the TRM forbids it); a CPU write to a full FIFO (the word is lost); a DMA channel that writes without waiting for the I2S request while the DMA enable is off; starting without a clock or with the PLL unlocked |
 | Audio PLL | outside its VCO range (the stock 176.4 kHz setting); used before it locks |
 | DAC | the full-scale setting changed while the output is on (data sheet 7.5.1) |
 | Storage | card clock above 50 MHz in high-speed mode or above 400 kHz during identification; a data command whose read / write bit disagrees with the card (no data moves); a command while data moves or with the card clock off; FIFO overrun or underrun; data timeout; bus width not matching the card; a write to the boot area (physical sectors below 0x2000: on a device it destroys the boot loader) |

@@ -9,14 +9,18 @@ Runs in seconds and needs nothing but the build tools; this is what CI runs.
 * **C unit tests:** storage (disk layers, FAT32, overlays), audio (PLL chain to sample rate, DAC level and mute,
   RTC), panel (scan-out, tearing at the scan position, beat drift).
 * **Instruction tests:** assembled Thumb-2 programs with expected registers, flags and memory: IT blocks, branches,
-  SVC, fault escalation, NVIC priorities, BASEPRI / PRIMASK, tail-chaining, stack alignment, exclusives, the JIT's
-  invalidation on self-modifying code, and regression tests for every CPU bug found so far.
+  SVC, fault escalation, faults on a broken stack, alignment, NVIC priorities, BASEPRI / PRIMASK, tail-chaining,
+  exclusives, the JIT's invalidation on self-modifying code, and regression tests for every CPU bug found so far.
 * **JIT against interpreter:** 600 random loops with the same registers, flags, memory and cycles
   (`tests/jit_loops.py` runs more).
 * **Tool tests:** the image builder and the GPIO-trace decoder.
 
 A developer-only differential test (`tests/diff_unicorn.py`) compares random instructions and instruction sequences,
 through the production run loop and the JIT, against Unicorn when it is installed.
+
+Another, `tests/fuzz_firmware.py`, runs firmware that misbehaves: random reads and writes of every register, and test
+images with some of their code changed. Whatever a firmware does, the emulator must not crash. It is best run on a build
+with the compiler's address and undefined-behaviour sanitizers; the script's first lines say how.
 
 ## `make check MUNIX=../munix`
 

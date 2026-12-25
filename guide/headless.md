@@ -20,6 +20,8 @@ build/ap30emu IMAGE.IMG --headless --until 30s --input keys.txt --dump-frame 12s
 3.5s wheel -2 250ms   # a slow turn: 250 ms per detent
 4s   vbus on          # also headphone_35, headphone_44, microsd: on | off
 4s   microsd hang     # the inserted card stops answering; `microsd ok`: it answers again
+4s   microsd bad_crc 3   # the next 3 data blocks read from it arrive damaged (CRC error; default 1)
+4s   microsd no_start 3  # ... or do not arrive at all (start-bit error): the transfer ends there
 5s   battery 3600     # battery voltage in mV from now on
 6s   battery 3300 60s # ... or a linear change from the current voltage over 60 s (10 ms steps)
 7s   reset            # a system reset, as the watchdog's: RAM is kept

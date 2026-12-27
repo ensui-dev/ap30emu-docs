@@ -120,7 +120,7 @@ The highest sector written is 0x5441F; nothing at or above 0x5CE00. The first st
 | Area | Built by the emulator |
 |---|---|
 | Boot area (physical 0x0000-0x1FFF) | the tag sectors the firmware checks: IDB magic, `NANO` tag, system-zone size, loader version |
-| FW1, FW2 | the image, in both slots |
+| FW1, FW2 | the image, in both slots (`--fw2-image FILE`: another one in FW2) |
 | Settings partition | empty: the firmware starts from factory defaults |
 | User volume | MBR + FAT32 (the emulator's own formatter), empty or holding a folder (`--internal-dir`, also as FAT16); the official firmware formats it again on its first start |
 
@@ -137,3 +137,24 @@ Every disk is a copy-on-write overlay over synthesized sectors over read-only fi
   the next load.
 
 The backing files are opened read-only, so nothing a firmware does (its own updater included) can change them.
+
+## The two firmware slots
+
+At every start the emulator reads FW1 and FW2 from the internal flash and chooses as the
+[AP30 documentation](https://ap30.ensui.dev/firmware/boot_loader) describes the boot loader. A firmware that writes a new
+version into a slot therefore comes up in it after its reset, and after a power cut in the middle of the update the loader
+starts what is still valid.
+
+| At the start | What starts | Marker in PMU_SYS_REG3 |
+|---|---|---|
+| power-on, or no request | FW1; if it fails the checks, FW2 | `0x18DF` / `0x18CF` |
+| `0x18CF` and a soft reset | FW2; if it isn't found or fails, FW1 | `0x18CF` / `0x18EF` |
+| `0x18AF` or `0x18EF` and a soft reset | loader USB mode: the run ends | |
+
+* The checks are the header and its copy, as on the player: other damage inside an image goes unnoticed. A sector that can't
+  be read (`--power-cut-torn ecc`) counts as a failure.
+* With a valid FW1 the loader looks for FW2 only in 16 places, 1 MiB apart, behind the size FW1's header states. If that is
+  below `0xDFC000` (about 14 MiB), it doesn't find FW2. This comes from the loader's code and isn't tested on a player.
+* That a watchdog reset keeps the marker, as a soft reset does, is an assumption. The input script's `power_cut` clears it.
+* The loader's own time, about 1.5 s, isn't emulated.
+* With `--emmc DUMP` the image from the command line starts, whatever the dump's slots hold.

@@ -104,7 +104,7 @@ run continues bit for bit as the run that saved it: same picture, same audio, sa
 |---|---|
 | 0 | the `--until` time was reached (or the script said `quit`) |
 | 1 | usage error, a file that is not an AP30 firmware image, or (after v0.2.0) the `--persist` folder can't be used or written |
-| 2 | image rejected because the copy of its header differs, as the boot loader would |
+| 2 | nothing for the boot loader to start: the image is rejected because the copy of its header differs, or the firmware restarted into loader USB mode or MaskROM mode |
 | 3 | hardware warning with `--strict` |
 | 4 | reset, with `--stop-on-reset` |
 | 5 | core A locked up or halted |

@@ -50,7 +50,7 @@ Look at the end of the log as well. `HARDWARE` lines that the original does not 
 ## What a good result does not prove
 
 * **That it installs.** The emulator puts the image straight into the player's storage. The update itself, which the old firmware
-  carries out from a file on its internal storage, is not part of the test.
+  carries out from a file on its internal storage, is not part of this test.
 * **That it runs on every player.** Timing, power, the real screen and parts that nobody has measured can differ
   ([what is modelled](../emulation/peripherals.md)).
 * **That you can go back.** Read about [backups](https://ap30.ensui.dev/guides/backup) and

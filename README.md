@@ -54,6 +54,9 @@ guide/
   running.md                 the window: keys, configuration, sound, screenshots
   headless.md                scripted runs: options, input scripts, dumps, traces, exit status
   official_firmware.md       running your own official image: storage, music, persistence, export
+  try_a_firmware.md          look at a changed firmware before you install it
+  test_your_own.md           scripts for your own MUNIX app, theme or codec
+  troubleshooting.md         no window, no sound, refused files, exit status in words
   checks.md                  make test, make check, make check-official
 emulation/
   README.md                  design overview

@@ -16,12 +16,18 @@ cd ap30emu
 make            # build/ap30emu; with SDL3 found by pkg-config you get the window, otherwise headless only
 ```
 
-More in [Building](building.md).
+More in [Building](building.md). The commands on this site say `build/ap30emu`, as after a build; with a download it is `./ap30emu`
+(`ap30emu.exe` on Windows).
+
+This site describes the current source. What the latest release does not have yet is marked "after v0.2.0" and needs a build from source.
 
 ## 2. Run a MUNIX test image
 
-MUNIX builds its test images as RKnanoFW files (`build/m4/M4.IMG` and so on); see the
-[MUNIX repository](https://github.com/ensui-dev/munix) for building them.
+There is no MUNIX image to download yet: you build it, on Linux, with an Arm compiler (`arm-none-eabi-gcc`) and Python.
+MUNIX's [Getting started](https://munix.ensui.dev/overview/getting_started) names the packages and commands. If you only want to run the
+official firmware, go on with step 3.
+
+MUNIX builds its images as RKnanoFW files (`build/m4/M4.IMG` and so on):
 
 ```
 build/ap30emu ../munix/build/m4/M4.IMG                                  # in a window
@@ -46,4 +52,7 @@ The image file is never written. Everything the firmware writes goes to a copy-o
 
 * [The window](running.md): keys, configuration, sound.
 * [Scripted runs](headless.md): headless mode, input scripts, screen and audio dumps.
+* [Try a changed firmware](try_a_firmware.md) before you install it.
+* [Test your own app, theme or codec](test_your_own.md).
+* [Troubleshooting](troubleshooting.md): no window, no sound, a file is refused.
 * [Checks](checks.md): the test suites and what they prove.

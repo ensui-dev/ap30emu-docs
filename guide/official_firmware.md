@@ -23,7 +23,8 @@ from factory defaults and formats its user volume on the first boot, as a new pl
 ## Keeping state: `--persist`
 
 Without `--persist`, everything the firmware writes is lost at exit. With `--persist DIR` the writes are kept in
-`DIR/internal.cow` and `DIR/microsd-<card>.cow` (one per card) and loaded next time. An overlay saved for a different
+`DIR/internal.cow` and `DIR/microsd-<card>.cow` (one per card) and loaded next time. After v0.2.0 the folder is made if it's
+missing; with v0.2.0, make it first, or nothing is saved. An overlay saved for a different
 base (another image, dump or layout) is refused rather than applied to the wrong data.
 
 A write to the boot area (physical sectors below 0x2000) raises a hardware warning: on a real player it would
@@ -93,8 +94,12 @@ So in the emulator, "switching off" has two meanings:
 * **Quitting** (Escape, closing the window, `quit` in a script, the end of `--until`): the firmware is cut off
   without saving, like a battery pulled. The next start rescans the library.
 
-To make the library pick up files changed on the host: start, then pull and reinsert the card (F8 twice). On a
-device a card change also clears the favourites.
+To make the library pick up files changed on the host: start, then pull and reinsert the card (F8 twice).
+
+> **Warning**
+> This deletes the favourites on that card, in the emulator's `--persist` folder as on a player
+> ([why](https://ap30.ensui.dev/firmware/storage_and_filesystems#why-favourites-vanish-after-a-microsd-swap)). To keep them, copy the
+> `--persist` folder first.
 
 Without `--persist` every start is a first start: the firmware formats the user volume and builds a new library.
 A card that is in from that first start is left alone by the first library scan, which covers the internal storage

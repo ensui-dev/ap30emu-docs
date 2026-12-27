@@ -44,7 +44,8 @@ left as it is until the DAC has been measured in more detail.
 PCM_SZC = 0 changes at once. So the first sound after power-up fades in from the reset volume (-60 dB), and a mute
 fades out instead of cutting off.
 
-Not modelled: the DAC's digital filters, Class H, PCM_AMUTE, the amplifier.
+Not modelled: the DAC's digital filters, Class H, the amplifier, and PCM_AMUTE, which mutes a channel after 8,192
+samples in a row of a constant +1, 0 or -1.
 
 Also not modelled: when USB power arrives, the player's output goes silent for about 4.5 seconds while the firmware
 plays on (measured by ear with MUNIX T24: 4.53 to 4.59 s, reaction time included). The cause is not known. Here the

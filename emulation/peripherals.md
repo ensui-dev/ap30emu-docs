@@ -51,5 +51,8 @@ headphones' play, next and previous buttons. `--bluetooth NAME` puts headphones 
   play is what `--wav` records. Nothing is encoded, and the sound doesn't stop at the jacks.
 * **The times are assumed:** ready 0.5 s after power-on, a scan result every 0.7 s, the scan over 8 s after the last
   one, 1.2 s to connect, 5 s until it gives up on a device that isn't there.
+* **Your own answers:** `bluetooth send` in an [input script](../guide/headless.md) makes the module send any bytes, up
+  to 48 a line, starting at the line's time (0.087 ms a byte): two lines a few milliseconds apart are a frame with a pause
+  in it. With `--bluetooth none` it says nothing else, so a script can play its whole part or stay silent.
 * Also assumed: a short acknowledgement after some commands, and the "disconnected" message when headphones are
   switched off.

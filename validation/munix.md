@@ -11,7 +11,7 @@ those device results.
 | T0 (keys) | keys, bit-band, reset | Function and Up through a script; SYSRESETREQ; the action survives in PMU_SYS_REG0 |
 | M2 | timers, watchdog, inter-core rounds | the rounds' results as on the device |
 | M3 | core B: start, mailbox, PD_HIGH, HIGHRAM | passes; READY, echo and restart times reported next to the device's |
-| M3B | DMA into core B's memory, core-B interrupt routing, audio ring placement | the tone plays unbroken from HIGHRAM1 (with core B's memory load), PMU-SRAM and SYSRAM0, at 48 and 88.2 kHz; read off the screen, as on the device: every DMA reach cell OK, the interrupt routing, and the copy times within and between SYSRAM0 and PMU-SRAM; no warning or underrun |
+| M3B | DMA into core B's memory, core-B interrupt routing, audio ring placement | the tone plays unbroken from HIGHRAM1 (with core B's memory load), PMU-SRAM and SYSRAM0, at 48 and 88.2 kHz; read off the screen, as on the device: every DMA reach cell OK, the interrupt routing, the copy times within and between SYSRAM0 and PMU-SRAM, and how much core B's load slows copies with HIGHRAM0 (after v0.2.0); no warning or underrun |
 | M4 | VOP and panel: bands, byte orders, frame times | the picture as on the device; frame times within 0.1 % |
 | M4D | DMA to the VOP, 200 MHz | DMA bands and patches drawn, no hardware warning; nine full-frame times (4.6-40 ms) within 0.1 % of the device, in fact within 2 µs |
 | M4N | panel refresh beat | tear drift 0.17 screen widths/s at 16.66 ms (device 0.19) |

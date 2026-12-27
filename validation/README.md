@@ -25,12 +25,16 @@ byte-identical audio output on the same run.
 | One pass of the memory integrity monitor, 113 KiB (MUNIX M11B) | 604 ms | 606 ms |
 | 176.4 kHz output (stock PLL setting) | 177 606 Hz | 177 606 Hz |
 | CS43198 audio stop phase (soft ramp + power-down) | 84 ms | 81 ms |
-| M2 inter-processor timings | IPC 718, notify 381, timer lateness 454 ticks | 726, 396, 489-500 ticks (1-9 % shorter) |
-| M3 core-B start-up (the device-tested image) | READY 35.1 µs, echo 41.3 µs, restart 296 µs | 36.2 µs, 42.2 µs, 295 µs |
-| JPEG cover decoding at 200 MHz, seven covers (MUNIX T16) | 92 / 206 / 506 / 149 / 116 / 276 / 309 ms | 96 / 215 / 526 / 154 / 123 / 287 / 321 ms (4-6 % shorter) |
+| M2 inter-processor timings | IPC 740, notify 395, timer lateness 468 ticks | 726, 396, 489-500 ticks (from 2 % longer to 6 % shorter) |
+| M3 core-B start-up (the device-tested image) | READY 33.3 µs, echo 41.9 µs, restart 302 µs | 36.2 µs, 42.2 µs, 295 µs |
+| JPEG cover decoding at 200 MHz, seven covers (MUNIX T16) | 94 / 208 / 507 / 149 / 119 / 278 / 310 ms | 96 / 215 / 526 / 154 / 123 / 287 / 321 ms (2-4 % shorter) |
 | Taken branches at 200 MHz, four forms, cycles each (MUNIX T10) | 4.00 / 4.24 / 4.00 / 6.00 | 3.99 / 4.25 / 4.01 / 5.98 |
 | Back-to-back peripheral stores, cycles each at 48 / 200 MHz (MUNIX T10) | 3.62 / 15.49 | 3.62 / 15.50 |
 | DMA copy of 4 KiB, SYSRAM0 to HIGHRAM1 and back (MUNIX M3B) | 215-231 µs | 225 / 226 µs |
+| The same while 192 kHz audio plays, SYSRAM0 to PMU-SRAM and back: two AHB masters / one (MUNIX M3B) | 46 / 67-72 µs | 47-49 / 63-67 µs |
+| The same within SYSRAM0 | 67-83 µs | 66-92 µs |
+| Display service: a full frame by DMA, the longest, and the rounds a second left for an idle loop (MUNIX T13) | 3 812 µs, 4 685 µs, 16.37 M | 3 817-3 837 µs, 4 685 µs, 16.33-16.39 M |
+| Direct drawing, the rounds left (MUNIX T13) | 10.41 M | 10.40-10.44 M |
 | SD PIO read, microSD (MUNIX M6B) | 10 800 KiB/s | 8 523 KiB/s (open) |
 | USB disk, one 512-byte packet per transfer (MUNIX M13A) | 32 µs a packet | about 105-130 µs (4.1 MB/s in all; open) |
 

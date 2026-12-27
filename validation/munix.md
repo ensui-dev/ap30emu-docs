@@ -11,7 +11,7 @@ those device results.
 | T0 (keys) | keys, bit-band, reset | Function and Up through a script; SYSRESETREQ; the action survives in PMU_SYS_REG0 |
 | M2 | timers, watchdog, inter-core rounds | the rounds' results as on the device |
 | M3 | core B: start, mailbox, PD_HIGH, HIGHRAM | passes; READY, echo and restart times reported next to the device's |
-| M3B | DMA into core B's memory, core-B interrupt routing, audio ring placement | the tone plays unbroken from HIGHRAM1 (with core B's memory load), PMU-SRAM and SYSRAM0, at 48 and 88.2 kHz; read off the screen: every DMA reach cell OK and the interrupt routing as modelled (these say nothing about the device); no warning or underrun (no device run yet) |
+| M3B | DMA into core B's memory, core-B interrupt routing, audio ring placement | the tone plays unbroken from HIGHRAM1 (with core B's memory load), PMU-SRAM and SYSRAM0, at 48 and 88.2 kHz; read off the screen, as on the device: every DMA reach cell OK, the interrupt routing, and the copy times within and between SYSRAM0 and PMU-SRAM; no warning or underrun |
 | M4 | VOP and panel: bands, byte orders, frame times | the picture as on the device; frame times within 0.1 % |
 | M4D | DMA to the VOP, 200 MHz | DMA bands and patches drawn, no hardware warning; nine full-frame times (4.6-40 ms) within 0.1 % of the device, in fact within 2 µs |
 | M4N | panel refresh beat | tear drift 0.17 screen widths/s at 16.66 ms (device 0.19) |
@@ -33,7 +33,7 @@ those device results.
 | T10 | the cost of each kind of access and branch, at 48 and 200 MHz | read off the screen: 34 rows against the device's, 19 within 0.07 cycles, the others within their known differences |
 | T11 | read rates of both storage devices by command size | read off the screen: 256 sectors per command within 1 % of the device, smaller commands at most 12 % slower and never quicker than the plain transfer (the device's driver slept in whole steps; later ones wake with the transfer's end) |
 | T12 | how often the inputs wake the CPU | read off the screen: 2 002 / 202 task switches per second in the two modes as on the device (4 042 / 442 from MUNIX 8930470 on, which sleeps through each ADC conversion; no device run yet); a turn of 12 detents each way, none lost |
-| T13 | the display service (full frames by DMA) against direct drawing | read off the screen: 60 fps in both modes, longest flush 4 790 µs (device 4 867), the service leaves more CPU than direct drawing |
+| T13 | the display service (full frames by DMA) against direct drawing | read off the screen: 60 fps in both modes, longest flush 4 685 µs (device 4 685), the CPU time each mode leaves as on the device |
 | T14 | core A's clock at 200, 100, 50 and 200 MHz while music plays | the tone plays on throughout; read off the screen: the free time follows the clock |
 | T15 | the power manager: screen off after 15 s, back with Power | the picture goes dark and comes back; the tone plays on |
 | T16 | JPEG covers from files, MP3 and FLAC tags | read off the screen: seven covers decoded at the device's sizes and scales, two kinds refused, times within 12 % of the device's (3-11 % shorter, with a newer build than the one the device ran). The check makes the pictures and needs Pillow |

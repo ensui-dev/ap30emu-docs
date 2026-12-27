@@ -25,7 +25,10 @@ Both cores are Cortex-M3 (ARMv7-M, no FPU, no DSP extensions), emulated by the e
   * instructions come through a prefetch of three words that fetches one word per cycle, or per two while the RAM's
     response-cycle bit is set. A taken branch costs 2 cycles plus its target's fetch, which waits for the one in
     progress; a not-taken one has fetched its target for nothing. Data in the RAM bank the code runs from takes
-    turns with the fetch, and waits one more cycle after one. Per taken branch at 200 MHz: 4.00 to 6.00 cycles, measured 3.99 to 5.98;
+    turns with the fetch, and waits one more cycle after one; a load there that does not directly follow another data
+    access also waits for the access the idle bank is making (1 cycle, 2 with the response-cycle bit; measured, that it
+    is a fetch is inferred): loads that each need the last one's result take 4.00 / 6.00 cycles at 48 / 200 MHz,
+    measured 4.12 / 5.90. Per taken branch at 200 MHz: 4.00 to 6.00 cycles, measured 3.99 to 5.98;
   * exception entry, return and tail-chaining as measured (an SVC in and out: 26 cycles at 48 MHz);
   * accesses across the bridge between the two cores' clock domains (core A to HIGHRAM, core B to the system RAMs
     and peripherals) cost 8 to 15 cycles depending on both clocks, as measured;
@@ -33,10 +36,11 @@ Both cores are Cortex-M3 (ARMv7-M, no FPU, no DSP extensions), emulated by the e
     peripheral store or read waits for it (T10: back-to-back UART stores 3.62 / 15.49 cycles each at 48 / 200 MHz,
     measured 3.62 / 15.50).
 
-  Still off: data in the bank the code runs from costs up to a quarter of a cycle more per access on the device, and an
-  interrupt's entry and return up to 5 cycles less at 48 MHz. Whole programs the device ran agree within about 9 %:
-  core-to-core messages 1-9 % faster than on the device, core B's start 3 %, JPEG cover decoding 4-6 %, a
-  drawing-heavy test page 6 % (more CPU time left over). Audio decoding by a third-party firmware, compared with its
+  Still off: stores to the bank the code runs from at 48 MHz, and loads in a row from it at 200 MHz, cost a quarter of a
+  cycle more each on the device, and an interrupt's entry and return up to 5 cycles less at 48 MHz. Whole programs the device ran agree within about 9 %:
+  core-to-core messages from 6 % faster than on the device to 2 % slower, core B's start 8 % faster, JPEG cover
+  decoding 2-4 %; a
+  drawing-heavy test page leaves as much CPU time over as on the device. Audio decoding by a third-party firmware, compared with its
   log from a player: 24-bit 48 kHz FLAC about 3 % faster than on the device, MP3, 16-bit and 96 kHz FLAC 8-9 %.
 
 ## Interpreter and JIT

@@ -61,7 +61,7 @@ Power wakes it, so a run whose pictures stop changing may just have a dark scree
 
 `--load-state FILE` starts from a saved state instead of power-on. Every time on the command line and in the input
 script then counts from the state's moment, so a script written for a fresh boot needs its times shifted. A loaded
-run continues bit for bit as the run that saved it: same picture, same audio, same instruction counts.
+run continues bit for bit as the run that saved it: same picture, same audio, same instruction counts. Another version of the emulator may refuse a saved state.
 
 ## Debugging
 

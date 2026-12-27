@@ -13,7 +13,7 @@ through MUNIX test images.
 | SAR-ADC | the key ladder on channel 1, battery voltage | |
 | PWM | backlight; duty is the off time, minimum on-pulse (measured) | |
 | UART | output to the log | input; the Bluetooth module |
-| DMAC1 / DMAC2 | DesignWare: linked lists, widths, all four transfer types, hardware handshake (I2S1, SD/MMC, VOP), interrupts; channels take turns on the bus by priority (reset priority = channel number, a tie to the lower number), and copies across the clock-domain bridge pay its crossing cost (a 4 KiB copy between SYSRAM0 and HIGHRAM1: 215-231 µs, measured 225 / 226 µs) | the slow-down of a DMA copy while a core loads the same RAM or an audio stream runs (MUNIX M3B: +20 and +100 µs) |
+| DMAC1 / DMAC2 | DesignWare: linked lists, widths, all four transfer types, hardware handshake (I2S1, SD/MMC, VOP), interrupts; channels take turns on the bus by priority (reset priority = channel number, a tie to the lower number), and copies across the clock-domain bridge pay its crossing cost (a 4 KiB copy between SYSRAM0 and HIGHRAM1: 215-231 µs, measured 225 / 226 µs); a word takes 2 cycles, or 3 when the read and the write share an AHB master or a RAM (measured, MUNIX M3B) | the slow-down of a DMA copy while core B loads HIGHRAM1 (MUNIX M3B: about 20 µs more for a 4 KiB copy to or from HIGHRAM1, 70 µs for HIGHRAM0) |
 | Mailbox | 4 channels each way, doorbell on the data write, IRQ 9 + channel; no status bit while core B is held or its clock gated (measured) | |
 | VOP | i8080 bus to the panel with the device's byte timing, FIFO, split modes | see [Display](display.md) |
 | SD/MMC hosts | DesignWare MSHC: registers, FIFO, PIO and DMA, card clock from the CRU | see [Storage](storage.md) |

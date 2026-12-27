@@ -46,6 +46,10 @@ fades out instead of cutting off.
 
 Not modelled: the DAC's digital filters, Class H, PCM_AMUTE, the amplifier.
 
+Also not modelled: when USB power arrives, the player's output goes silent for about 4.5 seconds while the firmware
+plays on (measured by ear with MUNIX T24: 4.53 to 4.59 s, reaction time included). The cause is not known. Here the
+sound continues.
+
 ## Core B's accelerators
 
 The official firmware's codecs run on core B and use three accelerators, modelled from their documented behaviour:

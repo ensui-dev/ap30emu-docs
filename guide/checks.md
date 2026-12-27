@@ -7,7 +7,7 @@ Three suites, from fast and self-contained to slow and image-dependent.
 Runs in seconds and needs nothing but the build tools; this is what CI runs.
 
 * **C unit tests:** storage (disk layers, FAT32, overlays), audio (PLL chain to sample rate, DAC level and mute,
-  RTC), panel (scan-out, tearing at the scan position, beat drift).
+  RTC), panel (scan-out, tearing at the scan position, beat drift), USB (the device controller and the built-in PC).
 * **Instruction tests:** assembled Thumb-2 programs with expected registers, flags and memory: IT blocks, branches,
   SVC, fault escalation, faults on a broken stack, alignment, NVIC priorities, BASEPRI / PRIMASK, tail-chaining,
   exclusives, the JIT's invalidation on self-modifying code, and regression tests for every CPU bug found so far.
@@ -42,6 +42,9 @@ Takes your own copy of an official image, never prints or stores its content, an
    With a C compiler, the signal also goes through `tests/apeenc.c` (a small APE encoder of our own) as APE level 5000
    over three frames, identical to the WAV, and as 24-bit APE at level 4000 in file version 3970, identical to the
    same signal as a 24-bit WAV.
+5. **Internal storage:** the tone also plays from the player's own storage, without a card.
+6. **USB:** in File Transfer the built-in PC finds the player and both of its drives; in USB Audio it finds the
+   player's USB audio chip instead, and leaving that mode works.
 
 Release differences are handled by the image's header date (for example, builds before 2026-08-19 have no
 first-boot language list). See [Official-firmware checks](../validation/official_firmware.md).

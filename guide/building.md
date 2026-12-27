@@ -26,6 +26,7 @@ The builds are not signed. On macOS, open it once with right-click → Open, or 
 | SDL3 (`libsdl3-dev` or your distribution's package) | window and sound | the window build only |
 | Python 3 | test harness | `make test`, `make check` |
 | `arm-none-eabi` binutils (`as`, `ld`, `objcopy`) | assembled instruction tests | `make test` |
+| `arm-none-eabi-gcc` | test programs written in C | some of `make test` (skipped without it) |
 | `flac`, `ffmpeg`, `lame` | test files for the codec checks | `make check-official` (skipped without them); `ffmpeg` also checks the APE test encoder in `make test` |
 
 The emulator has no other dependencies; the TOML reader, PNG and WAV writers, FAT32 formatter and JIT are its own

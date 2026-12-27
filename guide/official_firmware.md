@@ -40,7 +40,8 @@ copied into memory: file data is read from the host files on demand. In the firm
 "Update Library?" with a long press of A, select a file, long-press A to play. (The first long press on a file reads
 its tags; playback starts with the next.)
 
-`--sd FILE` uses a card image instead; `--export-sd FILE` writes the card as the firmware left it.
+`--sd FILE` uses a card image instead; `--export-sd FILE` writes the card as the firmware left it
+(headless runs only).
 
 ### Music on the internal storage: `--internal-dir`
 

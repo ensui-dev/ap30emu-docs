@@ -33,8 +33,9 @@ The window shows the panel at real time, maps keys to the AP30's buttons and pla
 
 ## Configuration
 
-Key bindings and start-up settings come from `ap30emu.toml` in the current folder, else
-`~/.config/ap30emu/config.toml` (Windows: `%APPDATA%\ap30emu\config.toml`), else the file given with `--config FILE`. Command-line options override the file.
+Key bindings and start-up settings come from one file: the one given with `--config FILE`, else `ap30emu.toml` in the
+current folder, else `~/.config/ap30emu/config.toml` (in `$XDG_CONFIG_HOME/ap30emu` if that is set; on Windows
+`%APPDATA%\ap30emu\config.toml`). Command-line options override the file.
 
 ```
 build/ap30emu --print-config > ap30emu.toml    # write the defaults, then edit

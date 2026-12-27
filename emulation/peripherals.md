@@ -3,6 +3,9 @@
 What each block does in the emulator. "TRM" = RKNanoD technical reference manual; "measured" = on an AP30, mostly
 through MUNIX test images.
 
+The software resets and clock gates of the blocks, and the DMA timing given here, came after v0.2.0: they need a build
+from the current source.
+
 | Block | Modelled | Not modelled |
 |---|---|---|
 | Boot loader | its hand-off: image checks (magic, header copy), section load, FW1 / FW2 choice and the slot marker; the vendor loader itself is never run | loader USB mode |
@@ -30,7 +33,7 @@ through MUNIX test images.
 | Part | Modelled |
 |---|---|
 | Panel controller | DCS command subset, addressing modes, scrolling, sleep, the scan-out with tearing ([Display](display.md)) |
-| Internal SD-NAND, microSD | SD 2.0 SDHC card model with read latency fitted to the device ([Storage](storage.md)) |
+| Internal SD-NAND, microSD | SD 2.0 card model, standard capacity for the internal one and SDHC for the microSD, with read latency fitted to the device ([Storage](storage.md)) |
 | CS43198 DAC | register model from the data sheet with the unit's reset values, volume, mute, supply switching ([Audio](audio.md)) |
 | RTC | PCF8563-class on I2C0, starts at the host's time |
 | Keys and wheel | ladder codes, power key, wheel encoder (one detent per step, each phase once, half a detent apart: up B then A, down A then B, resting at A = B; 20 ms per detent, or a script's slower turn; 12 detents per turn on the device; no contact bounce) |

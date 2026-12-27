@@ -30,22 +30,22 @@ those device results.
 | M11A | an app that corrupts memory on purpose, 7 ways | read off the screen: writes next to its own memory end the app; writes to kernel code, a task record and the vector table each reboot the player with the reason, and the music comes back; two writes nobody looks at go unnoticed: all as on the device |
 | M11B | WebAssembly apps in an interpreter | read off the screen: ten test cases end with the device's exit codes; the kill chord takes 1 001 ms (device 1 001); an app starts in 10.0-10.2 ms (device 10.4-12.3) |
 | M12B | a settings store in the last MiB of the settings partition, across power cuts | three cuts (`--power-cut`): in the first save, inside a record, between two saves; read off the screen: the store opens fresh after the first and OK after the others, sees the torn slots, counts the boots, keeps its settings and counter; the write guard refuses a probe below the area; every write inside the area |
-| T10 | the cost of each kind of access and branch, at 48 and 200 MHz | read off the screen: 34 rows against the device's, 19 within 0.07 cycles, the others within their known differences |
+| T10 | the cost of each kind of access and branch, at 48 and 200 MHz | read off the screen: 45 rows against the device's, each within 0.07 cycles or within the wider margin of a known difference |
 | T11 | read rates of both storage devices by command size | read off the screen: 256 sectors per command within 1 % of the device, smaller commands at most 12 % slower and never quicker than the plain transfer (the device's driver slept in whole steps; later ones wake with the transfer's end) |
 | T12 | how often the inputs wake the CPU | read off the screen: 2 002 / 202 task switches per second in the two modes as on the device (4 042 / 442 from MUNIX 8930470 on, which sleeps through each ADC conversion; no device run yet); a turn of 12 detents each way, none lost |
-| T13 | the display service (full frames by DMA) against direct drawing | read off the screen: 60 fps in both modes, longest flush 4 685 µs (device 4 685), the CPU time each mode leaves as on the device |
+| T13 | the display service (full frames by DMA) against direct drawing | read off the screen: 60 fps in both modes, longest flush 4 685 µs (device 4 685 and, in an earlier version, 4 867; the check accepts 4 600 to 4 900), the CPU time each mode leaves as on the device |
 | T14 | core A's clock at 200, 100, 50 and 200 MHz while music plays | the tone plays on throughout; read off the screen: the free time follows the clock |
 | T15 | the power manager: screen off after 15 s, back with Power | the picture goes dark and comes back; the tone plays on |
 | T16 | JPEG covers from files, MP3 and FLAC tags | read off the screen: seven covers decoded at the device's sizes and scales, two kinds refused, times within 12 % of the device's (3-11 % shorter, with a newer build than the one the device ran). The check makes the pictures and needs Pillow |
 | T17, T18, T19, T23 | the fonts, the UI's screens, its navigation, the UI as an app | the screens are drawn after each key, no reset, no hardware warning |
 | T20 | what the Bluetooth module sends by itself | the page comes up with all four rates; it receives nothing, as the module is not emulated |
-| T21 | the UI's two ways of redrawing, timed | read off the screen: the table is complete |
+| T21 | the UI's two ways of redrawing, timed | read off the screen: the table is complete. On the device the mean drawing times are 2-5 % longer than here, the flush times within about 1 %, the pixels per step equal |
 | T22 | measurements for tuning this emulator | read off the screen: the first pages are complete, no hardware warning but the known one for the 176.4 kHz clock |
 | M13A | the player as a read-only USB disk | the built-in PC finds and reads both disks, again after the cable was out; read off the screen: the controller's identification, FIFO and configuration registers as the device showed them |
-| Player preset | MUNIX's first complete player | the recording: a file whose pitch rises every half second plays in order; paused, reset by the input script and started again it goes on at the same place; silent after a power cut, which loses the RAM its settings are kept in (no device run yet) |
+| Player preset | MUNIX's first complete player | the recording: a file whose pitch rises every half second plays in order; paused, reset by the input script and started again it goes on at the same place; silent after a power cut, which loses the RAM its settings are kept in (this sequence has not been run on a device yet) |
 | Player preset, failing card | how the player copes with a bad card (from MUNIX f6b90aa on) | the recording: the rising file plays in order through three missing blocks and a card that is silent for 0.1 s, with at most 1.5 s of silence; the folder screen is back after the card falls silent, or is pulled, as a folder opens. The faults come from the [input script](../guide/headless.md); how a real card behaves then is not measured |
 
-T14, T15, T17, T18 and T20 to T23 have no recorded run on a player yet, and T19's has no times. Their checks show that the
+T14, T15, T17, T18, T20, T22 and T23 have no recorded run on a player yet, and T19's has no times. Their checks show that the
 images work in the emulator, not that their timing is the player's.
 
 Checks marked "read off the screen" read the text MUNIX draws with `tests/screentext.py`: the emulator's frame is

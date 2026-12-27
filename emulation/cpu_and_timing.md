@@ -25,7 +25,7 @@ Both cores are Cortex-M3 (ARMv7-M, no FPU, no DSP extensions), emulated by the e
   * instructions come through a prefetch of three words that fetches one word per cycle, or per two while the RAM's
     response-cycle bit is set. A taken branch costs 2 cycles plus its target's fetch, which waits for the one in
     progress; a not-taken one has fetched its target for nothing. Data in the RAM bank the code runs from takes
-    turns with the fetch, and waits one more cycle after one; a load there that does not directly follow another data
+    turns with the fetch, and waits one more cycle after one; after v0.2.0, a load there that does not directly follow another data
     access also waits for the access the idle bank is making (1 cycle, 2 with the response-cycle bit; measured, that it
     is a fetch is inferred): loads that each need the last one's result take 4.00 / 6.00 cycles at 48 / 200 MHz,
     measured 4.12 / 5.90. Per taken branch at 200 MHz: 4.00 to 6.00 cycles, measured 3.99 to 5.98;

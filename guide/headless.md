@@ -8,6 +8,8 @@ depend on host speed: the same image, script and options give the same frames an
 build/ap30emu IMAGE.IMG --headless --until 30s --input keys.txt --dump-frame 12s:menu.png --wav out.wav
 ```
 
+Without `--until`, a headless run stops after 10 seconds of emulated time.
+
 ## Input scripts
 
 `--input FILE` takes one command per line, times from the start of the run:
@@ -30,6 +32,8 @@ build/ap30emu IMAGE.IMG --headless --until 30s --input keys.txt --dump-frame 12s
 10s  quit
 ```
 
+`microsd bad_crc` and `microsd no_start` came after v0.2.0: they need a build from the current source.
+
 When the firmware powers the player off, the run ends with exit status 6. If the script presses Power or connects USB
 power later, the run goes on instead: the player stays off until then and starts again, as on the device. What the
 firmware wrote before shutting down is still on its storage, so one run can test a shutdown and what comes back after it:
@@ -43,9 +47,11 @@ firmware wrote before shutting down is still on its storage, so one run can test
 
 ## Output
 
+All of these except `--wav` and `--gpio-trace` need `--headless`.
+
 | Option | Writes |
 |---|---|
-| `--dump-frame T:FILE` | the panel picture (296×240 PNG) at emulated time T; repeatable |
+| `--dump-frame T:FILE` | the panel picture (296×240 PNG) at emulated time T; repeatable (up to 32 times in v0.2.0, without a limit after it) |
 | `--dump-on-exit FILE` | the panel picture when the run ends |
 | `--dump-every T:PREFIX` | a picture every T (`scan:` = at the end of every panel refresh) |
 | `--wav FILE` | the DAC output as 32-bit float stereo WAV at the I2S rate; a rate change starts `FILE-2.wav`, ... |
@@ -80,7 +86,10 @@ run continues bit for bit as the run that saved it: same picture, same audio, sa
 | `--ram-init random[:SEED]` | fill all RAM with noise at power-on, as a cold device has, instead of zeros: firmware that reads memory it never wrote behaves differently per seed (the same seed repeats exactly) |
 | `--power-cut DEV:N[b]` | cut the power after N sectors (N bytes with `b`) of write data to `internal` or `sd`, then power on again (see [Storage](../emulation/storage.md#writes-and-power-cuts)); repeatable |
 | `--power-cut-torn MODE` | what the sector in progress holds after a cut: `mix` (default), `old` or `ecc` (unreadable until written again) |
+| `--internal-write-busy US[:LONG:EVERY]` | how long the internal flash programs after a write command (default 250 µs), and LONG for every EVERY-th one; `755:94600:18` is what one AP30 measured; after v0.2.0 (see [Storage](../emulation/storage.md#writes-and-power-cuts)) |
 | `--no-tearing` | show panel memory directly instead of the scan-out |
+| `--dac-hp-detect J` | the jack wired to the DAC's headphone-detect pin: `none` (default), `3.5` or `4.4` |
+| `--jit-hot N` | translate a block after N arrivals (default 8; 1 = at once, for testing the JIT) |
 | `--quantum TIME` | longest slice one core runs ahead of the other (default 250 ns; larger values lose the official firmware's back-to-back mailbox messages and break playback) |
 
 ## Exit status
@@ -88,8 +97,8 @@ run continues bit for bit as the run that saved it: same picture, same audio, sa
 | Code | Meaning |
 |---|---|
 | 0 | the `--until` time was reached (or the script said `quit`) |
-| 1 | usage error |
-| 2 | image rejected (bad magic or header copy, as the boot loader would) |
+| 1 | usage error, or a file that is not an AP30 firmware image |
+| 2 | image rejected because the copy of its header differs, as the boot loader would |
 | 3 | hardware warning with `--strict` |
 | 4 | reset, with `--stop-on-reset` |
 | 5 | core A locked up or halted |

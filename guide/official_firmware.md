@@ -112,4 +112,7 @@ only. Opening Library takes the card in and scans it then; from then on every st
   PC's place ([Running: connect a real computer](running.md#connect-a-real-computer-usbip)). Without either, the
   cable is a charger.
   "USB Audio" in the same menu hands the cable to the player's USB audio chip, as on the device: the PC finds
-  `0bda:4a35`, and leaving with B brings the player's own port back. That chip's sound and Bluetooth are not emulated.
+  `0bda:4a35`, and leaving with B brings the player's own port back. With
+  `--usb-audio FILE.wav` (after v0.2.0) that PC plays a 48 kHz file through it.
+* Bluetooth (after v0.2.0): start with `--bluetooth "My headphones"` and choose them in the Bluetooth screen. The
+  music keeps coming out of the emulator's normal output ([details](../emulation/peripherals.md#bluetooth-module)).

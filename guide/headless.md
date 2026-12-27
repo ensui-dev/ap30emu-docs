@@ -24,8 +24,10 @@ Without `--until`, a headless run stops after 10 seconds of emulated time.
 4s   microsd hang     # the inserted card stops answering; `microsd ok`: it answers again
 4s   microsd bad_crc 3   # the next 3 data blocks read from it arrive damaged (CRC error; default 1)
 4s   microsd no_start 3  # ... or do not arrive at all (start-bit error): the transfer ends there
+4s   microsd swap     # with the slot empty: the next card put in is the --second-microsd one (after v0.2.0)
 5s   battery 3600     # battery voltage in mV from now on
 6s   battery 3300 60s # ... or a linear change from the current voltage over 60 s (10 ms steps)
+8s   bluetooth next   # a button on the headphones: play, next, previous; on / off switches them (after v0.2.0)
 7s   reset            # a system reset, as the watchdog's: RAM is kept
 8s   power_cut        # the supply fails and comes back at once: RAM is lost, the firmware boots anew
 9s   dump out.png     # the panel picture now
@@ -80,6 +82,9 @@ run continues bit for bit as the run that saved it: same picture, same audio, sa
 | `--trace-pc A[,A..]` | log registers, flags and IT state whenever a core reaches one of these addresses (up to 32) |
 | `--watch A[,A..]` | log every CPU or DMA store that changes one of these words, through any alias (core B's HIGHRAM0 at 0), and every CPU write to a device register at one of them (up to 16) |
 | `--usbip [ADDR:]PORT` | export the USB device over USB/IP; the run then keeps to wall time (see [Running](running.md#connect-a-real-computer-usbip)) |
+| `--second-microsd PATH` | another card, an image or a folder, for `microsd swap` (after v0.2.0) |
+| `--usb-audio FILE.wav` | with `--usb pc`: the PC plays this file (48 kHz) as soon as the player is in USB Audio mode (after v0.2.0) |
+| `--bluetooth NAME[=AA:BB:CC:DD:EE:FF]` | headphones in reach of the Bluetooth module, up to 6 (repeat the option); `none`: the module doesn't answer (after v0.2.0) |
 | `--trace-dev NAME[,NAME]` | log every register access to these devices (`usb`, `grf`, `mailbox`, ...) |
 | `--profile FILE` | sample both cores' PCs every 997 cycles of running (sleep is not sampled, so samples × 997 / clock = busy time) |
 | `--no-jit` | interpreter only |

@@ -7,7 +7,7 @@ Three suites, from fast and self-contained to slow and image-dependent.
 Runs in seconds and needs nothing but the build tools; this is what CI runs.
 
 * **C unit tests:** storage (disk layers, FAT32, overlays), audio (PLL chain to sample rate, DAC level and mute,
-  RTC), panel (scan-out, tearing at the scan position, beat drift), USB (the device controller and the built-in PC).
+  RTC), panel (scan-out, tearing at the scan position, beat drift), USB (the device controller and the built-in PC), the UART with the Bluetooth module and the USB audio chip.
 * **Instruction tests:** assembled Thumb-2 programs with expected registers, flags and memory: IT blocks, branches,
   SVC, fault escalation, faults on a broken stack, alignment, NVIC priorities, BASEPRI / PRIMASK, tail-chaining,
   exclusives, the JIT's invalidation on self-modifying code, and regression tests for every CPU bug found so far.
@@ -44,7 +44,8 @@ Takes your own copy of an official image, never prints or stores its content, an
    same signal as a 24-bit WAV.
 5. **Internal storage:** the tone also plays from the player's own storage, without a card.
 6. **USB:** in File Transfer the built-in PC finds the player and both of its drives; in USB Audio it finds the
-   player's USB audio chip instead, and leaving that mode works.
+   player's USB audio chip instead, plays a tone through it, and leaving that mode works.
+7. **Bluetooth:** the firmware finds, connects and loses a pair of headphones.
 
 Release differences are handled by the image's header date (for example, builds before 2026-08-19 have no
 first-boot language list). See [Official-firmware checks](../validation/official_firmware.md).

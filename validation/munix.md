@@ -38,7 +38,7 @@ those device results.
 | T15 | the power manager: screen off after 15 s, back with Power | the picture goes dark and comes back; the tone plays on |
 | T16 | JPEG covers from files, MP3 and FLAC tags | read off the screen: seven covers decoded at the device's sizes and scales, two kinds refused, times within 12 % of the device's (3-11 % shorter, with a newer build than the one the device ran). The check makes the pictures and needs Pillow |
 | T17, T18, T19, T23 | the fonts, the UI's screens, its navigation, the UI as an app | the screens are drawn after each key, no reset, no hardware warning |
-| T20 | what the Bluetooth module sends by itself | the page comes up with all four rates; it receives nothing, as the module is not emulated |
+| T20 | what the Bluetooth module sends by itself | the page comes up with all four rates. What the emulator's stand-in for the module sends is not checked |
 | T21 | the UI's two ways of redrawing, timed | read off the screen: the table is complete. On the device the mean drawing times are 2-5 % longer than here, the flush times within about 1 %, the pixels per step equal |
 | T22 | measurements for tuning this emulator | read off the screen: the first pages are complete, no hardware warning but the known one for the 176.4 kHz clock |
 | M13A | the player as a read-only USB disk | the built-in PC finds and reads both disks, again after the cable was out; read off the screen: the controller's identification, FIFO and configuration registers as the device showed them |

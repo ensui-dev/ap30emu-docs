@@ -15,7 +15,7 @@ from the current source.
 | GPIO | levels, directions, the AP30's lines (power hold, audio power and mute, jack detect, card detect) | interrupts other than those the firmware uses |
 | SAR-ADC | the key ladder on channel 1, battery voltage | |
 | PWM | backlight; duty is the off time, minimum on-pulse (measured) | |
-| UART | output to the log | input; the Bluetooth module |
+| UART | both directions (after v0.2.0): characters at the real rate from the clock tree, 32-byte FIFOs, trigger levels, character timeout, overrun, interrupts; output also goes to the log | DMA, flow control, parity and framing errors |
 | DMAC1 / DMAC2 | DesignWare: linked lists, widths, all four transfer types, hardware handshake (I2S1, SD/MMC, VOP), interrupts; channels take turns on the bus by priority (reset priority = channel number, a tie to the lower number), and copies across the clock-domain bridge pay its crossing cost (a 4 KiB copy between SYSRAM0 and HIGHRAM1: 215-231 µs, measured 225 / 226 µs); a word takes 2 cycles, or 3 when the read and the write share an AHB master or a RAM (measured, MUNIX M3B) | the slow-down of a DMA copy while core B loads HIGHRAM1 (MUNIX M3B: about 20 µs more for a 4 KiB copy to or from HIGHRAM1, 70 µs for HIGHRAM0) |
 | Mailbox | 4 channels each way, doorbell on the data write, IRQ 9 + channel; no status bit while core B is held or its clock gated (measured) | |
 | VOP | i8080 bus to the panel with the device's byte timing, FIFO, split modes | see [Display](display.md) |
@@ -26,7 +26,7 @@ from the current source.
 | ACODEC | the audio PLL (with the measured error of the stock 176.4 kHz setting), ADC side registers | the ACODEC's own DAC and headphone output (the AP30 uses the CS43198) |
 | Core-B accelerators | IMDCT36 and SYNTH (MP3), HIFIACC's FLAC, ALAC and APE filters, exact integer maths | HIFIACC's FFT and MAC functions (pass-through with a warning) |
 | USB OTG | device mode, slave (CPU moves the data): registers as read on the device, transfer counters 11 / 4 bits wide (2047 bytes, 15 packets per transfer), shared transmit FIFO with the device's fixed sizes, the request queue, SETUP / OUT / IN with NAK and STALL, bus reset and enumeration at the speed asked for, start-of-frame interrupts, suspend while the host is idle and 3 ms after a cable pull; a computer at the other end (`--usb pc`) or a real one over USB/IP | host mode, DMA, resume and remote wake-up, isochronous timing |
-| USB audio chip | the switch in the USB data lines: GPIO0_14 low hands the cable to the board's Realtek ALC5686, high takes it back. The RKNanoD sees an idle bus, the PC another device (`0bda:4a35`, as read from a player) | the chip runs its own firmware: no sound, no descriptors |
+| USB audio chip | the switch in the USB data lines: GPIO0_14 low hands the cable to the board's Realtek ALC5686, high takes it back. The RKNanoD sees an idle bus, the PC another device (`0bda:4a35`, as read from a player), which can play a 48 kHz WAV file through it (`--usb-audio`,after v0.2.0). GPIO0_12 high selects its output [inferred], the amplifier and mute pins act on it | descriptors, so no real computer over USB/IP; microphone, HID, volume |
 
 ## Board
 
@@ -38,3 +38,18 @@ from the current source.
 | RTC | PCF8563-class on I2C0, starts at the host's time |
 | Keys and wheel | ladder codes, power key, wheel encoder (one detent per step, each phase once, half a detent apart: up B then A, down A then B, resting at A = B; 20 ms per detent, or a script's slower turn; 12 detents per turn on the device; no contact bounce) |
 | Jacks | 3.5 mm detect on GPIO0_13 (measured); the 4.4 mm plug changes no input on the AP30 (measured) |
+
+## Bluetooth module
+
+After v0.2.0. The AP30's Bluetooth is a separate chip on UART1 with its own Bluetooth stack; the firmware sends it short
+text commands. The emulator has a stand-in for it that answers as described in the public AP30 documentation: ready
+message, scan with names and addresses, connect, reconnect, disconnect, status polls, stream on and off, and the
+headphones' play, next and previous buttons. `--bluetooth NAME` puts headphones in reach
+([options](../guide/headless.md)).
+
+* **No sound of its own.** The real module very likely digitises the player's analog output, so what headphones would
+  play is what `--wav` records. Nothing is encoded, and the sound doesn't stop at the jacks.
+* **The times are assumed:** ready 0.5 s after power-on, a scan result every 0.7 s, the scan over 8 s after the last
+  one, 1.2 s to connect, 5 s until it gives up on a device that isn't there.
+* Also assumed: a short acknowledgement after some commands, and the "disconnected" message when headphones are
+  switched off.

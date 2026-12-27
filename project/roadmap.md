@@ -9,7 +9,7 @@ Planned, roughly in order. Hardware facts the specifications don't cover are mea
 | DMA timing | a copy's slow-down while core B loads HIGHRAM1 (MUNIX M3B) |
 | microSD PIO rate | an explanation for the card's slower PIO reads on the device |
 | USB packet timing | where the device's time per packet goes (MUNIX M13A): the FIFO writes, the interrupt or the PC's next try |
-| Sound in USB audio mode | the USB audio chip's own firmware, which nothing here can run; its descriptors and output path are not documented well enough for a stand-in |
-| Bluetooth | the module's UART protocol |
+| USB audio with a real computer | the USB audio chip's descriptors, read from a player, and isochronous transfers over USB/IP |
+| Bluetooth timing | a recording of the module's UART on a player |
 
 Not planned: emulating the vendor boot loader (the emulator performs its hand-off directly).

@@ -13,10 +13,10 @@ if something goes wrong.
 | `the microSD folder: ...: No such file or directory` | `--sd-dir` needs an existing folder. An empty one gives an empty card |
 | `too small for an SD card image` | `--sd` takes an image of a whole card, not a single file. For a folder with music, use `--sd-dir` |
 | `--persist: cannot use the folder` | It can't be made or written to, or the name belongs to a file |
-| An error about `internal.cow.tmp` or `microsd-....cow.tmp` at the end of the run | v0.2.0 does not make the `--persist` folder, and only says so at the end: **nothing was saved**. Make the folder first (`mkdir -p DIR`). Later versions make it themselves |
+| An error about `internal.cow.tmp` or `microsd-....cow.tmp` at the end of the run | v0.2.0 and older do not make the `--persist` folder, and only say so at the end: **nothing was saved**. Make the folder first (`mkdir -p DIR`). v0.3.0 makes it itself |
 | An overlay is refused | The files in the `--persist` folder were saved with another image, card or folder. Use one `--persist` folder per image |
 | A saved state is refused | It belongs to another build, image, card or USB setting ([save states](running.md#save-states)) |
-| `unknown option` for an option described here | The page says "after v0.2.0" next to it: it needs a [build from source](building.md) |
+| `unknown option` for an option described here | The page says "since v0.3.0" next to it: get the [latest release](building.md#downloads) |
 
 ## No sound
 

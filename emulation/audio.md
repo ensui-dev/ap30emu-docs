@@ -71,7 +71,7 @@ decoder: median 0.8 LSB, at most 5.6 LSB.
 `--wav FILE` records the DAC output as 32-bit float stereo at the I2S rate (a new file per rate change); the window
 plays it through SDL3. Recorded output is exact even when the emulator runs slower than real time.
 
-`--i2s-wav FILE` (after v0.2.0) records one step earlier: the samples as the firmware sends them on I2S1, before the DAC's
+`--i2s-wav FILE` (since v0.3.0) records one step earlier: the samples as the firmware sends them on I2S1, before the DAC's
 volume, mute and ramps, bit for bit. Use it to measure an equaliser or to compare a decoder's output with the source file.
 With the equaliser off, the official 1.8.3 plays a 16-bit or 24-bit WAV file bit for bit, and joins two FLAC tracks without a
 missing or extra sample.

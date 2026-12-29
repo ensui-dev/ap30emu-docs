@@ -62,7 +62,7 @@ make SDL_STATIC=1 PKG_CONFIG_PATH="$PWD/sdl3/lib/pkgconfig"
 
 Linux runs `make test`; macOS and Windows run the C unit tests (`make test-c`) and the JIT tests
 (`tests/jit_smoke.py`, `tests/jit_loops.py`). A tag `vX.Y.Z` publishes the release, with the `CHANGELOG.md` section of
-that version as its notes; a tag with a suffix (`v0.2.0-rc1`) is marked as a pre-release.
+that version as its notes; a tag with a suffix (`v0.3.0-rc1`) is marked as a pre-release.
 
 ## Hosts
 

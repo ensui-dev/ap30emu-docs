@@ -9,7 +9,7 @@ The main kinds (the log names each with a short key, such as `vop-cmd-in-split-m
 
 | Area | Warnings |
 |---|---|
-| Clocks and memory | SRAM accessed above 150 MHz without its response cycles; a narrow write to a CRU register; an access to RAM the core cannot reach (gated or powered down); an access to a block whose bus clock is off (`clock-off-` and the block's name: a store is lost; after v0.2.0); the official firmware does that only to blocks it also holds in reset, which is a plain log line |
+| Clocks and memory | SRAM accessed above 150 MHz without its response cycles; a narrow write to a CRU register; an access to RAM the core cannot reach (gated or powered down); an access to a block whose bus clock is off (`clock-off-` and the block's name: a store is lost; since v0.3.0); the official firmware does that only to blocks it also holds in reset, which is a plain log line |
 | Timers, ADC | a timer's load value written while it runs; a timer enabled, or an ADC conversion started, with its clock off (it does not count, the conversion never ends) |
 | VOP and panel | the VOP reconfigured with words still waiting in the FIFO, or read with words queued (corrupts the transfer); a command store in a split mode (sends an extra command cycle); LCD pins not muxed; the panel addressed before it is ready, a command cut short, pixel data in a format other than 16 bpp (not modelled) |
 | DMA | registers written while a channel runs; a channel enabled while the controller is off; width or transfer-type mismatches; a transfer to RAM the controller cannot reach |
@@ -29,5 +29,5 @@ The main kinds (the log names each with a short key, such as `vop-cmd-in-split-m
 |---|---|---|
 | all | `acodec-pll-vco-range` when playing at 176.4 kHz | the stock PLL setting for that rate is outside the TRM's VCO range; it runs 0.68 % fast on the device |
 | V1.7.8, V1.8.3 | `dac-outfs-while-on` when High gain is chosen during playback | the firmware changes the DAC's full-scale setting (OUT_FS 11 to 01, a value the data sheet lists as reserved) with the headphone amp powered; the data sheet asks for the amp to be powered down first |
-| V1.8.3 | `clock-off-saradc` when it switches itself off (after v0.2.0) | the firmware still reads and sets up the ADC in its last 2 seconds, after turning that block's clock off; no harm seen |
+| V1.8.3 | `clock-off-saradc` when it switches itself off (since v0.3.0) | the firmware still reads and sets up the ADC in its last 2 seconds, after turning that block's clock off; no harm seen |
 | July 0.0.0 build | `sd-clock-too-fast` | that build raises the microSD's 50 MHz high-speed clock request to 80 MHz (75 MHz at some PLL settings); later builds use 50 MHz |

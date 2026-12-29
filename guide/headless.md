@@ -24,18 +24,18 @@ Without `--until`, a headless run stops after 10 seconds of emulated time.
 4s   microsd hang     # the inserted card stops answering; `microsd ok`: it answers again
 4s   microsd bad_crc 3   # the next 3 data blocks read from it arrive damaged (CRC error; default 1)
 4s   microsd no_start 3  # ... or do not arrive at all (start-bit error): the transfer ends there
-4s   microsd swap     # with the slot empty: the next card put in is the --second-microsd one (after v0.2.0)
+4s   microsd swap     # with the slot empty: the next card put in is the --second-microsd one (since v0.3.0)
 5s   battery 3600     # battery voltage in mV from now on
 6s   battery 3300 60s # ... or a linear change from the current voltage over 60 s (10 ms steps)
-8s   bluetooth next   # a button on the headphones: play, next, previous; on / off switches them (after v0.2.0)
-8s   bluetooth send CV1   # the Bluetooth module sends these bytes; \xNN for unprintable ones (after v0.2.0)
+8s   bluetooth next   # a button on the headphones: play, next, previous; on / off switches them (since v0.3.0)
+8s   bluetooth send CV1   # the Bluetooth module sends these bytes; \xNN for unprintable ones (since v0.3.0)
 7s   reset            # a system reset, as the watchdog's: RAM is kept
 8s   power_cut        # the supply fails and comes back at once: RAM is lost, the firmware boots anew
 9s   dump out.png     # the panel picture now
 10s  quit
 ```
 
-`microsd bad_crc` and `microsd no_start` came after v0.2.0: they need a build from the current source.
+`microsd bad_crc` and `microsd no_start` work since v0.3.0.
 
 When the firmware powers the player off, the run ends with exit status 6. If the script presses Power or connects USB
 power later, the run goes on instead: the player stays off until then and starts again, as on the device. What the
@@ -58,7 +58,7 @@ All of these except `--wav`, `--i2s-wav` and `--gpio-trace` need `--headless`.
 | `--dump-on-exit FILE` | the panel picture when the run ends |
 | `--dump-every T:PREFIX` | a picture every T (`scan:` = at the end of every panel refresh) |
 | `--wav FILE` | the DAC output as 32-bit float stereo WAV at the I2S rate; a rate change starts `FILE-2.wav`, ... |
-| `--i2s-wav FILE` | the samples as the firmware sends them to the DAC, bit for bit and before its volume, as 32-bit integer stereo WAV (16-bit samples sit in the upper half); a rate change starts `FILE-2.wav`, ... (after v0.2.0) |
+| `--i2s-wav FILE` | the samples as the firmware sends them to the DAC, bit for bit and before its volume, as 32-bit integer stereo WAV (16-bit samples sit in the upper half); a rate change starts `FILE-2.wav`, ... (since v0.3.0) |
 | `--gpio-trace FILE` | every GPIO output change with its time |
 | `--export-sd FILE`, `--export-emmc FILE` | at exit, the card or internal flash as the firmware left it (sparse raw image) |
 | `--gif FILE` | the screen as an animated GIF, 25 frames per emulated second, only the changed area per frame |
@@ -84,17 +84,17 @@ run continues bit for bit as the run that saved it: same picture, same audio, sa
 | `--trace-pc A[,A..]` | log registers, flags and IT state whenever a core reaches one of these addresses (up to 32) |
 | `--watch A[,A..]` | log every CPU or DMA store that changes one of these words, through any alias (core B's HIGHRAM0 at 0), and every CPU write to a device register at one of them (up to 16) |
 | `--usbip [ADDR:]PORT` | export the USB device over USB/IP; the run then keeps to wall time (see [Running](running.md#connect-a-real-computer-usbip)) |
-| `--second-microsd PATH` | another card, an image or a folder, for `microsd swap` (after v0.2.0) |
-| `--usb-audio FILE.wav` | with `--usb pc`: the PC plays this file (48 kHz) as soon as the player is in USB Audio mode (after v0.2.0) |
-| `--bluetooth NAME[=AA:BB:CC:DD:EE:FF]` | headphones in reach of the Bluetooth module, up to 6 (repeat the option); `none`: the module doesn't answer (after v0.2.0) |
+| `--second-microsd PATH` | another card, an image or a folder, for `microsd swap` (since v0.3.0) |
+| `--usb-audio FILE.wav` | with `--usb pc`: the PC plays this file (48 kHz) as soon as the player is in USB Audio mode (since v0.3.0) |
+| `--bluetooth NAME[=AA:BB:CC:DD:EE:FF]` | headphones in reach of the Bluetooth module, up to 6 (repeat the option); `none`: the module doesn't answer (since v0.3.0) |
 | `--trace-dev NAME[,NAME]` | log every register access to these devices (`usb`, `grf`, `mailbox`, ...) |
 | `--profile FILE` | sample both cores' PCs every 997 cycles of running (sleep is not sampled, so samples × 997 / clock = busy time) |
 | `--no-jit` | interpreter only |
 | `--ram-init random[:SEED]` | fill all RAM with noise at power-on, as a cold device has, instead of zeros: firmware that reads memory it never wrote behaves differently per seed (the same seed repeats exactly) |
 | `--power-cut DEV:N[b]` | cut the power after N sectors (N bytes with `b`) of write data to `internal` or `sd`, then power on again (see [Storage](../emulation/storage.md#writes-and-power-cuts)); repeatable |
 | `--power-cut-torn MODE` | what the sector in progress holds after a cut: `mix` (default), `old` or `ecc` (unreadable until written again) |
-| `--internal-write-busy US[:LONG:EVERY]` | how long the internal flash programs after a write command (default 250 µs), and LONG for every EVERY-th one; `755:94600:18` is what one AP30 measured; after v0.2.0 (see [Storage](../emulation/storage.md#writes-and-power-cuts)) |
-| `--rom-write ignore\|fault` | what a store to the boot ROM (core A, 0 to 0x3FFF) does: nothing, as on the AP30 (default), or a bus fault, to find stores through a null pointer; after v0.2.0 (see [Peripherals](../emulation/peripherals.md)) |
+| `--internal-write-busy US[:LONG:EVERY]` | how long the internal flash programs after a write command (default 250 µs), and LONG for every EVERY-th one; `755:94600:18` is what one AP30 measured; since v0.3.0 (see [Storage](../emulation/storage.md#writes-and-power-cuts)) |
+| `--rom-write ignore\|fault` | what a store to the boot ROM (core A, 0 to 0x3FFF) does: nothing, as on the AP30 (default), or a bus fault, to find stores through a null pointer; since v0.3.0 (see [Peripherals](../emulation/peripherals.md)) |
 | `--no-tearing` | show panel memory directly instead of the scan-out |
 | `--dac-hp-detect J` | the jack wired to the DAC's headphone-detect pin: `none` (default), `3.5` or `4.4` |
 | `--jit-hot N` | translate a block after N arrivals (default 8; 1 = at once, for testing the JIT) |
@@ -105,7 +105,7 @@ run continues bit for bit as the run that saved it: same picture, same audio, sa
 | Code | Meaning |
 |---|---|
 | 0 | the `--until` time was reached (or the script said `quit`) |
-| 1 | usage error, a file that is not an AP30 firmware image, or (after v0.2.0) the `--persist` folder can't be used or written |
+| 1 | usage error, a file that is not an AP30 firmware image, or (since v0.3.0) the `--persist` folder can't be used or written |
 | 2 | nothing for the boot loader to start: the image is rejected because the copy of its header differs, or the firmware restarted into loader USB mode or MaskROM mode |
 | 3 | hardware warning with `--strict` |
 | 4 | reset, with `--stop-on-reset` |

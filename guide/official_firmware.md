@@ -23,8 +23,8 @@ from factory defaults and formats its user volume on the first boot, as a new pl
 ## Keeping state: `--persist`
 
 Without `--persist`, everything the firmware writes is lost at exit. With `--persist DIR` the writes are kept in
-`DIR/internal.cow` and `DIR/microsd-<card>.cow` (one per card) and loaded next time. After v0.2.0 the folder is made if it's
-missing; with v0.2.0, make it first, or nothing is saved. An overlay saved for a different
+`DIR/internal.cow` and `DIR/microsd-<card>.cow` (one per card) and loaded next time. Since v0.3.0 the folder is made if it's
+missing; with v0.2.0 and older, make it first, or nothing is saved. An overlay saved for a different
 base (another image, dump or layout) is refused rather than applied to the wrong data.
 
 A write to the boot area (physical sectors below 0x2000) raises a hardware warning: on a real player it would
@@ -118,6 +118,6 @@ only. Opening Library takes the card in and scans it then; from then on every st
   cable is a charger.
   "USB Audio" in the same menu hands the cable to the player's USB audio chip, as on the device: the PC finds
   `0bda:4a35`, and leaving with B brings the player's own port back. With
-  `--usb-audio FILE.wav` (after v0.2.0) that PC plays a 48 kHz file through it.
-* Bluetooth (after v0.2.0): start with `--bluetooth "My headphones"` and choose them in the Bluetooth screen. The
+  `--usb-audio FILE.wav` (since v0.3.0) that PC plays a 48 kHz file through it.
+* Bluetooth (since v0.3.0): start with `--bluetooth "My headphones"` and choose them in the Bluetooth screen. The
   music keeps coming out of the emulator's normal output ([details](../emulation/peripherals.md#bluetooth-module)).

@@ -19,7 +19,7 @@ make            # build/ap30emu; with SDL3 found by pkg-config you get the windo
 More in [Building](building.md). The commands on this site say `build/ap30emu`, as after a build; with a download it is `./ap30emu`
 (`ap30emu.exe` on Windows).
 
-This site describes the current source. What the latest release does not have yet is marked "after v0.2.0" and needs a build from source.
+This site describes the latest release, v0.3.0. What came with it is marked "since v0.3.0": an older download does not have it.
 
 ## 2. Run a MUNIX test image
 

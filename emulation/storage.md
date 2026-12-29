@@ -70,7 +70,7 @@ a CMD25 of two sectors, CMD12, and reading them back, with the core at 48 MHz:
 | longest | 94.6-95.3 ms | 0.73 ms | 95.0 ms |
 | average | 5.3 ms over 100 saves, 6.2-6.5 ms over 200 to 1,370 | 0.63 ms | 5.8 ms over 100 saves |
 
-`--internal-write-busy US[:LONG:EVERY]` (after v0.2.0) sets this time: US microseconds after a write command, and LONG after every
+`--internal-write-busy US[:LONG:EVERY]` (since v0.3.0) sets this time: US microseconds after a write command, and LONG after every
 EVERY-th one from the start of the run. Use it to see what firmware does while a save takes 95 ms. On the device it is
 not known whether the long ones come at regular intervals. The microSD's write time is not measured.
 
@@ -86,7 +86,7 @@ At a cut every completed sector has landed, the sector in progress is torn as `-
 the transfer is lost. The machine then powers on again within the same run: RAM cleared (or noise with
 `--ram-init random`), the cards back to idle, the firmware booted anew, and the run goes on to `--until`. In `ecc` mode a read
 that reaches a torn sector gets R1 bit 19 (ERROR), no data, and the host's data timeout (TMOUT). After a CMD17 the card
-then takes the next command at once, also before that timeout (after v0.2.0); after a CMD18 it waits for CMD12. What the AP30's own
+then takes the next command at once, also before that timeout (since v0.3.0); after a CMD18 it waits for CMD12. What the AP30's own
 flash does after a failed CMD17 is not measured. The mark lasts across the power cycles of one run, not into the next
 run. A real card's flash translation layer can also disturb other
 sectors; that is not modelled.

@@ -3,21 +3,20 @@
 What each block does in the emulator. "TRM" = RKNanoD technical reference manual; "measured" = on an AP30, mostly
 through MUNIX test images.
 
-The software resets and clock gates of the blocks, and the DMA timing given here, came after v0.2.0: they need a build
-from the current source.
+The software resets and clock gates of the blocks, and the DMA timing given here, are in the emulator since v0.3.0.
 
 | Block | Modelled | Not modelled |
 |---|---|---|
 | Boot loader | its hand-off: image checks (magic, header copy), section load, FW1 / FW2 choice and the slot marker; the vendor loader itself is never run | loader USB mode |
-| Boot ROM | 16 KiB at address 0 for core A (core B sees HIGHRAM0 there). A store to it does nothing, a read past its end is a bus fault (measured, MUNIX T31). The log names such a store, often one through a null pointer; `--rom-write fault` makes it a bus fault instead. In v0.2.0 it always was one | its contents and code |
+| Boot ROM | 16 KiB at address 0 for core A (core B sees HIGHRAM0 there). A store to it does nothing, a read past its end is a bus fault (measured, MUNIX T31). The log names such a store, often one through a null pointer; `--rom-write fault` makes it a bus fault instead. Up to v0.2.0 it always was one | its contents and code |
 | CRU | PLLs (integer and fractional), lock time (measured: 328 reference cycles), slow mode, every divider the firmware uses; the software reset of each block: registers back to their reset values, whatever it was doing stops, stores are lost while it is held (the log says so once); the clock gate of each block: an access without the bus clock gives a hardware warning and a store is lost, timers, watchdog and DMA stand still, the ADC does not convert, audio and card clocks stop | the gates of whole bus branches, of the RAM banks in PD_LOGIC and of core A; the display controller, USB and accelerators stopping halfway; the resets of SRAM, boot ROM, bus matrix and core A |
 | GRF / PMU | SRAM response cycles, I2S0 routing, core status, PD_HIGH (core B's power domain): HIGHRAM lost across a power-down, any mailbox access with it down hangs the bus (measured) | |
 | TIMER, WDT, SysTick | as the TRM; watchdog reset | |
 | GPIO | levels, directions, the AP30's lines (power hold, audio power and mute, jack detect, card detect) | interrupts other than those the firmware uses |
 | SAR-ADC | the key ladder on channel 1, battery voltage | |
 | PWM | backlight; duty is the off time, minimum on-pulse (measured) | |
-| UART | both directions (after v0.2.0): characters at the real rate from the clock tree, 32-byte FIFOs, trigger levels, character timeout, overrun, interrupts; output also goes to the log | DMA, flow control, parity and framing errors |
-| DMAC1 / DMAC2 | DesignWare: linked lists, widths, all four transfer types, hardware handshake (I2S1, SD/MMC, VOP), interrupts; channels take turns on the bus by priority (reset priority = channel number, a tie to the lower number), and copies across the clock-domain bridge pay its crossing cost (a 4 KiB copy between SYSRAM0 and HIGHRAM1: 215-231 µs, measured 225 / 226 µs); a word takes 2 cycles, or 3 when the read and the write share an AHB master or a RAM (measured, MUNIX M3B); a memory copy is held up while core B runs code from one of its two RAMs (after v0.2.0; 4 KiB with HIGHRAM0: 277-316 µs, measured 270-309 µs) | the smaller slow-down from core B's data accesses (MUNIX M3B: about 20 µs more for a 4 KiB copy with HIGHRAM1); what a copy costs core B |
+| UART | both directions (since v0.3.0): characters at the real rate from the clock tree, 32-byte FIFOs, trigger levels, character timeout, overrun, interrupts; output also goes to the log | DMA, flow control, parity and framing errors |
+| DMAC1 / DMAC2 | DesignWare: linked lists, widths, all four transfer types, hardware handshake (I2S1, SD/MMC, VOP), interrupts; channels take turns on the bus by priority (reset priority = channel number, a tie to the lower number), and copies across the clock-domain bridge pay its crossing cost (a 4 KiB copy between SYSRAM0 and HIGHRAM1: 215-231 µs, measured 225 / 226 µs); a word takes 2 cycles, or 3 when the read and the write share an AHB master or a RAM (measured, MUNIX M3B); a memory copy is held up while core B runs code from one of its two RAMs (since v0.3.0; 4 KiB with HIGHRAM0: 277-316 µs, measured 270-309 µs) | the smaller slow-down from core B's data accesses (MUNIX M3B: about 20 µs more for a 4 KiB copy with HIGHRAM1); what a copy costs core B |
 | Mailbox | 4 channels each way, doorbell on the data write, IRQ 9 + channel; no status bit while core B is held or its clock gated (measured) | |
 | VOP | i8080 bus to the panel with the device's byte timing, FIFO, split modes | see [Display](display.md) |
 | SD/MMC hosts | DesignWare MSHC: registers, FIFO, PIO and DMA, card clock from the CRU | see [Storage](storage.md) |
@@ -27,7 +26,7 @@ from the current source.
 | ACODEC | the audio PLL (with the measured error of the stock 176.4 kHz setting), ADC side registers | the ACODEC's own DAC and headphone output (the AP30 uses the CS43198) |
 | Core-B accelerators | IMDCT36 and SYNTH (MP3), HIFIACC's FLAC, ALAC and APE filters, exact integer maths | HIFIACC's FFT and MAC functions (pass-through with a warning) |
 | USB OTG | device mode, slave (CPU moves the data): registers as read on the device, transfer counters 11 / 4 bits wide (2047 bytes, 15 packets per transfer), shared transmit FIFO with the device's fixed sizes, the request queue, SETUP / OUT / IN with NAK and STALL, bus reset and enumeration at the speed asked for, start-of-frame interrupts, suspend while the host is idle and 3 ms after a cable pull; a computer at the other end (`--usb pc`) or a real one over USB/IP | host mode, DMA, resume and remote wake-up, isochronous timing |
-| USB audio chip | the switch in the USB data lines: GPIO0_14 low hands the cable to the board's Realtek ALC5686, high takes it back. The RKNanoD sees an idle bus, the PC another device (`0bda:4a35`, as read from a player), which can play a 48 kHz WAV file through it (`--usb-audio`, after v0.2.0). GPIO0_12 high selects its output [inferred], the amplifier and mute pins act on it | descriptors, so no real computer over USB/IP; microphone, HID, volume |
+| USB audio chip | the switch in the USB data lines: GPIO0_14 low hands the cable to the board's Realtek ALC5686, high takes it back. The RKNanoD sees an idle bus, the PC another device (`0bda:4a35`, as read from a player), which can play a 48 kHz WAV file through it (`--usb-audio`, since v0.3.0). GPIO0_12 high selects its output [inferred], the amplifier and mute pins act on it | descriptors, so no real computer over USB/IP; microphone, HID, volume |
 
 ## Board
 
@@ -42,7 +41,7 @@ from the current source.
 
 ## Bluetooth module
 
-After v0.2.0. The AP30's Bluetooth is a separate chip on UART1 with its own Bluetooth stack; the firmware sends it short
+Since v0.3.0. The AP30's Bluetooth is a separate chip on UART1 with its own Bluetooth stack; the firmware sends it short
 text commands. The emulator has a stand-in for it that answers as described in the public AP30 documentation: ready
 message, scan with names and addresses, connect, reconnect, disconnect, status polls, stream on and off, and the
 headphones' play, next and previous buttons. `--bluetooth NAME` puts headphones in reach

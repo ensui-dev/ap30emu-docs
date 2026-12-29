@@ -10,7 +10,7 @@ player, and see at once whether something changed. How to write one is explained
 
 | Put this | Here | Image that uses it |
 |---|---|---|
-| a theme, `*.mthm` | `card/MUNIX/THEMES/` | the player, `AP30PLAY.IMG` |
+| a theme, `*.mthm` | `card/MUNIX/THEMES/` | the player up to MUNIX `87ae156`; later players have their own look and can't use theme files |
 | an app, `*.mapp` | `card/APPS/` | the launcher, `M10B.IMG` |
 | music | `card/MUSIC/` | both |
 
@@ -19,7 +19,7 @@ folder itself is never written to.
 
 ## A script for a theme
 
-`theme.txt`, for a player without saved settings and one theme on the card:
+`theme.txt`, for a player up to MUNIX `87ae156` without saved settings and one theme on the card:
 
 ```
 2s    tap up          # Settings is the last row of the menu

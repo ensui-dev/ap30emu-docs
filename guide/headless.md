@@ -50,7 +50,7 @@ firmware wrote before shutting down is still on its storage, so one run can test
 
 ## Output
 
-All of these except `--wav` and `--gpio-trace` need `--headless`.
+All of these except `--wav`, `--i2s-wav` and `--gpio-trace` need `--headless`.
 
 | Option | Writes |
 |---|---|
@@ -58,6 +58,7 @@ All of these except `--wav` and `--gpio-trace` need `--headless`.
 | `--dump-on-exit FILE` | the panel picture when the run ends |
 | `--dump-every T:PREFIX` | a picture every T (`scan:` = at the end of every panel refresh) |
 | `--wav FILE` | the DAC output as 32-bit float stereo WAV at the I2S rate; a rate change starts `FILE-2.wav`, ... |
+| `--i2s-wav FILE` | the samples as the firmware sends them to the DAC, bit for bit and before its volume, as 32-bit integer stereo WAV (16-bit samples sit in the upper half); a rate change starts `FILE-2.wav`, ... (after v0.2.0) |
 | `--gpio-trace FILE` | every GPIO output change with its time |
 | `--export-sd FILE`, `--export-emmc FILE` | at exit, the card or internal flash as the firmware left it (sparse raw image) |
 | `--gif FILE` | the screen as an animated GIF, 25 frames per emulated second, only the changed area per frame |

@@ -94,6 +94,7 @@ run continues bit for bit as the run that saved it: same picture, same audio, sa
 | `--power-cut DEV:N[b]` | cut the power after N sectors (N bytes with `b`) of write data to `internal` or `sd`, then power on again (see [Storage](../emulation/storage.md#writes-and-power-cuts)); repeatable |
 | `--power-cut-torn MODE` | what the sector in progress holds after a cut: `mix` (default), `old` or `ecc` (unreadable until written again) |
 | `--internal-write-busy US[:LONG:EVERY]` | how long the internal flash programs after a write command (default 250 µs), and LONG for every EVERY-th one; `755:94600:18` is what one AP30 measured; after v0.2.0 (see [Storage](../emulation/storage.md#writes-and-power-cuts)) |
+| `--rom-write ignore\|fault` | what a store to the boot ROM (core A, 0 to 0x3FFF) does: nothing, as on the AP30 (default), or a bus fault, to find stores through a null pointer; after v0.2.0 (see [Peripherals](../emulation/peripherals.md)) |
 | `--no-tearing` | show panel memory directly instead of the scan-out |
 | `--dac-hp-detect J` | the jack wired to the DAC's headphone-detect pin: `none` (default), `3.5` or `4.4` |
 | `--jit-hot N` | translate a block after N arrivals (default 8; 1 = at once, for testing the JIT) |

@@ -94,7 +94,10 @@ run continues bit for bit as the run that saved it: same picture, same audio, sa
 | `--power-cut DEV:N[b]` | cut the power after N sectors (N bytes with `b`) of write data to `internal` or `sd`, then power on again (see [Storage](../emulation/storage.md#writes-and-power-cuts)); repeatable |
 | `--power-cut-torn MODE` | what the sector in progress holds after a cut: `mix` (default), `old` or `ecc` (unreadable until written again) |
 | `--internal-write-busy US[:LONG:EVERY]` | how long the internal flash programs after a write command (default 250 µs), and LONG for every EVERY-th one; `755:94600:18` is what one AP30 measured; since v0.3.0 (see [Storage](../emulation/storage.md#writes-and-power-cuts)) |
-| `--rom-write ignore\|fault` | what a store to the boot ROM (core A, 0 to 0x3FFF) does: nothing, as on the AP30 (default), or a bus fault, to find stores through a null pointer; since v0.3.0 (see [Peripherals](../emulation/peripherals.md)) |
+| `--rom-write ignore\|fault\|stop` | what a store to the boot ROM (core A, 0 to 0x3FFF) does: nothing, as on the AP30 (default), or a bus fault, to find stores through a null pointer; since v0.3.0 (see [Peripherals](../emulation/peripherals.md)). `stop` (after v0.3.0) ends the run there with the registers, exit 3 |
+| `--dwt on\|off` | the cores' data watchpoints: on, as on the AP30 (default), or a chip without them; after v0.3.0 (see [CPU and timing](../emulation/cpu_and_timing.md#watchpoints-and-late-bus-faults)) |
+| `--dwt-delay N` | cycles from a buffered store to its watchpoint's exception (default 2); after v0.3.0 |
+| `--late-bus-faults N` | cycles from a buffered store to its bus fault (default 5); `off`: at once and with its address, to find the place; after v0.3.0 |
 | `--no-tearing` | show panel memory directly instead of the scan-out |
 | `--dac-hp-detect J` | the jack wired to the DAC's headphone-detect pin: `none` (default), `3.5` or `4.4` |
 | `--jit-hot N` | translate a block after N arrivals (default 8; 1 = at once, for testing the JIT) |
@@ -107,7 +110,7 @@ run continues bit for bit as the run that saved it: same picture, same audio, sa
 | 0 | the `--until` time was reached (or the script said `quit`) |
 | 1 | usage error, a file that is not an AP30 firmware image, or (since v0.3.0) the `--persist` folder can't be used or written |
 | 2 | nothing for the boot loader to start: the image is rejected because the copy of its header differs, or the firmware restarted into loader USB mode or MaskROM mode |
-| 3 | hardware warning with `--strict` |
+| 3 | hardware warning with `--strict`, or a store to the boot ROM with `--rom-write stop` (after v0.3.0) |
 | 4 | reset, with `--stop-on-reset` |
 | 5 | core A locked up or halted |
 | 6 | powered off (the firmware released its power hold) and nothing later in the script starts the player again |

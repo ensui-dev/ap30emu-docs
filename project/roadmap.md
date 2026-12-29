@@ -24,7 +24,8 @@ Hardware facts the specifications don't cover are measured with a MUNIX test ima
 
 | Item | Needs |
 |---|---|
-| Late bus faults | a store to an address that doesn't exist is normally reported a few instructions later on the player, without the address (measured, MUNIX T31); the emulator reports it at once |
+| Watchpoints | done after v0.3.0 for core A as measured (MUNIX T32), with late bus faults; still to measure: core B, comparing data values, a load or a barrier behind the store, other clocks |
+| Late arrival | an interrupt that comes while another exception is entered goes first on a Cortex-M3; the emulator does this only for watchpoints and late bus faults |
 | Core-B start-up timing | MUNIX T10's split: core B's set-up as measured at 48 and 100 MHz (45 and 21.5 µs), 15.5 µs emulated against 17.5 µs at 200 MHz |
 | Per-instruction cycle costs | the rest of the cost of data in the bank the code runs from (MUNIX T10 B3, H7); interrupt entry and return at 48 MHz (T10 C2, D) |
 | DMA timing | the smaller part of a copy's slow-down by core B, from its data accesses (MUNIX M3B; the larger part, from its code, is in since v0.3.0) |

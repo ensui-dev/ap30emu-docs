@@ -10,6 +10,7 @@ The main kinds (the log names each with a short key, such as `vop-cmd-in-split-m
 | Area | Warnings |
 |---|---|
 | Clocks and memory | SRAM accessed above 150 MHz without its response cycles; a narrow write to a CRU register; an access to RAM the core cannot reach (gated or powered down); an access to a block whose bus clock is off (`clock-off-` and the block's name: a store is lost; since v0.3.0); the official firmware does that almost only to blocks it also holds in reset, which is a plain log line (the exception is below) |
+| Watchpoints | (after v0.3.0) a DWT register used with DEMCR.TRCENA off or written with less than a word; a comparator function that needs trace or trigger outputs, which the chip doesn't have; an address that is not a multiple of its range |
 | Timers, ADC | a timer's load value written while it runs; a timer enabled, or an ADC conversion started, with its clock off (it does not count, the conversion never ends) |
 | VOP and panel | the VOP reconfigured with words still waiting in the FIFO, or read with words queued (corrupts the transfer); a command store in a split mode (sends an extra command cycle); LCD pins not muxed; the panel addressed before it is ready, a command cut short, pixel data in a format other than 16 bpp (not modelled) |
 | DMA | registers written while a channel runs; a channel enabled while the controller is off; width or transfer-type mismatches; a transfer to RAM the controller cannot reach |

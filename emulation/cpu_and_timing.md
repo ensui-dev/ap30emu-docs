@@ -6,6 +6,8 @@ Both cores are Cortex-M3 (ARMv7-M, no FPU, no DSP extensions), emulated by the e
 
 * **Exception model:** NVIC with priorities, BASEPRI, PRIMASK, tail-chaining, PSP / MSP, stack alignment, fault
   escalation, SysTick, SCB. Local exclusive monitor only: the RKNanoD has no global monitor (measured on a device).
+* **Watchpoints** (after v0.3.0): the data watchpoint unit (DWT) with four comparators, and the DebugMonitor exception, see
+  [below](#watchpoints-and-late-bus-faults).
 * **Address maps:** each core has its own; core B sees its HIGHRAM bank aliased at 0. Bit-band is modelled for the
   peripheral window (wired, not yet confirmed on a device).
 * **Cycle accounting:** per-instruction costs fitted to a table of access costs measured on a device with a MUNIX
@@ -88,3 +90,37 @@ Playback costs more per emulated second than the menus, since core B decodes whi
 32-bit data processing and the long multiplies inline as well, 10.8 G with more IT blocks inline. Most of the rest is
 the cost of switching between the two cores every 250 ns while both run. With the instruction fetch unit modelled and
 blocks that finish their own time slices, 10 s take 31.4 G, about 7 s of wall time on a 2017 laptop.
+
+## Watchpoints and late bus faults
+
+In the emulator after v0.3.0. A store through a null pointer goes to the boot ROM, and the chip ignores it. The cores have no
+memory protection unit, but they do have the Cortex-M3's data watchpoints: firmware can watch the ROM's 16 KiB and
+get an exception for each store. The unit is off after a start, so firmware that doesn't switch it on (the official one)
+notices nothing.
+
+| | On the device (core A, MUNIX T32) | In the emulator |
+|---|---|---|
+| Unit | DWT_CTRL 0x4F000000: four comparators, no trace, trigger outputs or counters; ranges up to 2^15 bytes | the same; core B is taken to have the same unit |
+| What is caught | stores of every size, loads, with and without privilege, also with BASEPRI set | the same, and instruction addresses, as the ARMv7-M manual describes them |
+| When | 1 instruction behind the access; 3 behind a store that goes through the write buffer | the same: 2 cycles behind a buffered store (`--dwt-delay`) |
+| With PRIMASK set | the event is lost; only the comparator's MATCHED bit tells | the same |
+| Cost | none | none; a watched range in RAM that is in heavy use makes the emulator itself slower |
+| After a reset | off; the address is kept | the same |
+
+DMA and the other core's accesses aren't watched. Not modelled: comparing data values (not known whether the chip has it;
+the bit reads as 0), and single steps by a monitor. A register access with DEMCR.TRCENA off, or a setting the manual
+calls unpredictable, gives a hardware warning.
+
+A buffered store to an address that doesn't exist ends in a bus fault some instructions later: 6 `adds` on the device, but
+already the next instruction if that is a divide, so the delay is one of cycles. The emulator takes 5 (`--late-bus-faults`).
+The fault is imprecise: BFAR isn't valid and the return address isn't the store's. To find the place, use
+`--late-bus-faults off`, or set ACTLR.DISDEFWBUF in the firmware.
+
+An event that comes while another exception is being entered goes first (the manual's late arrival). The emulator does this for
+these two events only, not yet for interrupts.
+
+### Finding a null pointer
+
+* **Any firmware:** the log names each store to the boot ROM with its address in the code. `--rom-write stop` ends the run there.
+* **Firmware with its own watch:** it works as on the player. The log also says `watchpoint 0: store at 0x00000000 by pc ...`.
+* **How would it behave without the unit?** `--dwt off`.

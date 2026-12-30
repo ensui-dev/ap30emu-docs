@@ -57,22 +57,53 @@ Both hosts write as the chip does: CMD24 / CMD25 with the CMD register's read_wr
 FIFO by PIO or DMA, ended by CMD12 or the host's auto stop. After the data the card programs: STATUS data_busy (bit 9)
 stays set and CMD13 reports state prg with READY_FOR_DATA clear, then the card returns to tran and the host signals
 data transfer over. A data command whose read_write bit disagrees with the card moves no data and ends with a data
-timeout or a data CRC error (hardware warning `sd-cmd-direction`). By default
-the emulator holds the card busy for 250 µs after a write command's last block. It does not pause between the
+timeout or a data CRC error (hardware warning `sd-cmd-direction`). The emulator
+holds the card busy after a write command's last block, for the times below. It does not pause between the
 blocks of a CMD25. A CMD12 or a controller reset does not end the programming.
 
-The internal flash of a real AP30 is slower, and now and then much slower. MUNIX M12b timed single saves, each
-a CMD25 of two sectors, CMD12, and reading them back, with the core at 48 MHz:
+### Write times
+
+After v0.3.0 the defaults are measured ones; up to v0.3.0 both were 250 µs.
+
+**microSD: 950 µs after each write command, and 26.2 ms for one in 5,000.** Fitted to MUNIX T25, one run with one 512 GB card. The
+same image in the emulator, average time per write in µs (the image copies with the processor, about 46 µs a sector):
+
+| Sectors per write | AP30, average (fastest) | Emulator |
+|---|---|---|
+| 1 | 1,729 (918) | 1,067 |
+| 8 | 1,428 (1,051) | 1,438 |
+| 32 | 2,100 (2,057) | 2,501 |
+| 128 | 7,013 (6,922) | 6,894 (calculated) |
+| 2 MiB in writes of 8 | 824 ms in all | 812 ms |
+
+On the player the programming time doesn't grow with the size, so one value serves for all. Single sectors match the player's
+fastest writes, not its average. The 26.2 ms is the longest of about 5,000 writes; how often such pauses come is a guess from that one.
+Other cards differ.
+
+**Internal flash: 755 µs after each write command.** MUNIX M12b timed single saves, each a CMD25 of two sectors, CMD12, and
+reading them back, with the core at 48 MHz:
 
 | | AP30 | Emulator, default | `--internal-write-busy 755:94600:18` |
 |---|---|---|---|
-| fastest | 1.13-1.14 ms | 0.63 ms | 1.13 ms |
-| longest | 94.6-95.3 ms | 0.73 ms | 95.0 ms |
-| average | 5.3 ms over 100 saves, 6.2-6.5 ms over 200 to 1,370 | 0.63 ms | 5.8 ms over 100 saves |
+| fastest | 1.13-1.14 ms | 1.13 ms | 1.13 ms |
+| longest | 94.6-95.3 ms | 1.2 ms | 95.0 ms |
+| average | 5.3 ms over 100 saves, 6.2-6.5 ms over 200 to 1,370 | 1.13 ms | 5.8 ms over 100 saves |
 
-`--internal-write-busy US[:LONG:EVERY]` (since v0.3.0) sets this time: US microseconds after a write command, and LONG after every
-EVERY-th one from the start of the run. Use it to see what firmware does while a save takes 95 ms. On the device it is
-not known whether the long ones come at regular intervals. The microSD's write time is not measured.
+The pauses of 95 ms are not in the default. They were seen with saves that rewrite the same few sectors; whether other writes
+pause as often isn't measured. The official firmware makes about 3,400 small writes at its first start on an empty flash: with a
+pause in every 18th that start would take 23 s, without 5 s.
+
+### Slow writes for tests
+
+`--sd-write-busy US[+PER][:LONG:EVERY[:SEED]]` and `--internal-write-busy` with the same values (in v0.3.0 only the latter, without PER and
+SEED): US microseconds after a write command, PER more for each sector, and LONG instead for every EVERY-th command from the
+start of the run. With SEED the long ones come at random, once in EVERY on average; the same seed repeats exactly.
+In an input script `microsd write_pause 95ms` makes the next write take that long, once: for a pause at a chosen moment.
+
+Use them to see what firmware does while a card is busy, without changing the firmware. As a check: MUNIX T33 writes to
+the card beside a 192 kHz / 24 bit song and can add 95 ms to every 50th write itself. That gives 102 gaps in the sound; with the image's pauses
+off and `--sd-write-busy 950:95950:50` there are 103. An SDXC card may be busy for up to 500 ms (SD Physical Layer specification,
+4.6.2.2), so firmware should stand that too.
 
 Written sectors go to the disk's overlay (see below). Three options help when testing what firmware writes:
 

@@ -9,7 +9,7 @@ Roughly in order; none of these is in the emulator yet.
 
 | Item | What it is for |
 |---|---|
-| Storage timing as on the player by default | Writes to the internal flash and the microSD card take as long as on an AP30, with the rare long ones. Today only on request, and for the internal flash only ([`--internal-write-busy`](../emulation/storage.md#writes-and-power-cuts)). Some values need measurements on a player first |
+| Storage timing as on the player by default | Write times are in after v0.3.0 ([measured values](../emulation/storage.md#write-times)). Still to measure on a player: how often long pauses come, large writes to the internal flash, and how fast a card reads what was just written |
 | Every timing adjustable | One list of all timings with where each value comes from; change one, a group, or pick a preset such as a slow card, also in the middle of a run. A run that isn't on the player's timing says so |
 | Debugging with GDB | Breakpoints and watchpoints on both cores, function names in the log |
 | Scripts that wait and judge | Wait for a text, a picture or a still screen instead of a fixed time; a pass or fail result for CI; record a session in the window and play it back exactly |

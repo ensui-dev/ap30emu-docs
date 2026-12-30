@@ -13,7 +13,7 @@ Roughly in order; none of these is in the emulator yet.
 | Every timing adjustable | The table, groups, presets and changes during a run are in after v0.3.0 ([Timings](../guide/timing.md)). Still to come: the timings of memory, DMA, display bus and USB packets, and slow changes over a time |
 | Debugging with GDB | Breakpoints and watchpoints on both cores, function names in the log |
 | Scripts that wait and judge | Wait for a text, a picture or a still screen instead of a fixed time; a pass or fail result for CI; record a session in the window and play it back exactly |
-| Is it my computer or my firmware? | A flag and a window panel that show when the computer is too slow for real time, and a separate report of how well each timing a run used is known |
+| Is it my computer or my firmware? | The panel and `--host-report` are in after v0.3.0 ([Is it my computer?](../guide/running.md#is-it-my-computer)). Still to come: a report of the timings a run really used, by how well each is known |
 | Anything that fits the hardware | Load an ELF file directly, a UART console, a clear message for hardware that isn't modelled; on request, hardware the AP30 doesn't have (such as more RAM), marked as not accurate |
 | Stress tests | More faults (storage, power, USB, buttons), and a search for the point where a firmware breaks |
 | Later | Memory use and lost mailbox messages in a report, signal traces, a control port for other programs, a clickable player, starting without a command line |

@@ -96,6 +96,7 @@ run continues bit for bit as the run that saved it: same picture, same audio, sa
 | `--install FILE` | put another firmware image over FW1 before the start, as an installation does, and start it (see [below](#test-an-update-over-a-used-player)); after v0.3.0 |
 | `--power-cut DEV:N[b]` | cut the power after N sectors (N bytes with `b`) of write data to `internal` or `sd`, then power on again (see [Storage](../emulation/storage.md#writes-and-power-cuts)); repeatable |
 | `--power-cut-torn MODE` | what the sector in progress holds after a cut: `mix` (default), `old` or `ecc` (unreadable until written again) |
+| `--host-report` | log at the end how fast the computer was (see [Is it my computer?](running.md#is-it-my-computer)); after v0.3.0 |
 | `--set NAME=VALUE`, `--timing PRESET`, `--list-timings` | change the player's timings, or list them; after v0.3.0 (see [Timings](timing.md)) |
 | `--sd-write-busy US[+PER][:LONG:EVERY[:SEED]]` | how long the microSD programs after a write command (default `950:26200:5000`, measured), PER more for each sector, and LONG for every EVERY-th one, with SEED at random; after v0.3.0 (see [Storage](../emulation/storage.md#write-times)) |
 | `--internal-write-busy ...` | the same for the internal flash (default 755 µs, up to v0.3.0 250); `755:94600:18` adds the pauses one AP30 showed when saving settings; since v0.3.0, PER and SEED after it |

@@ -24,7 +24,8 @@ The window shows the panel at real time, maps keys to the AP30's buttons and pla
 | F2 | glass mask: the rounded corners of the real glass (radius 60 px) |
 | F3 | outline lines: the measured edge and the 62 px layout circle |
 | F9 | pause |
-| F4 | status line: audio rate, USB, card, headphones, core B |
+| F4 | status line: audio rate, USB, card, headphones, core B; red while the computer is too slow (after v0.3.0) |
+| C | is the computer fast enough? (after v0.3.0; see [below](#is-it-my-computer)) |
 | F12 | screenshot |
 | R | record the screen as an animated GIF (`ap30emu-NNN.gif`); R again stops |
 | F11 | save state (to `ap30emu.state`, or `--state FILE`) |
@@ -116,3 +117,29 @@ sudo usbip detach -p 0                                     # when done (eject th
 * On Windows, [usbip-win2](https://github.com/vadimgrn/usbip-win2) attaches it.
 * Unplugging (F5) or a reset of the player detaches it from the computer.
 * Headless runs (`--headless --usbip ...`) keep to wall time, since the computer's timeouts are in real time.
+
+## Is it my computer?
+
+After v0.3.0. When the sound stutters or an animation drags, there are three suspects: the firmware, the player's hardware, and your
+computer. Press `C`, or start with `--host-report`, to check the last one:
+
+| Line | Meaning |
+|---|---|
+| keeps up / TOO SLOW | whether the window runs at the speed asked for |
+| now, lowest in 10 s | 100 % is real time |
+| could reach | how fast this computer could run it without waiting: below 100 % it can't keep up |
+| fell behind | how often, and how much time was given up |
+| sound gaps from the computer | the sound device ran empty because the emulator was late. A gap the firmware itself makes isn't counted here |
+| TIMING | the player's timings you have [changed](timing.md), if any |
+
+**The player's own times stay right on a slow computer.** Everything inside the emulated player, such as how long a card takes or whether
+the firmware misses a deadline, is counted in the player's time. A slow computer only makes you see and hear it more slowly. A gap that
+is also in a `--wav` or `--i2s-wav` recording therefore comes from the firmware or the player, not from your computer.
+
+The window keeps 40 ms of sound in hand and plays it up to 2 % faster or slower, to follow the clock of your sound device. One gap in the
+first seconds can come from that; more of them mean that something else keeps the computer busy. To measure a pitch or a length,
+use a recording: it isn't changed.
+
+At the end the log has a warning if the window couldn't keep up; with `--host-report` always the figures, also for a run with
+`--headless`, which goes as fast as it can. The one exception is `--usbip`: there a real computer waits for the player, so a slow run
+does change what that computer sees, and the log warns about it.

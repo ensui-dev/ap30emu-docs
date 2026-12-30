@@ -22,6 +22,7 @@ Without `--until`, a headless run stops after 10 seconds of emulated time.
 3.5s wheel -2 250ms   # a slow turn: 250 ms per detent
 4s   vbus on          # also headphone_35, headphone_44, microsd: on | off
 4s   microsd hang     # the inserted card stops answering; `microsd ok`: it answers again
+4s   set storage.microsd.read x5  # change a timing from here on (after v0.3.0, names: --list-timings)
 4s   microsd write_pause 95ms  # the next write to it takes that long, once (after v0.3.0; `internal write_pause`: the internal flash)
 4s   microsd bad_crc 3   # the next 3 data blocks read from it arrive damaged (CRC error; default 1)
 4s   microsd no_start 3  # ... or do not arrive at all (start-bit error): the transfer ends there
@@ -95,6 +96,7 @@ run continues bit for bit as the run that saved it: same picture, same audio, sa
 | `--install FILE` | put another firmware image over FW1 before the start, as an installation does, and start it (see [below](#test-an-update-over-a-used-player)); after v0.3.0 |
 | `--power-cut DEV:N[b]` | cut the power after N sectors (N bytes with `b`) of write data to `internal` or `sd`, then power on again (see [Storage](../emulation/storage.md#writes-and-power-cuts)); repeatable |
 | `--power-cut-torn MODE` | what the sector in progress holds after a cut: `mix` (default), `old` or `ecc` (unreadable until written again) |
+| `--set NAME=VALUE`, `--timing PRESET`, `--list-timings` | change the player's timings, or list them; after v0.3.0 (see [Timings](timing.md)) |
 | `--sd-write-busy US[+PER][:LONG:EVERY[:SEED]]` | how long the microSD programs after a write command (default `950:26200:5000`, measured), PER more for each sector, and LONG for every EVERY-th one, with SEED at random; after v0.3.0 (see [Storage](../emulation/storage.md#write-times)) |
 | `--internal-write-busy ...` | the same for the internal flash (default 755 µs, up to v0.3.0 250); `755:94600:18` adds the pauses one AP30 showed when saving settings; since v0.3.0, PER and SEED after it |
 | `--rom-write ignore\|fault\|stop` | what a store to the boot ROM (core A, 0 to 0x3FFF) does: nothing, as on the AP30 (default), or a bus fault, to find stores through a null pointer; since v0.3.0 (see [Peripherals](../emulation/peripherals.md)). `stop` (after v0.3.0) ends the run there with the registers, exit 3 |

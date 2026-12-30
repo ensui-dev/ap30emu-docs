@@ -53,6 +53,7 @@ guide/
   building.md                downloads, build on Linux, release builds
   running.md                 the window: keys, configuration, sound, screenshots
   headless.md                scripted runs: options, input scripts, dumps, traces, exit status
+  timing.md                  the player's timings: list them, change them, presets
   official_firmware.md       running your own official image: storage, music, persistence, export
   try_a_firmware.md          look at a changed firmware before you install it
   test_your_own.md           scripts for your own MUNIX app, theme or codec

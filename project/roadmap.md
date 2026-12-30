@@ -10,7 +10,7 @@ Roughly in order; none of these is in the emulator yet.
 | Item | What it is for |
 |---|---|
 | Storage timing as on the player by default | Write times are in after v0.3.0 ([measured values](../emulation/storage.md#write-times)). Still to measure on a player: how often long pauses come, large writes to the internal flash, and how fast a card reads what was just written |
-| Every timing adjustable | One list of all timings with where each value comes from; change one, a group, or pick a preset such as a slow card, also in the middle of a run. A run that isn't on the player's timing says so |
+| Every timing adjustable | The table, groups, presets and changes during a run are in after v0.3.0 ([Timings](../guide/timing.md)). Still to come: the timings of memory, DMA, display bus and USB packets, and slow changes over a time |
 | Debugging with GDB | Breakpoints and watchpoints on both cores, function names in the log |
 | Scripts that wait and judge | Wait for a text, a picture or a still screen instead of a fixed time; a pass or fail result for CI; record a session in the window and play it back exactly |
 | Is it my computer or my firmware? | A flag and a window panel that show when the computer is too slow for real time, and a separate report of how well each timing a run used is known |

@@ -67,6 +67,31 @@ dmac1 5 stall 100ms      FAILS  1              5.783 s        0              0
 * `--only 'dmac1|i2c'` picks some, `--add 'irq dmac1 lose 20'` adds one of your own (repeatable). A failure ends the tool with exit status 7.
 * The faults are made up. That one breaks a firmware doesn't mean it ever happens on an AP30.
 
+## What if someone presses anything?
+
+`keys` presses random keys and turns the wheel, for a minute of emulated time per run. Put a line `KEYS` at the end of the script, where that should begin:
+
+```
+wait lit 5s
+wait still 500ms 10s
++0s KEYS
+```
+
+```sh
+python3 tools/experiment.py keys --seeds 1-100 --jobs 3 -- \
+    ap30emu MY.IMG --headless --sd-dir card --headphone-35 --input start.txt
+```
+
+* A run fails if the player resets, switches itself off or misses an `--expect`. At the end the wheel turns down and up again, and the picture has to change within 3 s: a
+  firmware that hangs doesn't do that. `--no-alive` leaves this out, for a firmware that doesn't show the volume.
+* If the firmware has a menu item that switches the player off, random keys find it sooner or later. Repeat the run, look, and use `--off-ok` if that is what happened.
+* The seed decides the keys: the same number is the same run, on any computer. `--time 10m` presses for longer, `--keys up,down,a` only these. Power is left out unless
+  you name it.
+* A failing script is shortened by leaving out keys as long as it still fails with the same exit status, and with or without a reset as before. It is saved as
+  `keys-SEED.txt`, and the command to repeat it is printed. `--shrink 0` saves it whole.
+* Fix the clock with `--rtc`, or a firmware that shows the time won't run the same way twice.
+* No failure in 100 runs doesn't mean there is none. Random keys seldom get deep into a menu: start from different places.
+
 ## What it proves
 
 * "It fails when the card takes 180 times as long" is shown. "The fault is in my code" isn't: that is for you to judge from the room there is.

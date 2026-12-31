@@ -57,6 +57,7 @@ real AP30: they are made up for tests.
 | `i2c0 nak [N]` | the next N addresses sent on this bus get no answer. I2C0 has the clock chip, I2C1 the DAC. As on the AP30, the block then hangs until it is reset |
 | `microsd unreadable next [N]` | the next N sectors the firmware reads (default 1) can't be read any more: no data comes and the card reports an error. Writing such a sector repairs it |
 | `microsd unreadable FIRST-LAST` | these sectors, counted from the start of the card, at most 256. `unreadable none`: all can be read again |
+| `microsd read_fails [N]` | the next N attempts to read a sector fail (default 1) in the same way, then everything works again: does the driver try once more? |
 | `microsd write_fails [N]` | the next N sectors written are lost. The card takes the data as usual, keeps the old contents and sets the error bit (19) in its next status. The controller sees nothing, so a driver that doesn't ask for the status loses data without noticing |
 | `microsd read_only` | the card protects itself for good, as worn-out ones can: every write is lost, with status bit 26, and its CSD register says so. `read_only off` ends it |
 

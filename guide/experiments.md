@@ -85,9 +85,11 @@ python3 tools/experiment.py keys --seeds 1-100 --jobs 3 -- \
 * A run fails if the player resets, switches itself off or misses an `--expect`. At the end the wheel turns down and up again, and the picture has to change within 3 s: a
   firmware that hangs doesn't do that. `--no-alive` leaves this out, for a firmware that doesn't show the volume.
 * If the firmware has a menu item that switches the player off, random keys find it sooner or later. Repeat the run, look, and use `--off-ok` if that is what happened.
+* `--plugs` also puts headphones, USB power and the microSD card in and out, `--faults` mixes in the [hardware faults](#what-if-the-hardware-misbehaves). Before the
+  last look the cable is out and the card in.
 * The seed decides the keys: the same number is the same run, on any computer. `--time 10m` presses for longer, `--keys up,down,a` only these. Power is left out unless
   you name it.
-* A failing script is shortened by leaving out keys as long as it still fails with the same exit status, and with or without a reset as before. It is saved as
+* A failing script is shortened by leaving out lines as long as it still fails with the same exit status, and with or without a reset as before. It is saved as
   `keys-SEED.txt`, and the command to repeat it is printed. `--shrink 0` saves it whole.
 * Fix the clock with `--rtc`, or a firmware that shows the time won't run the same way twice.
 * No failure in 100 runs doesn't mean there is none. Random keys seldom get deep into a menu: start from different places.

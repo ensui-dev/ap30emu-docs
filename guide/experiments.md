@@ -35,6 +35,38 @@ the AP30's: 805us, so it passes at 171 times that
 * `--show FIGURE` picks the columns (repeatable; `ap30emu --expect list` has the names). `--jobs N` does N runs at the same time.
 * A run that ends with an exit status other than 0 or 7 stops the experiment: that is a fault in the command, not a result.
 
+## What if the hardware misbehaves?
+
+`faults` tries [hardware faults](headless.md#faults-for-driver-tests) one at a time, each in a run of its own: lost, late and false interrupts, DMA channels that stop for
+100 ms, chips that don't answer, damaged data from the card. Put a line `FAULT` into the script where they should strike:
+
+```
+wait sound 5s
++500ms FAULT        # in the middle of the song
++6s quit
+```
+
+```sh
+python3 tools/experiment.py faults --jobs 3 -- \
+    ap30emu MY.IMG --headless --sd-dir card --headphone-35 --input play.txt --expect "sound.gaps == 0"
+```
+
+```
+                                sound.gaps     sound.time     run.resets     run.hardware_warnings
+no fault                 ok     0              5.88 s         0              0
+irq dmac1 lose           ok     0              5.881 s        0              0
+irq microsd lose         -      0              5.88 s         0              0                     not tried: it never came
+dmac1 5 stall 100ms      FAILS  1              5.783 s        0              0
+...
+```
+
+* A run that ends in another way because of the fault, such as with the player switched off, is shown with its exit status and counts as failed.
+* `not tried`: the firmware doesn't use that interrupt or chip after this moment. `no trace`: every figure is as without the fault. Often nothing was
+  there to hit, such as an unused DMA channel. Neither says that the firmware can cope.
+* One moment isn't all of them: put `FAULT` also where the firmware starts, opens a file or writes.
+* `--only 'dmac1|i2c'` picks some, `--add 'irq dmac1 lose 20'` adds one of your own (repeatable). A failure ends the tool with exit status 7.
+* The faults are made up. That one breaks a firmware doesn't mean it ever happens on an AP30.
+
 ## What it proves
 
 * "It fails when the card takes 180 times as long" is shown. "The fault is in my code" isn't: that is for you to judge from the room there is.

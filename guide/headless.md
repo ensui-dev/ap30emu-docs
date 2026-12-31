@@ -55,10 +55,15 @@ real AP30: they are made up for tests.
 | `dmac1 CH stall [TIME]` | the channel moves nothing and never ends. It can be disabled |
 | `dmac1 CH stuck [WHAT] [TIME]` | the channel doesn't stop. `suspend`: it ignores CFG.CH_SUSP, moves on and shows FIFO_EMPTY as 0. `disable`: its ChEnReg bit stays set and it moves on; the disable takes effect when the time is over. `both`: the default |
 | `i2c0 nak [N]` | the next N addresses sent on this bus get no answer. I2C0 has the clock chip, I2C1 the DAC. As on the AP30, the block then hangs until it is reset |
+| `microsd unreadable next [N]` | the next N sectors the firmware reads (default 1) can't be read any more: no data comes and the card reports an error. Writing such a sector repairs it |
+| `microsd unreadable FIRST-LAST` | these sectors, counted from the start of the card, at most 256. `unreadable none`: all can be read again |
+| `microsd write_fails [N]` | the next N sectors written are lost. The card takes the data as usual, keeps the old contents and sets the error bit (19) in its next status. The controller sees nothing, so a driver that doesn't ask for the status loses data without noticing |
+| `microsd read_only` | the card protects itself for good, as worn-out ones can: every write is lost, with status bit 26, and its CSD register says so. `read_only off` ends it |
 
+* `internal` instead of `microsd`: the internal flash. How a card behaves here follows the SD specification; real cards may differ.
 * LINE is a number or one of `dmac1`, `dmac2`, `microsd`, `internal`, `usb`, `adc`, `i2s1`, `i2c0` to `i2c2`, `uart0` to `uart5`.
 * `dmac2` takes the same lines as `dmac1`. Without a TIME, only a reset of the DMA controller ends them.
-* The log says when a fault hits. If lost or late interrupts or unanswered addresses are left at the end, it says that too: such a run proves nothing about them.
+* The log says when a fault hits. If lost or late interrupts, unanswered addresses or failing sectors are left at the end, it says that too: such a run proves nothing about them.
 * A channel has one of these faults at a time: the last line counts. `lose 0`, `late 1ms 0` and `nak 0` end what is left.
 
 `microsd bad_crc` and `microsd no_start` work since v0.3.0. Lines with the same time run in the order of the file (after v0.3.0).

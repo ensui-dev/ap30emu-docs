@@ -67,6 +67,38 @@ says so if they differ: load the same moment twice, with different timings, and 
 The older options are short for some of these: `--sd-read-latency`, `--sd-write-busy`, `--internal-write-busy`, `--dwt-delay` and
 `--late-bus-faults`.
 
+## Which of them did my run depend on?
+
+`--timing-report` logs at the end which timings the run used, how often, and how long they took together. The least known come first:
+
+```sh
+ap30emu FW.IMG --headless --until 20s --timing-report
+```
+
+From 20 s of the official firmware V1.8.3, without the time stamps and shortened:
+
+```
+guessed: nobody has measured these
+  storage.internal.write_pause_every 0       3418 x        0.000 ms   0.00 %
+fitted: chosen so that measured results come out
+  storage.internal.read 100us                1927 x      192.700 ms   0.96 %
+  storage.internal.write 755us               3418 x     2580.590 ms  12.90 %
+from data sheets and standards
+  input.adc_conversion 13us                  1789 x       23.257 ms   0.12 %
+```
+
+Here the internal flash was busy with writes for 12.9 % of the run, so its fitted write time matters. That it never pauses is a guess, used 3418 times: worth a
+second run with `--timing flash-pauses`.
+
+* A guess with a large share is a reason not to trust the run's timing there. Set it to a few other values with `--set`: if your result stays the same, it doesn't
+  depend on the guess.
+* A timing at 0 ms with many uses only decided something, such as whether a write pauses.
+* Shares are of the whole run, and the firmware may do something else during that time. They can overlap and don't add up to 100 %.
+* A [report file](headless.md#judge-by-figures) holds the same under `timings`.
+
+This tells you how well the values are known, not how far your run is from a real player: only a measurement on one can say that. A computer that is too slow is
+a separate matter and doesn't change these figures.
+
 ## Not in the table yet
 
 What memory accesses and instructions cost, DMA, the display bus, USB packets, and the boot loader's own time, which the emulator

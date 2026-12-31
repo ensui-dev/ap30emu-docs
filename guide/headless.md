@@ -190,6 +190,7 @@ run continues bit for bit as the run that saved it: same picture, same audio, sa
 | `--set NAME=VALUE`, `--timing PRESET`, `--list-timings` | change the player's timings, or list them; after v0.3.0 (see [Timings](timing.md)) |
 | `--sd-write-busy US[+PER][:LONG:EVERY[:SEED]]` | how long the microSD programs after a write command (default `950:26200:5000`, measured), PER more for each sector, and LONG for every EVERY-th one, with SEED at random; after v0.3.0 (see [Storage](../emulation/storage.md#write-times)) |
 | `--internal-write-busy ...` | the same for the internal flash (default 755 µs, up to v0.3.0 250); `755:94600:18` adds the pauses one AP30 showed when saving settings; since v0.3.0, PER and SEED after it |
+| `--bus-hang measured\|watchdog\|hold` | whether the watchdog ends an access that [hangs the bus](../emulation/hardware_warnings.md#a-hung-bus-and-the-watchdog) (after v0.3.0) |
 | `--rom-write ignore\|fault\|stop` | what a store to the boot ROM (core A, 0 to 0x3FFF) does: nothing, as on the AP30 (default), or a bus fault, to find stores through a null pointer; since v0.3.0 (see [Peripherals](../emulation/peripherals.md)). `stop` (after v0.3.0) ends the run there with the registers, exit 3 |
 | `--dwt on\|off` | the cores' data watchpoints: on, as on the AP30 (default), or a chip without them; after v0.3.0 (see [CPU and timing](../emulation/cpu_and_timing.md#watchpoints-and-late-bus-faults)) |
 | `--dwt-delay N` | cycles from a buffered store to its watchpoint's exception (default 2); after v0.3.0 |

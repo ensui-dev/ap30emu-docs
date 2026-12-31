@@ -36,7 +36,7 @@ The software resets and clock gates of the blocks, and the DMA timing given here
 | Internal SD-NAND, microSD | SD 2.0 card model, standard capacity for the internal one and SDHC for the microSD, with read latency fitted to the device ([Storage](storage.md)) |
 | CS43198 DAC | register model from the data sheet with the unit's reset values, volume, mute, supply switching ([Audio](audio.md)) |
 | RTC | PCF8563-class on I2C0, starts at the host's time |
-| Keys and wheel | ladder codes, power key, wheel encoder (one detent per step, each phase once, half a detent apart: up B then A, down A then B, resting at A = B; 20 ms per detent, or a script's slower turn; 12 detents per turn on the device; no contact bounce) |
+| Keys and wheel | ladder codes, power key, wheel encoder (one detent per step, each phase once, half a detent apart: up B then A, down A then B, resting at A = B; 20 ms per detent, or a script's slower turn; 12 detents per turn on the device). The key line's voltage settles as on the device; contact bounce and noise on request ([keys that aren't perfect](../guide/experiments.md#what-if-the-keys-are-worn)) |
 | Jacks | 3.5 mm detect on GPIO0_13 (measured); the 4.4 mm plug changes no input on the AP30 (measured) |
 
 ## Bluetooth module

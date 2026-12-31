@@ -84,6 +84,7 @@ python3 tools/experiment.py keys --seeds 1-100 --jobs 3 -- \
 
 * A run fails if the player resets, switches itself off or misses an `--expect`. At the end the wheel turns down and up again, and the picture has to change within 3 s: a
   firmware that hangs doesn't do that. `--no-alive` leaves this out, for a firmware that doesn't show the volume.
+* `--react 10s` gives a slow firmware longer for that last change of the picture.
 * If the firmware has a menu item that switches the player off, random keys find it sooner or later. Repeat the run, look, and use `--off-ok` if that is what happened.
 * `--plugs` also puts headphones, USB power and the microSD card in and out, `--faults` mixes in the [hardware faults](#what-if-the-hardware-misbehaves). Before the
   last look the cable is out and the card in.
@@ -93,6 +94,36 @@ python3 tools/experiment.py keys --seeds 1-100 --jobs 3 -- \
   `keys-SEED.txt`, and the command to repeat it is printed. `--shrink 0` saves it whole.
 * Fix the clock with `--rtc`, or a firmware that shows the time won't run the same way twice.
 * No failure in 100 runs doesn't mean there is none. Random keys seldom get deep into a menu: start from different places.
+
+## What if the keys are worn?
+
+After v0.3.0. All keys but Power share one wire and differ by its voltage. On the AP30 that voltage doesn't jump: for up to 13 ms after a press it passes the levels of
+other keys, and after the release it needs 11 to 36 ms, by the model, to count as released. A firmware that believes the first reading takes Down for A. The emulator does the same by
+default, fitted to MUNIX M5 and checked against M5B:
+
+| Key | known after, AP30 | emulator |
+|---|---|---|
+| Right, A | 0 ms | 0 ms |
+| Up | 5 ms | 4 ms |
+| B | 6 ms | 6 ms |
+| Left | 8 ms | 7 ms |
+| Down | 11 ms | 11 ms |
+| Function, Play | 13 ms | 12 ms |
+
+Three more settings are off, because nobody has measured them. Turn them on to see whether your firmware copes:
+
+```sh
+ap30emu MY.IMG --set input.key_bounce=5ms --set input.key_noise=6 --set input.wheel_bounce=1ms
+```
+
+| Setting | What it does |
+|---|---|
+| `input.key_settle` | the time constant of the voltage, 13.6 ms. 0: the jump of v0.3.0 and before |
+| `input.key_bounce` | a contact opens and closes for so long at every press and release, Power too |
+| `input.key_noise` | each reading is up to so many steps off, of 1023. The keys are about 120 apart |
+| `input.wheel_bounce` | the same as `key_bounce` for the wheel's two contacts. The real ones do bounce, for how long isn't known |
+
+They work with `keys` and with `sweep` and `limit`: how much noise until a press goes wrong?
 
 ## A music library that is hard on a player
 

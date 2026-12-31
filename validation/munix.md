@@ -15,7 +15,7 @@ those device results.
 | M4 | VOP and panel: bands, byte orders, frame times | the picture as on the device; frame times within 0.1 % |
 | M4D | DMA to the VOP, 200 MHz | DMA bands and patches drawn, no hardware warning; nine full-frame times (4.6-40 ms) within 0.1 % of the device, in fact within 2 µs |
 | M4N | panel refresh beat | tear drift 0.17 screen widths/s at 16.66 ms (device 0.19) |
-| M5 | live input and power monitor | read off the screen: all eight keys at their ladder codes; the wheel at 2 counts per detent both ways; Power, USB; power-off held by USB and done without it |
+| M5 | live input and power monitor | read off the screen: all eight keys at their ladder codes, each known within 2 ms of the time it took on the AP30; the wheel at 2 counts per detent both ways; Power, USB; power-off held by USB and done without it |
 | M5B | input service, charge screen | short / long / repeat presses, wheel volume, Power; the charge screen with USB from boot, the monitor and back; power-off 2.7 s after unplugging |
 | M6A | storage, read-only | read off the screen: both cards identified, the internal chip as measured (standard capacity, byte addressing); FW1 and FW2 CRCs equal the host's for the image; nothing written |
 | M6B | SD/MMC with DMA, both cards | reads through DMAC1's handshake on both hosts, no hardware warning, rates as on the device |

@@ -54,6 +54,7 @@ guide/
   running.md                 the window: keys, configuration, sound, screenshots
   headless.md                scripted runs: options, input scripts, dumps, traces, exit status
   timing.md                  the player's timings: list them, change them, presets
+  experiments.md             is it my code or the player: many runs with other timings
   debugging.md               GDB: breakpoints, watchpoints, steps on both cores
   official_firmware.md       running your own official image: storage, music, persistence, export
   try_a_firmware.md          look at a changed firmware before you install it

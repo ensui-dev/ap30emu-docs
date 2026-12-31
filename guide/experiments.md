@@ -94,6 +94,30 @@ python3 tools/experiment.py keys --seeds 1-100 --jobs 3 -- \
 * Fix the clock with `--rtc`, or a firmware that shows the time won't run the same way twice.
 * No failure in 100 runs doesn't mean there is none. Random keys seldom get deep into a menu: start from different places.
 
+## A music library that is hard on a player
+
+`testlibrary.py` fills a folder with songs for `--sd-dir`. Everything is generated, nothing comes from a real collection:
+
+```sh
+python3 tools/testlibrary.py lib --list lib.txt      # over 1000 files, about 85 MB; lib.txt says what is wrong with each
+ap30emu MY.IMG --sd-dir lib
+```
+
+| Group | What is in it |
+|---|---|
+| `good` | 300 healthy songs in Artist/Album folders (`--songs`), WAV, FLAC, MP3, AAC, Ogg Vorbis and Opus, of 2 s each (`--seconds`) |
+| `names` | 255 characters, many scripts, right to left, emoji, 80 accents on one letter, no extension, 120 names with the same start |
+| `tags` | sizes past the end, 4 billion comments, half characters, broken pictures, WAV files with 0 Hz or 0 channels |
+| `cut` | each format ending after 0, 1, 3, 11 ... bytes, with a hole in the middle, with 40 wrong bits |
+| `wrong` | noise and text named like songs, songs with another format's name, a playlist that names itself |
+| `deep` | 15 folders deep, 400 files in one folder, 60 empty folders, a folder called `folder.mp3` |
+
+* `--only tags` or `--skip deep,wrong` picks groups. A group has the same files with and without the others, so you can find out which one causes a problem. `--seed`
+  gives another library.
+* MP3 needs `lame` or `ffmpeg`, the other compressed formats `ffmpeg`. What can't be made is left out, and the tool says so.
+* Give the folder to `keys` to press random keys on it. Let the firmware finish reading the music before `KEYS`.
+* A player may refuse a damaged song. It shouldn't stop, reset or lose the healthy ones.
+
 ## What it proves
 
 * "It fails when the card takes 180 times as long" is shown. "The fault is in my code" isn't: that is for you to judge from the room there is.

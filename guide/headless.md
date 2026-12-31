@@ -83,6 +83,7 @@ run continues bit for bit as the run that saved it: same picture, same audio, sa
 | `--log FILE` | log to a file instead of stderr |
 | `--strict` | stop at the first [hardware warning](../emulation/hardware_warnings.md) (exit 3) |
 | `--stop-on-reset` | stop at the first system reset after boot (exit 4) |
+| `--gdb [ADDR:]PORT`, `--gdb-wait` | let GDB connect, and wait for it before the start; `-s` = port 1234, `-S` = wait; after v0.3.0 (see [Debugging with GDB](debugging.md)) |
 | `--trace-pc A[,A..]` | log registers, flags and IT state whenever a core reaches one of these addresses (up to 32) |
 | `--watch A[,A..]` | log every CPU or DMA store that changes one of these words, through any alias (core B's HIGHRAM0 at 0), and every CPU write to a device register at one of them (up to 16) |
 | `--usbip [ADDR:]PORT` | export the USB device over USB/IP; the run then keeps to wall time (see [Running](running.md#connect-a-real-computer-usbip)) |

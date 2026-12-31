@@ -24,6 +24,7 @@ Without `--until`, a headless run stops after 10 seconds of emulated time.
 4s   microsd hang     # the inserted card stops answering; `microsd ok`: it answers again
 4s   set storage.microsd.read x5  # change a timing from here on (after v0.3.0, names: --list-timings)
 4s   microsd write_pause 95ms  # the next write to it takes that long, once (after v0.3.0; `internal write_pause`: the internal flash)
+4s   dmac1 3 stuck disable 20ms   # DMA channel 3 runs on for 20 ms when the firmware disables it
 4s   microsd bad_crc 3   # the next 3 data blocks read from it arrive damaged (CRC error; default 1)
 4s   microsd no_start 3  # ... or do not arrive at all (start-bit error): the transfer ends there
 4s   microsd swap     # with the slot empty: the next card put in is the --second-microsd one (since v0.3.0)
@@ -39,6 +40,10 @@ Without `--until`, a headless run stops after 10 seconds of emulated time.
 
 Without `--until` a run lasts until the script's `quit` (after v0.3.0; 10 s before), or 10 s without one. The window can write a script for you: see
 [Repeat a session exactly](running.md#repeat-a-session-exactly).
+
+`dmac1 N stuck` and `dmac2 N stuck` (after v0.3.0) let you test what a driver does with a DMA channel that doesn't stop: with `suspend` it ignores CFG.CH_SUSP, moves
+on and shows FIFO_EMPTY as 0; with `disable` its ChEnReg bit stays set and it moves on; `both` is the default. A disable takes effect when the time is over.
+Without a time, only a reset of the DMA controller ends it. No AP30 is known to do this: it is a fault made up for tests.
 
 `microsd bad_crc` and `microsd no_start` work since v0.3.0. Lines with the same time run in the order of the file (after v0.3.0).
 
@@ -89,6 +94,33 @@ firmware wrote before shutting down is still on its storage, so one run can test
 18s  tap power 2s     # switch it on again
 28s  dump after.png
 ```
+
+### Judge by figures
+
+After v0.3.0. `--report FILE` writes a run in figures, as JSON (`-`: to the output). `--expect` lets the run fail with exit status 7 when a figure isn't as you
+want it, and can be repeated:
+
+```
+ap30emu MY.IMG --headless --sd-dir card --input play.txt --report run.json \
+    --expect "sound.gaps == 0" --expect "key.slowest < 100ms" --expect "core_a.load < 40%"
+```
+
+| Figure | Is |
+|---|---|
+| `key.median`, `key.slowest` | from a key or wheel step to the end of the first screen refresh that shows a change |
+| `key.count`, `key.unanswered` | how many keys that covers, and how many of them changed nothing within 1 s |
+| `sound.gaps`, `sound.longest_gap` | times the firmware delivered sound too late and cut it off |
+| `sound.first`, `sound.time` | when the first sound came out, and for how long there was any |
+| `core_a.load`, `core_b.load` | share of the run in which the core executed instructions, at whatever clock it had |
+| `microsd.*`, `internal.*` | commands, sectors read and written, share of the run it was in use, the longest programming after a write |
+| `screen.first_light`, `run.time`, `run.resets`, `run.hardware_warnings` | the rest |
+
+* `ap30emu --expect list` prints them all. Compare with `<`, `<=`, `>`, `>=`, `==` or `!=`. Times need a unit: `s`, `ms` or `us`.
+* What never happened is `null` in the file, and no expectation about it is met: `sound.first < 5s` also fails when there was no sound at all.
+* A clock or an animation that moves by itself can answer a key that did nothing. Keys pressed while the screen is dark aren't counted, nor one that another
+  key follows before the picture has changed.
+* `sound.gaps` counts what the hardware sees. A firmware that fills in silence itself when it is late has no gap here, even if you can hear one.
+* The figures are the emulated player's. They don't depend on the computer, and are as good as [the timings](timing.md) they come from.
 
 ## Output
 
@@ -188,7 +220,7 @@ place of the first difference (exit 1). Exit 2: nothing to compare, or less than
 | 4 | reset, with `--stop-on-reset` |
 | 5 | core A locked up or halted |
 | 6 | powered off (the firmware released its power hold) and nothing later in the script starts the player again |
-| 7 | a `wait` in the script or an `--expect-text` didn't come true, or a `--fail-text` came (after v0.3.0) |
+| 7 | a `wait` in the script, an `--expect-text` or an `--expect` didn't come true, or a `--fail-text` came (after v0.3.0) |
 
 At the end of every run the log lists both cores' state and instruction counts, each kind of hardware warning with
 its first occurrence, I2S underruns (and how many cut off sound), the audio frames written and the sectors read and

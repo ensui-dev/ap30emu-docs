@@ -14,7 +14,7 @@ Roughly in order; none of these is in the emulator yet.
 | Scripts that judge | Waiting, pass or fail by texts, pictures and figures, and recording a session are in after v0.3.0 ([Wait instead of a time](../guide/headless.md#wait-instead-of-a-time)). Still to come: a list of test cases with one report |
 | Is it my computer or my firmware? | The panel and `--host-report` are in after v0.3.0 ([Is it my computer?](../guide/running.md#is-it-my-computer)). A [report of the timings](../guide/timing.md#which-of-them-did-my-run-depend-on) a run really used is in too. Still to come: comparing a run with times measured on a player |
 | Anything that fits the hardware | Load an ELF file directly, a UART console, a clear message for hardware that isn't modelled; on request, hardware the AP30 doesn't have (such as more RAM), marked as not accurate |
-| Stress tests | The search for the point where a firmware breaks is in after v0.3.0 ([Is it my code or the player?](../guide/experiments.md)). Still to come: more faults (storage, power, USB, buttons), random long runs |
+| Stress tests | The search for the point where a firmware breaks is in after v0.3.0 ([Is it my code or the player?](../guide/experiments.md)). [Faults for driver tests](../guide/headless.md#faults-for-driver-tests) are in too: lost interrupts, stuck DMA, a silent I2C chip. Still to come: more faults (storage, power, USB, buttons), random long runs |
 | Later | Memory use and lost mailbox messages in a report, signal traces, a control port for other programs, a clickable player, starting without a command line |
 
 ## Accuracy

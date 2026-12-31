@@ -24,6 +24,7 @@ Without `--until`, a headless run stops after 10 seconds of emulated time.
 4s   microsd hang     # the inserted card stops answering; `microsd ok`: it answers again
 4s   set storage.microsd.read x5  # change a timing from here on (after v0.3.0, names: --list-timings)
 4s   microsd write_pause 95ms  # the next write to it takes that long, once (after v0.3.0; `internal write_pause`: the internal flash)
+4s   irq dmac1 lose 2     # the next 2 interrupts of DMAC1 never arrive
 4s   dmac1 3 stuck disable 20ms   # DMA channel 3 runs on for 20 ms when the firmware disables it
 4s   microsd bad_crc 3   # the next 3 data blocks read from it arrive damaged (CRC error; default 1)
 4s   microsd no_start 3  # ... or do not arrive at all (start-bit error): the transfer ends there
@@ -41,9 +42,23 @@ Without `--until`, a headless run stops after 10 seconds of emulated time.
 Without `--until` a run lasts until the script's `quit` (after v0.3.0; 10 s before), or 10 s without one. The window can write a script for you: see
 [Repeat a session exactly](running.md#repeat-a-session-exactly).
 
-`dmac1 N stuck` and `dmac2 N stuck` (after v0.3.0) let you test what a driver does with a DMA channel that doesn't stop: with `suspend` it ignores CFG.CH_SUSP, moves
-on and shows FIFO_EMPTY as 0; with `disable` its ChEnReg bit stays set and it moves on; `both` is the default. A disable takes effect when the time is over.
-Without a time, only a reset of the DMA controller ends it. No AP30 is known to do this: it is a fault made up for tests.
+### Faults for driver tests
+
+After v0.3.0. A driver has code for hardware that doesn't answer, and on a healthy player it never runs. These lines make it run. None of them is known from a
+real AP30: they are made up for tests.
+
+| Line | What happens |
+|---|---|
+| `irq LINE lose [N]` | the next N interrupts (default 1) of this line never reach the core. The block still shows its cause, so a driver that looks finds it. No further one comes until the firmware clears the cause. Only interrupts that a core has enabled count |
+| `irq LINE raise` | one arrives without a cause |
+| `dmac1 CH stall [TIME]` | the channel moves nothing and never ends. It can be disabled |
+| `dmac1 CH stuck [WHAT] [TIME]` | the channel doesn't stop. `suspend`: it ignores CFG.CH_SUSP, moves on and shows FIFO_EMPTY as 0. `disable`: its ChEnReg bit stays set and it moves on; the disable takes effect when the time is over. `both`: the default |
+| `i2c0 nak [N]` | the next N addresses sent on this bus get no answer. I2C0 has the clock chip, I2C1 the DAC. As on the AP30, the block then hangs until it is reset |
+
+* LINE is a number or one of `dmac1`, `dmac2`, `microsd`, `internal`, `usb`, `adc`, `i2s1`, `i2c0` to `i2c2`, `uart0` to `uart5`.
+* `dmac2` takes the same lines as `dmac1`. Without a TIME, only a reset of the DMA controller ends them.
+* The log says when a fault hits. If lost interrupts or unanswered addresses are left at the end, it says that too: such a run proves nothing about them.
+* A channel has one of these faults at a time: the last line counts. `lose 0` and `nak 0` end what is left.
 
 `microsd bad_crc` and `microsd no_start` work since v0.3.0. Lines with the same time run in the order of the file (after v0.3.0).
 

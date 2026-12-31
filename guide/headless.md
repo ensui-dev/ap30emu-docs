@@ -37,7 +37,47 @@ Without `--until`, a headless run stops after 10 seconds of emulated time.
 10s  quit
 ```
 
-`microsd bad_crc` and `microsd no_start` work since v0.3.0.
+Without `--until` a run lasts until the script's `quit` (after v0.3.0; 10 s before), or 10 s without one. The window can write a script for you: see
+[Repeat a session exactly](running.md#repeat-a-session-exactly).
+
+`microsd bad_crc` and `microsd no_start` work since v0.3.0. Lines with the same time run in the order of the file (after v0.3.0).
+
+### Wait instead of a time
+
+After v0.3.0. A fixed time breaks when the firmware gets a little slower. A `wait` line goes on as soon as something has happened:
+
+```
+wait lit 5s                 # the backlight comes on
+wait still 500ms 10s        # the menu is drawn: the picture stays the same for 500 ms
++0s    dump menu.png
++200ms tap down
+wait change 1s              # the picture changes
++200ms tap up
+wait screen menu.png 2s     # back where it was
+```
+
+| Line | Goes on when |
+|---|---|
+| `wait uart "TEXT" LIMIT` | a UART sends the text, as the log shows it (`uart1` instead of `uart`: only that one). What came since the last wait counts too, or since the text that one waited for |
+| `wait screen FILE LIMIT` | the panel shows this picture, pixel for pixel: a 296×240 PNG, or one the script itself dumps further up |
+| `wait change LIMIT` | the picture is another one than before the last key or command |
+| `wait still TIME LIMIT` | the picture has stayed the same for TIME |
+| `wait lit LIMIT`, `wait dark LIMIT` | the backlight is on, or off |
+| `wait sound LIMIT` | something audible has come out since the last key or command |
+| `wait silence TIME LIMIT` | nothing audible has come out for TIME |
+
+* A wait begins when all lines above it are done, a `tap` with its release. It has no time of its own.
+* Times after it are written `+TIME` and count from its end.
+* The last word is the limit in emulated time (`0s`: it has to be so now). When it passes, the run ends with [exit status 7](#exit-status), and the log says what
+  was missing; for a picture also how many pixels differ, and where.
+* The log says how long each wait took, for example `change, 0.034080 s after the last key or command`: from the key to the end of the first
+  screen refresh that shows something new.
+* Without `--until`, a script with waits ends the run after its last line.
+* To leave out a clock or the battery, make that part of the picture transparent in an image editor.
+* The keys share one wire, so the firmware may miss a key that goes down in the same moment another one is released. Leave 100 ms or more.
+
+`--expect-text TEXT` ends the run with exit status 7 if no UART has sent the text by the end, `--fail-text TEXT` as soon as one sends it. Both work with and without a
+script and can be repeated. What a UART says depends on the firmware: look at the `uart1>` lines in the log first.
 
 When the firmware powers the player off, the run ends with exit status 6. If the script presses Power or connects USB
 power later, the run goes on instead: the player stays off until then and starts again, as on the device. What the
@@ -68,8 +108,9 @@ All of these except `--wav`, `--i2s-wav` and `--gpio-trace` need `--headless`.
 | `--write-log FILE` | one line per write command to either card: emulated time, device (`internal` or `sd`), first physical sector, count |
 
 Pictures show the panel's memory whether its backlight is on or not; the log says when the backlight goes off and
-on (`board: backlight off`). The official firmware turns the screen off about a minute after the last key, and only
-Power wakes it, so a run whose pictures stop changing may just have a dark screen.
+on (`board: backlight off`), and when a picture is taken or a script presses a key while it is off. The official firmware turns the
+screen off about a minute after the last key, MUNIX after 30 seconds, and with both only Power wakes it. So a run whose pictures are black
+or stop changing may just have a dark screen: `tap power` first, then `wait lit 2s`.
 
 `--load-state FILE` starts from a saved state instead of power-on. Every time on the command line and in the input
 script then counts from the state's moment, so a script written for a fresh boot needs its times shifted. A loaded
@@ -147,6 +188,7 @@ place of the first difference (exit 1). Exit 2: nothing to compare, or less than
 | 4 | reset, with `--stop-on-reset` |
 | 5 | core A locked up or halted |
 | 6 | powered off (the firmware released its power hold) and nothing later in the script starts the player again |
+| 7 | a `wait` in the script or an `--expect-text` didn't come true, or a `--fail-text` came (after v0.3.0) |
 
 At the end of every run the log lists both cores' state and instruction counts, each kind of hardware warning with
 its first occurrence, I2S underruns (and how many cut off sound), the audio frames written and the sectors read and

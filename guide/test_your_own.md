@@ -78,6 +78,18 @@ The WAV file holds what the DAC puts out: after the volume, with the fade at the
 It is therefore not equal to the decoded file. For a lossless format, compare it with the recording of a WAV or FLAC file
 of the same music, from the point where both have started.
 
+## Wait instead of fixed times
+
+After v0.3.0 a script can wait until the player is ready, and fail by itself when something doesn't happen
+([all wait lines](headless.md#wait-instead-of-a-time)):
+
+```
+wait lit 5s
+wait still 500ms 10s
++0s   tap play
+wait sound 3s           # exit status 7 if the song doesn't start
+```
+
 ## Compare with the last good run
 
 The same image, card folder, script and options give the same pictures and the same sound, bit for bit. So a plain file comparison is

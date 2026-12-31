@@ -55,8 +55,9 @@ A scripted run ends with a number that a script can check ([table](headless.md#e
 * **3 and 4:** a hardware warning or a reset, if you asked to stop at those.
 * **5:** the firmware crashed so badly that the main core stopped.
 * **6:** the firmware switched the player off. That is normal if your script held Power.
+* **7:** your script waited for something that didn't happen, or a text you asked for didn't come. The log says which line.
 
 ## Still stuck?
 
 Open an [issue](https://github.com/ensui-dev/ap30emu/issues) with the command, the last 20 lines of the log and what
-`ap30emu --version` prints. Never attach firmware, card images or saved states: they contain other people's software or music.
+`ap30emu --version` prints. A [recorded session](running.md#repeat-a-session-exactly) says more than a description. Never attach firmware, card images or saved states: they contain other people's software or music.

@@ -11,7 +11,7 @@ Roughly in order; none of these is in the emulator yet.
 |---|---|
 | Storage timing as on the player by default | Write times are in after v0.3.0 ([measured values](../emulation/storage.md#write-times)). Still to measure on a player: how often long pauses come, large writes to the internal flash, and how fast a card reads what was just written |
 | Every timing adjustable | The table, groups, presets and changes during a run are in after v0.3.0 ([Timings](../guide/timing.md)). Still to come: the timings of memory, DMA, display bus and USB packets, and slow changes over a time |
-| Scripts that wait and judge | Wait for a text, a picture or a still screen instead of a fixed time; a pass or fail result for CI; record a session in the window and play it back exactly |
+| Scripts that judge | Waiting, pass or fail by texts and pictures, and recording a session are in after v0.3.0 ([Wait instead of a time](../guide/headless.md#wait-instead-of-a-time)). Still to come: judging by figures, such as sound gaps or the time from a key to the picture, and a list of test cases with one report |
 | Is it my computer or my firmware? | The panel and `--host-report` are in after v0.3.0 ([Is it my computer?](../guide/running.md#is-it-my-computer)). Still to come: a report of the timings a run really used, by how well each is known |
 | Anything that fits the hardware | Load an ELF file directly, a UART console, a clear message for hardware that isn't modelled; on request, hardware the AP30 doesn't have (such as more RAM), marked as not accurate |
 | Stress tests | More faults (storage, power, USB, buttons), and a search for the point where a firmware breaks |

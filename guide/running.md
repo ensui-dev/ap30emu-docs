@@ -28,6 +28,7 @@ The window shows the panel at real time, maps keys to the AP30's buttons and pla
 | C | is the computer fast enough? (after v0.3.0; see [below](#is-it-my-computer)) |
 | F12 | screenshot |
 | R | record the screen as an animated GIF (`ap30emu-NNN.gif`); R again stops |
+| S | save what was pressed so far as a script (`ap30emu-NNN.txt`; after v0.3.0, see [below](#repeat-a-session-exactly)) |
 | F11 | save state (to `ap30emu.state`, or `--state FILE`) |
 | F10 | load state |
 | Esc | quit |
@@ -53,6 +54,29 @@ build/ap30emu --print-config > ap30emu.toml    # write the defaults, then edit
 Drop a firmware image on the window to restart the emulator with it, with the same options; drop a `.state` file to
 load it. A start-up error (a missing or damaged image, a wrong card folder) is shown in a message box as well as on
 the terminal, so a double-clicked emulator on Windows still says what went wrong.
+
+## Repeat a session exactly
+
+After v0.3.0. Something went wrong in the window? Press `S`: everything you pressed since the start is saved as an
+[input script](headless.md#input-scripts). Its first lines hold the command that plays it back:
+
+```
+# Recorded by ap30emu v0.3.0-9-g0123456. Play it back with the same firmware, cards and folders:
+#   ap30emu --headless --rtc '2026-12-31 14:02:11' --battery 3950 --microsd MY.IMG --sd-dir card --input ap30emu-000.txt
+2.080500s press down
+2.267500s release down
+```
+
+(What `S` saves says `THIS_FILE` after `--input`.) The playback is the same run: every instruction, every picture, every sample. It doesn't matter how
+fast your computer was, or whether you paused. So you can add `--wav`, `--trace-pc` or `--gdb` afterwards and look at the moment it broke, or replace
+the end by [`wait` lines](headless.md#wait-instead-of-a-time) and keep it as a test.
+
+* `--record FILE` writes the same from the start, key by key, so it is there even if the emulator itself crashes.
+* Same firmware, same card folder: a file added to the folder is another run. With `--persist` the storage changes at the end of every run; copy
+  the folder first.
+* After loading a state in the window, nothing more is recorded. Start with `--load-state` instead.
+* What a computer does over `--usbip` isn't recorded.
+* Before you share a recording, look at its first lines: they hold the paths and file names of your command.
 
 ## Save states
 

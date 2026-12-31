@@ -84,14 +84,15 @@ run continues bit for bit as the run that saved it: same picture, same audio, sa
 | `--strict` | stop at the first [hardware warning](../emulation/hardware_warnings.md) (exit 3) |
 | `--stop-on-reset` | stop at the first system reset after boot (exit 4) |
 | `--gdb [ADDR:]PORT`, `--gdb-wait` | let GDB connect, and wait for it before the start; `-s` = port 1234, `-S` = wait; after v0.3.0 (see [Debugging with GDB](debugging.md)) |
-| `--trace-pc A[,A..]` | log registers, flags and IT state whenever a core reaches one of these addresses (up to 32) |
+| `--symbols FILE.elf` | function names behind the code addresses in the log; repeatable; after v0.3.0 (see [Names in the log](debugging.md#names-in-the-log)) |
+| `--trace-pc A[,A..]` | log registers, flags and IT state whenever a core reaches one of these addresses (up to 32; names with `--symbols`) |
 | `--watch A[,A..]` | log every CPU or DMA store that changes one of these words, through any alias (core B's HIGHRAM0 at 0), and every CPU write to a device register at one of them (up to 16) |
 | `--usbip [ADDR:]PORT` | export the USB device over USB/IP; the run then keeps to wall time (see [Running](running.md#connect-a-real-computer-usbip)) |
 | `--second-microsd PATH` | another card, an image or a folder, for `microsd swap` (since v0.3.0) |
 | `--usb-audio FILE.wav` | with `--usb pc`: the PC plays this file (48 kHz) as soon as the player is in USB Audio mode (since v0.3.0) |
 | `--bluetooth NAME[=AA:BB:CC:DD:EE:FF]` | headphones in reach of the Bluetooth module, up to 6 (repeat the option); `none`: the module doesn't answer (since v0.3.0) |
 | `--trace-dev NAME[,NAME]` | log every register access to these devices (`usb`, `grf`, `mailbox`, ...) |
-| `--profile FILE` | sample both cores' PCs every 997 cycles of running (sleep is not sampled, so samples × 997 / clock = busy time) |
+| `--profile FILE` | sample both cores' PCs every 997 cycles of running (sleep is not sampled, so samples × 997 / clock = busy time); with `--symbols` the log ends with the busiest functions |
 | `--no-jit` | interpreter only |
 | `--ram-init random[:SEED]` | fill all RAM with noise at power-on, as a cold device has, instead of zeros: firmware that reads memory it never wrote behaves differently per seed (the same seed repeats exactly) |
 | `--install FILE` | put another firmware image over FW1 before the start, as an installation does, and start it (see [below](#test-an-update-over-a-used-player)); after v0.3.0 |

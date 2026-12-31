@@ -41,6 +41,25 @@ change by hand, and registers you read, are the exception.
 * When a core locks up, GDB gets a `SIGSEGV` at that place.
 * A computer attached with `--usbip` doesn't stop with the player, and may give up on it.
 
+## Names in the log
+
+Works without GDB too:
+
+```sh
+ap30emu MY.IMG --headless --until 10s --symbols my.elf --symbols coreb.elf --trace-pc my_irq --watch my_counter
+```
+
+```
+coreA: watch 0x03004668 <my_counter>: 0x00000000 -> 0x00008564 by pc 0x0305120a <my_isr+0x12> lr 0x03051207 <my_isr+0xe>
+```
+
+* The file needs its symbol table, but no `-g`. `--trace-pc` and `--watch` take `NAME` and `NAME+OFFSET` as well as addresses.
+* A function's name appears only while the memory holds that function's code, compared byte by byte. Overlays that share an address don't
+  get each other's names, and a file from another build gives none: the log then says so at the end.
+* A module linked at address 0 is looked for in memory once it is loaded. If you know where it goes, `--symbols module.elf@0x01000200` says it.
+* With `--profile FILE` the log ends with the 15 busiest functions of each core. They are named from the memory at the end of the run, so
+  code that was replaced before then counts as unknown.
+
 ## From an editor
 
 Anything that connects to a GDB server should work. For VS Code with the Cortex-Debug extension (not tried yet):

@@ -102,7 +102,7 @@ On the player the programming time doesn't grow with the size, so one value serv
 fastest writes, not its average. The 26.2 ms is the longest of about 5,000 writes; how often such pauses come is a guess from that one.
 Other cards differ.
 
-**Internal flash: 395 µs after each write command, and 36 µs more for each sector** (after v0.4.0; v0.4.0 used 755 µs for any length).
+**Internal flash: 395 µs after each write command, and 36 µs more for each sector** (since v0.5.0; v0.4.0 used 755 µs for any length).
 Fitted to MUNIX T28, one run on one player. The transfer's own time is taken off:
 
 | Sectors in one command | 1 | 8 | 32 | 128 |

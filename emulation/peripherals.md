@@ -7,7 +7,7 @@ The software resets and clock gates of the blocks, and the DMA timing given here
 
 | Block | Modelled | Not modelled |
 |---|---|---|
-| Boot loader | its hand-off: image checks (magic, header copy), section load, FW1 / FW2 choice and the slot marker; or, after v0.4.0, [the real loader's code](../guide/boot_loader.md) | without the real loader: its USB mode and its time |
+| Boot loader | its hand-off: image checks (magic, header copy), section load, FW1 / FW2 choice and the slot marker; or, since v0.5.0, [the real loader's code](../guide/boot_loader.md) | without the real loader: its USB mode and its time |
 | Boot ROM | 16 KiB at address 0 for core A (core B sees HIGHRAM0 there). A store to it does nothing, a read past its end is a bus fault (measured, MUNIX T31). The log names such a store, often one through a null pointer; `--rom-write fault` makes it a bus fault instead, `--rom-write stop` ends the run (since v0.4.0). Firmware can watch for it itself: [Watchpoints](cpu_and_timing.md#watchpoints-and-late-bus-faults). Up to v0.2.0 it always was one | its contents and code |
 | CRU | PLLs (integer and fractional), lock time (measured: 328 reference cycles), slow mode, every divider the firmware uses; the software reset of each block: registers back to their reset values, whatever it was doing stops, stores are lost while it is held (the log says so once); the clock gate of each block: an access without the bus clock gives a hardware warning and a store is lost, timers, watchdog and DMA stand still, the ADC does not convert, audio and card clocks stop | the gates of whole bus branches, of the RAM banks in PD_LOGIC and of core A; the display controller, USB and accelerators stopping halfway; the resets of SRAM, boot ROM, bus matrix and core A |
 | GRF / PMU | SRAM response cycles, I2S0 routing, core status, PD_HIGH (core B's power domain): HIGHRAM lost across a power-down, with it down core A reads 0 there and from the mailbox, and stores are lost (measured) | |
@@ -51,7 +51,7 @@ headphones' play, next and previous buttons. `--bluetooth NAME` puts headphones 
 
 * **No sound of its own.** The real module very likely digitises the player's analog output, so what headphones would
   play is what `--wav` records. Nothing is encoded, and the sound doesn't stop at the jacks.
-* **Words and times as measured** (after v0.4.0; MUNIX T27 and T37, one module and one speaker): ready 1.3 s after power-on, an
+* **Words and times as measured** (since v0.5.0; MUNIX T27 and T37, one module and one speaker): ready 1.3 s after power-on, an
   answer 108 ms after each command, the first device 0.34 s into a search, 0.59 s to connect, a search over after 25.7 s. The
   headphones' play key sends `CPOK` and `CCOK` in turns, whatever plays. All times can be [set](../guide/timing.md).
 * **Assumed:** 0.7 s between two devices found, 5 s until it gives up on a device that isn't there, and the "disconnected" message.

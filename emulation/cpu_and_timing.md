@@ -12,7 +12,7 @@ Both cores are Cortex-M3 (ARMv7-M, no FPU, no DSP extensions), emulated by the e
 * **Address maps:** each core has its own; core B sees its HIGHRAM bank aliased at 0. Bit-band is modelled for the
   peripheral window (wired, not yet confirmed on a device).
 * **Cycle accounting:** per-instruction costs fitted to a table of access costs measured on a device with MUNIX
-  test images (T10 and T22, at 48 and 200 MHz; what comes from T22 is newer than v0.4.0):
+  test images (T10 and T22, at 48 and 200 MHz; what comes from T22 is in since v0.5.0):
   * handing the data bus over costs a cycle when an access does not directly follow another. A load costs 3 cycles
     with it, 1 right after another load (the two overlap) unless its address uses the first one's result; one more
     cycle while its SRAM's response-cycle bit is set. A store costs 1 cycle (3 with a register offset): the write

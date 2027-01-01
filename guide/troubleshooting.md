@@ -16,7 +16,7 @@ if something goes wrong.
 | An error about `internal.cow.tmp` or `microsd-....cow.tmp` at the end of the run | v0.2.0 and older do not make the `--persist` folder, and only say so at the end: **nothing was saved**. Make the folder first (`mkdir -p DIR`). v0.3.0 makes it itself |
 | An overlay is refused | The files in the `--persist` folder were saved with another image, card or folder. Use one `--persist` folder per image |
 | A saved state is refused | It belongs to another build, image, card or USB setting ([save states](running.md#save-states)) |
-| `unknown option` for an option described here | The page says "since v0.4.0" next to it: get the [latest release](building.md#downloads) |
+| `unknown option` for an option described here | The page says "since v0.5.0" next to it: get the [latest release](building.md#downloads) |
 
 ## No sound
 

@@ -1,6 +1,6 @@
 # Run the real boot loader
 
-After v0.4.0. When an AP30 starts, a small program comes before the firmware: Rockchip's boot loader, from a hidden area at the start of the internal
+Since v0.5.0. When an AP30 starts, a small program comes before the firmware: Rockchip's boot loader, from a hidden area at the start of the internal
 flash. By default the emulator does that program's work itself and starts the firmware at once. With `--loader` the loader's own code runs instead:
 
 ```sh

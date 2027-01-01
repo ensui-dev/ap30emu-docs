@@ -31,7 +31,7 @@ detect, sample-rate code checks, PCM volume (0.5 dB steps) and the per-channel m
 reset values (measured). The output mute line, amplifier enable and source switch are board GPIOs (measured).
 
 Volume and mute changes ramp as the data sheet describes for PCM_SZC = 2 (the reset value): in small steps at about
-1 dB/ms. Measured with MUNIX T22 and built in after v0.4.0: 1 dB in 1 ms at 48, 88.2, 96 and 192 kHz, and in 1.09 ms at 44.1 kHz (up to v0.4.0 1.08 dB in 1 ms at every rate).
+1 dB/ms. Measured with MUNIX T22 and built in since v0.5.0: 1 dB in 1 ms at 48, 88.2, 96 and 192 kHz, and in 1.09 ms at 44.1 kHz (up to v0.4.0 1.08 dB in 1 ms at every rate).
 In T22 a player took three times as long at 176.4 kHz. That test image set I2S1's divider to 0 by mistake, so by the chip manual the DAC was sent
 352.8 kHz while set to 176.4 kHz: probably the cause. The emulator warns about
 such a mismatch (`dac-wrong-rate`) but keeps the normal ramp.

@@ -51,6 +51,12 @@ Also not modelled: when USB power arrives, the player's output goes silent for a
 plays on (measured by ear with MUNIX T24: 4.53 to 4.59 s, reaction time included). The cause is not known. Here the
 sound continues.
 
+## The USB audio chip's level
+
+Recordings count the CS43198's full scale of 2 Vrms as 1.0. The USB audio chip (ALC5686) gives 0.94 Vrms at full scale by
+its data sheet, so USB audio comes out at 47 % of that, 6.6 dB quieter (after v0.3.0; v0.3.0 itself played it at 100 %). This is calculated, not
+measured, and takes the headphone amplifier's gain to be the same for both. `--set sound.usb_level=100` changes it.
+
 ## Core B's accelerators
 
 The official firmware's codecs run on core B and use three accelerators, modelled from their documented behaviour:

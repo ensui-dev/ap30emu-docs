@@ -100,7 +100,7 @@ and the boot loader only sets what it needs. Firmware that expects a register's 
 | Kept over the reset | Power-on, `power_cut` | Watchdog, `reset` in a script | CRU global soft reset | SYSRESETREQ |
 |---|---|---|---|---|
 | RAM | no | yes | yes | yes |
-| Clocks, gates, block resets (CRU) | no | no | no | yes (measured, MUNIX M13a) |
+| Clocks, gates, block resets (CRU) | no | no | no | yes (concluded from the behaviour in MUNIX M13a) |
 | Pin functions, pulls, system settings (GRF) | no | no | yes (manual) | yes (measured, MUNIX T34) |
 | GPIO levels and directions | no | no | yes (manual) | yes (inferred) |
 | TIMER0 / 1 | no | no | no | yes, they go on counting (measured, MUNIX T34) |
@@ -110,6 +110,10 @@ On every boot the loader sets the PLL to 48 MHz, UART1's clock and TX pin, the S
 holds the power on. The log names what a reset left. `--warm-reset clean` resets everything, `--warm-reset no-gpio` everything kept above but the GPIOs: if
 firmware restarts properly only with one of these, it relies on values that the AP30 doesn't reset. To try a restart at any moment, put `reset firmware`
 into an [input script](../guide/headless.md).
+
+UART1 is as the loader leaves it, too: 115,200 baud, 8N1, FIFOs on, and for the first 1.7 ms still sending the end of the loader's last line (on an AP30
+1.3 to 2.9 ms; after v0.3.0). Firmware that changes the baud rate or the pins at once garbles that line, and what it writes waits behind it.
+The log shows only what your firmware sends. `--set loader.uart_tail=0` starts with UART1 as after a reset.
 
 The emulated loader takes no time, where the AP30's takes about 1.5 s, so a timer that goes on has counted less here.
 

@@ -61,6 +61,12 @@ timeout or a data CRC error (hardware warning `sd-cmd-direction`). The emulator
 holds the card busy after a write command's last block, for the times below. It does not pause between the
 blocks of a CMD25. A CMD12 or a controller reset does not end the programming.
 
+CMD0 and switching the card's power off do end it, and the SD specification says that this may destroy the data
+(Physical Layer Simplified Specification, section 4.3). Both are the hardware warning `sd-write-abort`, which names the
+sectors (after v0.3.0). What the AP30's internal flash or a given card does with them has not been measured, so the data is kept by default. With
+`--sd-write-abort lose` the sectors of that write command can't be read until they are written again. Use it to test
+whether firmware waits for the end of a write before it restarts a card, and whether it copes if it didn't.
+
 ### Write times
 
 After v0.3.0 the defaults are measured ones; up to v0.3.0 both were 250 µs.

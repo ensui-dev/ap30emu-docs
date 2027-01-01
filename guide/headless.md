@@ -194,6 +194,7 @@ run continues bit for bit as the run that saved it: same picture, same audio, sa
 | `--profile FILE` | sample both cores' PCs every 997 cycles of running (sleep is not sampled, so samples × 997 / clock = busy time); with `--symbols` the log ends with the busiest functions |
 | `--no-jit` | interpreter only |
 | `--ram-init random[:SEED]` | fill all RAM with noise at power-on, as a cold device has, instead of zeros: firmware that reads memory it never wrote behaves differently per seed (the same seed repeats exactly) |
+| `--loader FILE\|flash\|builtin` | run a boot loader's own code at every start (see [Run the real boot loader](boot_loader.md)); after v0.4.0 |
 | `--install FILE` | put another firmware image over FW1 before the start, as an installation does, and start it (see [below](#test-an-update-over-a-used-player)); since v0.4.0 |
 | `--power-cut DEV:N[b]` | cut the power after N sectors (N bytes with `b`) of write data to `internal` or `sd`, then power on again (see [Storage](../emulation/storage.md#writes-and-power-cuts)); repeatable |
 | `--power-cut-torn MODE` | what the sector in progress holds after a cut: `mix` (default), `old` or `ecc` (unreadable until written again) |

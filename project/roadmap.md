@@ -9,7 +9,7 @@ Roughly in order. Where a part is in the emulator already, the table says so.
 
 | Item | What it is for |
 |---|---|
-| The boot loader's own code | Today the emulator does the boot loader's work itself and starts the firmware at once. It is to run a loader's real code from the emulated flash instead, as the player does: from a dump of your own player, or a loader you wrote. No loader comes with the emulator; without one it starts as today |
+| The boot loader's own code | In after v0.4.0 ([Run the real boot loader](../guide/boot_loader.md)). Still to come: the chip's boot ROM from a dump |
 | Storage timing as on the player by default | Write times are in since v0.4.0 ([measured values](../emulation/storage.md#write-times)). Still to measure on a player: how often long pauses come, large writes to the internal flash, and how fast a card reads what was just written |
 | Every timing adjustable | The table, groups, presets and changes during a run are in since v0.4.0 ([Timings](../guide/timing.md)). Still to come: the timings of memory, DMA, display bus and USB packets, and slow changes over a time |
 | Scripts that judge | Waiting, pass or fail by texts, pictures and figures, and recording a session are in since v0.4.0 ([Wait instead of a time](../guide/headless.md#wait-instead-of-a-time)). Still to come: a list of test cases with one report |

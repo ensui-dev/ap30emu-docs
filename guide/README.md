@@ -53,6 +53,7 @@ The image file is never written. Everything the firmware writes goes to a copy-o
 * [The window](running.md): keys, configuration, sound.
 * [Scripted runs](headless.md): headless mode, input scripts, screen and audio dumps.
 * [Timings](timing.md): change how fast the player's parts are.
+* [Run the real boot loader](boot_loader.md) From a dump of your player, or one you wrote.
 * [Is it my code or the player?](experiments.md) Find the timing that breaks a firmware, and how much room it has.
 * [Try a changed firmware](try_a_firmware.md) before you install it.
 * [Test your own app, theme or codec](test_your_own.md).

@@ -92,6 +92,27 @@ Playback costs more per emulated second than the menus, since core B decodes whi
 the cost of switching between the two cores every 250 ns while both run. With the instruction fetch unit modelled and
 blocks that finish their own time slices, 10 s take 31.4 G, about 7 s of wall time on a 2017 laptop.
 
+## What a reset keeps
+
+In the emulator after v0.3.0. When firmware restarts the player itself, the chip isn't as new: many settings of the previous run are still there,
+and the boot loader only sets what it needs. Firmware that expects a register's reset value then works after power-on and fails after its own restart.
+
+| Kept over the reset | Power-on, `power_cut` | Watchdog, `reset` in a script | CRU global soft reset | SYSRESETREQ |
+|---|---|---|---|---|
+| RAM | no | yes | yes | yes |
+| Clocks, gates, block resets (CRU) | no | no | no | yes (measured, MUNIX M13a) |
+| Pin functions, pulls, system settings (GRF) | no | no | yes (manual) | yes (measured, MUNIX T34) |
+| GPIO levels and directions | no | no | yes (manual) | yes (inferred) |
+| TIMER0 / 1 | no | no | no | yes, they go on counting (measured, MUNIX T34) |
+| All other blocks, core B | no | no | no | no: not known for the AP30, which may keep these too |
+
+On every boot the loader sets the PLL to 48 MHz, UART1's clock and TX pin, the SAR-ADC's clock and reference, the internal flash's pins and the pin that
+holds the power on. The log names what a reset left. `--warm-reset clean` resets everything, `--warm-reset no-gpio` everything kept above but the GPIOs: if
+firmware restarts properly only with one of these, it relies on values that the AP30 doesn't reset. To try a restart at any moment, put `reset firmware`
+into an [input script](../guide/headless.md).
+
+The emulated loader takes no time, where the AP30's takes about 1.5 s, so a timer that goes on has counted less here.
+
 ## Watchpoints and late bus faults
 
 In the emulator after v0.3.0. A store through a null pointer goes to the boot ROM, and the chip ignores it. The cores have no

@@ -35,6 +35,7 @@ Without `--until`, a headless run stops after 10 seconds of emulated time.
 8s   bluetooth next   # a button on the headphones: play, next, previous; on / off switches them (since v0.3.0)
 8s   bluetooth send CV1   # the Bluetooth module sends these bytes; \xNN for unprintable ones (since v0.3.0)
 7s   reset            # a system reset, as the watchdog's: RAM is kept
+7s   reset firmware   # as if the firmware restarted the player itself: clocks, pins and timers are kept too (after v0.3.0)
 8s   power_cut        # the supply fails and comes back at once: RAM is lost, the firmware boots anew
 9s   dump out.png     # the panel picture now
 10s  quit
@@ -200,6 +201,7 @@ run continues bit for bit as the run that saved it: same picture, same audio, sa
 | `--internal-write-busy ...` | the same for the internal flash (default 755 µs, up to v0.3.0 250); `755:94600:18` adds the pauses one AP30 showed when saving settings; since v0.3.0, PER and SEED after it |
 | `--bus-hang measured\|watchdog\|hold` | whether the watchdog ends an access that [hangs the bus](../emulation/hardware_warnings.md#a-hung-bus-and-the-watchdog) (after v0.3.0) |
 | `--rom-write ignore\|fault\|stop` | what a store to the boot ROM (core A, 0 to 0x3FFF) does: nothing, as on the AP30 (default), or a bus fault, to find stores through a null pointer; since v0.3.0 (see [Peripherals](../emulation/peripherals.md)). `stop` (after v0.3.0) ends the run there with the registers, exit 3 |
+| `--warm-reset device\|no-gpio\|clean` | what stays as it was after a reset by the firmware: as on the AP30 (default), the same but with the GPIOs reset, or nothing, as up to v0.3.0; after v0.3.0 (see [CPU and timing](../emulation/cpu_and_timing.md#what-a-reset-keeps)) |
 | `--dwt on\|off` | the cores' data watchpoints: on, as on the AP30 (default), or a chip without them; after v0.3.0 (see [CPU and timing](../emulation/cpu_and_timing.md#watchpoints-and-late-bus-faults)) |
 | `--dwt-delay N` | cycles from a buffered store to its watchpoint's exception (default 2); after v0.3.0 |
 | `--late-bus-faults N` | cycles from a buffered store to its bus fault (default 5); `off`: at once and with its address, to find the place; after v0.3.0 |

@@ -31,6 +31,7 @@ Without `--until`, a headless run stops after 10 seconds of emulated time.
 4s   microsd swap     # with the slot empty: the next card put in is the --second-microsd one (since v0.3.0)
 5s   battery 3600     # battery voltage in mV from now on
 6s   battery 3300 60s # ... or a linear change from the current voltage over 60 s (10 ms steps)
+6s   charger done     # the charger stops though the cable is in (full, too hot or cold, a fault); `charging`: it goes on (after v0.3.0)
 8s   bluetooth next   # a button on the headphones: play, next, previous; on / off switches them (since v0.3.0)
 8s   bluetooth send CV1   # the Bluetooth module sends these bytes; \xNN for unprintable ones (since v0.3.0)
 7s   reset            # a system reset, as the watchdog's: RAM is kept

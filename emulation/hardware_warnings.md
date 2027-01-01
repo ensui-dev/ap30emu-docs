@@ -15,7 +15,7 @@ The main kinds (the log names each with a short key, such as `vop-cmd-in-split-m
 | Timers, ADC | a timer's load value written while it runs; a timer enabled, or an ADC conversion started, with its clock off (it does not count, the conversion never ends) |
 | VOP and panel | the VOP reconfigured with words still waiting in the FIFO, or read with words queued (corrupts the transfer); a command store in a split mode (sends an extra command cycle); LCD pins not muxed; the panel addressed before it is ready, a command cut short, pixel data in a format other than 16 bpp (not modelled) |
 | DMA | registers written while a channel runs; a channel enabled while the controller is off; width or transfer-type mismatches; a transfer to RAM the controller cannot reach |
-| Power | PD_HIGH turned off while core B runs; mailbox access with PD_HIGH off (the bus hangs and the watchdog does not recover it: measured; [more](#a-hung-bus-and-the-watchdog)) |
+| Power | PD_HIGH turned off while core B runs; mailbox access with PD_HIGH off (the bus is assumed to hang; [more](#a-hung-bus-and-the-watchdog)) |
 | Mailbox | a doorbell with core B's clock gated (no status bit rises) |
 | I2C | a START or data phase after a NAK without the block reset |
 | I2S | TXCR / CKR changed while running (the TRM forbids it); a CPU write to a full FIFO (the word is lost); a DMA channel that writes without waiting for the I2S request while the DMA enable is off; starting without a clock or with the PLL unlocked |
@@ -27,18 +27,20 @@ The main kinds (the log names each with a short key, such as `vop-cmd-in-split-m
 
 ## A hung bus and the watchdog
 
-An access to a block without power or clock can hang the bus for good, and with it the core. Whether the watchdog then resets the player
-depends on the access:
+An access to a block without power or clock can hang the bus for good, and with it the core. The emulator lets the watchdog end it, if the firmware
+has started the watchdog:
 
-| Access | Watchdog | Basis |
-|---|---|---|
-| mailbox with PD_HIGH off | no reset | measured on one AP30: still hung after 81 s |
-| store to HIGHRAM with PD_HIGH on, core B's bus clock off | resets the player | measured on the same AP30 |
-| HIGHRAM with PD_HIGH off | resets the player | assumption |
+| Access | On an AP30 |
+|---|---|
+| store to HIGHRAM with PD_HIGH on, core B's bus clock off | hangs, and the watchdog resets the player (measured, MUNIX M3) |
+| HIGHRAM with PD_HIGH off | not measured |
+| mailbox with PD_HIGH off | not measured |
 
-Up to v0.3.0 the watchdog also ended the first one. `--bus-hang` (after v0.3.0) sets it for a whole run: `measured` is the table above
-(default), `watchdog` always lets it reset, `hold` never does. Run code that powers core B down with `hold` too: if it only recovers without it,
-it may depend on the assumption.
+**Correction:** this page said that the watchdog does not end a mailbox access with PD_HIGH off, as measured. That isn't proven. It came from one early run whose
+backlight stayed steady for 81 s. PD_HIGH was probably on in that run, and a player that resets over and over can look the same.
+
+With `--bus-hang hold` (after v0.3.0) nothing but a reset from outside ends such a hang. Run code that powers core B down with it too:
+firmware that only recovers without it relies on something nobody has measured.
 
 ## From official firmware
 

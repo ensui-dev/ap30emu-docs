@@ -57,6 +57,8 @@ real AP30: they are made up for tests.
 | `dmac1 CH stall [TIME]` | the channel moves nothing and never ends. It can be disabled |
 | `dmac1 CH stuck [WHAT] [TIME]` | the channel doesn't stop. `suspend`: it ignores CFG.CH_SUSP, moves on and shows FIFO_EMPTY as 0. `disable`: its ChEnReg bit stays set and it moves on; the disable takes effect when the time is over. `both`: the default |
 | `i2c0 nak [N]` | the next N addresses sent on this bus get no answer. I2C0 has the clock chip, I2C1 the DAC. As on the AP30, the block then hangs until it is reset |
+| `dac pdn_done never`, `late TIME`, `normal` | the DAC reports too late or never that it has powered down. It does power down; only the report is missing. Shows whether a player gives up waiting |
+| `dac xtal_ready never`, `late TIME`, `normal` | the same for the report that its crystal runs |
 | `microsd unreadable next [N]` | the next N sectors the firmware reads (default 1) can't be read any more: no data comes and the card reports an error. Writing such a sector repairs it |
 | `microsd unreadable FIRST-LAST` | these sectors, counted from the start of the card, at most 256. `unreadable none`: all can be read again |
 | `microsd read_fails [N]` | the next N attempts to read a sector fail (default 1) in the same way, then everything works again: does the driver try once more? |
@@ -200,7 +202,7 @@ run continues bit for bit as the run that saved it: same picture, same audio, sa
 | `--set NAME=VALUE`, `--timing PRESET`, `--list-timings` | change the player's timings, or list them; after v0.3.0 (see [Timings](timing.md)) |
 | `--sd-write-busy US[+PER][:LONG:EVERY[:SEED]]` | how long the microSD programs after a write command (default `950:26200:5000`, measured), PER more for each sector, and LONG for every EVERY-th one, with SEED at random; after v0.3.0 (see [Storage](../emulation/storage.md#write-times)) |
 | `--internal-write-busy ...` | the same for the internal flash (default 755 µs, up to v0.3.0 250); `755:94600:18` adds the pauses one AP30 showed when saving settings; since v0.3.0, PER and SEED after it |
-| `--bus-hang measured\|watchdog\|hold` | whether the watchdog ends an access that [hangs the bus](../emulation/hardware_warnings.md#a-hung-bus-and-the-watchdog) (after v0.3.0) |
+| `--bus-hang watchdog\|hold` | whether the watchdog ends an access that [hangs the bus](../emulation/hardware_warnings.md#a-hung-bus-and-the-watchdog) (after v0.3.0) |
 | `--rom-write ignore\|fault\|stop` | what a store to the boot ROM (core A, 0 to 0x3FFF) does: nothing, as on the AP30 (default), or a bus fault, to find stores through a null pointer; since v0.3.0 (see [Peripherals](../emulation/peripherals.md)). `stop` (after v0.3.0) ends the run there with the registers, exit 3 |
 | `--warm-reset device\|no-gpio\|clean` | what stays as it was after a reset by the firmware: as on the AP30 (default), the same but with the GPIOs reset, or nothing, as up to v0.3.0; after v0.3.0 (see [CPU and timing](../emulation/cpu_and_timing.md#what-a-reset-keeps)) |
 | `--dwt on\|off` | the cores' data watchpoints: on, as on the AP30 (default), or a chip without them; after v0.3.0 (see [CPU and timing](../emulation/cpu_and_timing.md#watchpoints-and-late-bus-faults)) |

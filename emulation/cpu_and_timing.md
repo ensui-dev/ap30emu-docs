@@ -8,6 +8,7 @@ Both cores are Cortex-M3 (ARMv7-M, no FPU, no DSP extensions), emulated by the e
   escalation, SysTick, SCB. Local exclusive monitor only: the RKNanoD has no global monitor (measured on a device).
 * **Watchpoints** (after v0.3.0): the data watchpoint unit (DWT) with four comparators, and the DebugMonitor exception, see
   [below](#watchpoints-and-late-bus-faults).
+* **Breakpoints** (after v0.3.0): the breakpoint unit (FPB) and the table of debug units, see [below](#breakpoint-unit).
 * **Address maps:** each core has its own; core B sees its HIGHRAM bank aliased at 0. Bit-band is modelled for the
   peripheral window (wired, not yet confirmed on a device).
 * **Cycle accounting:** per-instruction costs fitted to a table of access costs measured on a device with a MUNIX
@@ -118,6 +119,20 @@ The fault is imprecise: BFAR isn't valid and the return address isn't the store'
 
 An event that comes while another exception is being entered goes first (the manual's late arrival). The emulator does this for
 these two events only, not yet for interrupts.
+
+### Breakpoint unit
+
+In the emulator after v0.3.0. Core A's ROM table at 0xE00FF000 lists the system control space, the watchpoint unit and the
+breakpoint unit (FPB, 0xE0002000) as present, and the three trace units (ITM, TPIU, ETM) as absent (measured, MUNIX T34). Core B
+is taken to have the same.
+
+* **Comparators:** six for instructions and two for literals (FP_CTRL reads 0x260). This is inferred, not measured: it is what a Cortex-M3
+  with four watchpoint comparators has. An ARM erratum for this core version says that FP_CTRL can name more than there are, so
+  on the device write FP_COMP2 and read it back.
+* **Breakpoints:** with the DebugMonitor exception on, it comes before the instruction, with DFSR.BKPT set. Without it, the instruction
+  is executed and a hardware warning says so; what the AP30 does then isn't known.
+* **Remapping:** the unit can only remap to addresses from 0x20000000 on, where the AP30 has no memory, so it can't patch the
+  boot ROM. The emulator keeps the setting and gives a warning.
 
 ### Finding a null pointer
 

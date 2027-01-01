@@ -6,9 +6,9 @@ Both cores are Cortex-M3 (ARMv7-M, no FPU, no DSP extensions), emulated by the e
 
 * **Exception model:** NVIC with priorities, BASEPRI, PRIMASK, tail-chaining, PSP / MSP, stack alignment, fault
   escalation, SysTick, SCB. Local exclusive monitor only: the RKNanoD has no global monitor (measured on a device).
-* **Watchpoints** (after v0.3.0): the data watchpoint unit (DWT) with four comparators, and the DebugMonitor exception, see
+* **Watchpoints** (since v0.4.0): the data watchpoint unit (DWT) with four comparators, and the DebugMonitor exception, see
   [below](#watchpoints-and-late-bus-faults).
-* **Breakpoints** (after v0.3.0): the breakpoint unit (FPB) and the table of debug units, see [below](#breakpoint-unit).
+* **Breakpoints** (since v0.4.0): the breakpoint unit (FPB) and the table of debug units, see [below](#breakpoint-unit).
 * **Address maps:** each core has its own; core B sees its HIGHRAM bank aliased at 0. Bit-band is modelled for the
   peripheral window (wired, not yet confirmed on a device).
 * **Cycle accounting:** per-instruction costs fitted to a table of access costs measured on a device with a MUNIX
@@ -94,7 +94,7 @@ blocks that finish their own time slices, 10 s take 31.4 G, about 7 s of wall ti
 
 ## What a reset keeps
 
-In the emulator after v0.3.0. When firmware restarts the player itself, the chip isn't as new: many settings of the previous run are still there,
+In the emulator since v0.4.0. When firmware restarts the player itself, the chip isn't as new: many settings of the previous run are still there,
 and the boot loader only sets what it needs. Firmware that expects a register's reset value then works after power-on and fails after its own restart.
 
 | Kept over the reset | Power-on, `power_cut` | Watchdog, `reset` in a script | CRU global soft reset | SYSRESETREQ |
@@ -112,14 +112,14 @@ firmware restarts properly only with one of these, it relies on values that the 
 into an [input script](../guide/headless.md).
 
 UART1 is as the loader leaves it, too: 115,200 baud, 8N1, FIFOs on, and for the first 1.7 ms still sending the end of the loader's last line (on an AP30
-1.3 to 2.9 ms; after v0.3.0). Firmware that changes the baud rate or the pins at once garbles that line, and what it writes waits behind it.
+1.3 to 2.9 ms; since v0.4.0). Firmware that changes the baud rate or the pins at once garbles that line, and what it writes waits behind it.
 The log shows only what your firmware sends. `--set loader.uart_tail=0` starts with UART1 as after a reset.
 
 The emulated loader takes no time, where the AP30's takes about 1.5 s, so a timer that goes on has counted less here.
 
 ## Watchpoints and late bus faults
 
-In the emulator after v0.3.0. A store through a null pointer goes to the boot ROM, and the chip ignores it. The cores have no
+In the emulator since v0.4.0. A store through a null pointer goes to the boot ROM, and the chip ignores it. The cores have no
 memory protection unit, but they do have the Cortex-M3's data watchpoints: firmware can watch the ROM's 16 KiB and
 get an exception for each store. The unit is off after a start, so firmware that doesn't switch it on (the official one)
 notices nothing.
@@ -147,7 +147,7 @@ these two events only, not yet for interrupts.
 
 ### Breakpoint unit
 
-In the emulator after v0.3.0. Core A's ROM table at 0xE00FF000 lists the system control space, the watchpoint unit and the
+In the emulator since v0.4.0. Core A's ROM table at 0xE00FF000 lists the system control space, the watchpoint unit and the
 breakpoint unit (FPB, 0xE0002000) as present, and the three trace units (ITM, TPIU, ETM) as absent (measured, MUNIX T34). Core B
 is taken to have the same.
 

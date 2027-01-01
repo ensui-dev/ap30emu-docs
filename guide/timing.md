@@ -1,6 +1,6 @@
 # Timings
 
-After v0.3.0. The emulator keeps the player's timings in one table: how long a card programs, when the panel is ready, how long the
+Since v0.4.0. The emulator keeps the player's timings in one table: how long a card programs, when the panel is ready, how long the
 Bluetooth module takes to connect. The defaults are the AP30's as far as they are known. You can change each one, to find out
 whether a problem is your code or the hardware, or how slow a part may get before your firmware breaks.
 

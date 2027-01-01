@@ -1,6 +1,6 @@
 # Is it my code or the player?
 
-After v0.3.0. A firmware that stutters now and then may have a fault, or may just be too slow for a card that needs longer than yours. `tools/experiment.py`
+Since v0.4.0. A firmware that stutters now and then may have a fault, or may just be too slow for a card that needs longer than yours. `tools/experiment.py`
 (Python 3, in the [source](https://github.com/ensui-dev/ap30emu)) runs it many times with other [timings](timing.md) and shows what changes.
 
 You need a run that can fail: a script with a [`wait`](headless.md#wait-instead-of-a-time) or an [`--expect`](headless.md#judge-by-figures). Behind `--` comes the
@@ -97,7 +97,7 @@ python3 tools/experiment.py keys --seeds 1-100 --jobs 3 -- \
 
 ## What if the keys are worn?
 
-After v0.3.0. All keys but Power share one wire and differ by its voltage. On the AP30 that voltage doesn't jump: for up to 13 ms after a press it passes the levels of
+Since v0.4.0. All keys but Power share one wire and differ by its voltage. On the AP30 that voltage doesn't jump: for up to 13 ms after a press it passes the levels of
 other keys, and after the release it needs 11 to 36 ms, by the model, to count as released. A firmware that believes the first reading takes Down for A. The emulator does the same by
 default, fitted to MUNIX M5 and checked against M5B:
 

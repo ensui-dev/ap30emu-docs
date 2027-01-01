@@ -80,7 +80,7 @@ of the same music, from the point where both have started.
 
 ## Wait instead of fixed times
 
-After v0.3.0 a script can wait until the player is ready, and fail by itself when something doesn't happen
+Since v0.4.0 a script can wait until the player is ready, and fail by itself when something doesn't happen
 ([all wait lines](headless.md#wait-instead-of-a-time)):
 
 ```

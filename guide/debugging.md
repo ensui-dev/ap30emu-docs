@@ -1,6 +1,6 @@
 # Debugging with GDB
 
-After v0.3.0. The emulator is a GDB server: breakpoints, watchpoints, single steps, registers and memory of both cores, without a debug
+Since v0.4.0. The emulator is a GDB server: breakpoints, watchpoints, single steps, registers and memory of both cores, without a debug
 probe and without opening the player.
 
 ## Connect

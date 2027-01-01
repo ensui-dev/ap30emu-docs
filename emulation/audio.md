@@ -54,7 +54,7 @@ sound continues.
 ## The USB audio chip's level
 
 Recordings count the CS43198's full scale of 2 Vrms as 1.0. The USB audio chip (ALC5686) gives 0.94 Vrms at full scale by
-its data sheet, so USB audio comes out at 47 % of that, 6.6 dB quieter (after v0.3.0; v0.3.0 itself played it at 100 %). This is calculated, not
+its data sheet, so USB audio comes out at 47 % of that, 6.6 dB quieter (since v0.4.0; v0.3.0 itself played it at 100 %). This is calculated, not
 measured, and takes the headphone amplifier's gain to be the same for both. `--set sound.usb_level=100` changes it.
 
 ## Core B's accelerators

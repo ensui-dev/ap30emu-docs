@@ -24,11 +24,11 @@ The window shows the panel at real time, maps keys to the AP30's buttons and pla
 | F2 | glass mask: the rounded corners of the real glass (radius 60 px) |
 | F3 | outline lines: the measured edge and the 62 px layout circle |
 | F9 | pause |
-| F4 | status line: audio rate, USB, card, headphones, core B; red while the computer is too slow (after v0.3.0) |
-| C | is the computer fast enough? (after v0.3.0; see [below](#is-it-my-computer)) |
+| F4 | status line: audio rate, USB, card, headphones, core B; red while the computer is too slow (since v0.4.0) |
+| C | is the computer fast enough? (since v0.4.0; see [below](#is-it-my-computer)) |
 | F12 | screenshot |
 | R | record the screen as an animated GIF (`ap30emu-NNN.gif`); R again stops |
-| S | save what was pressed so far as a script (`ap30emu-NNN.txt`; after v0.3.0, see [below](#repeat-a-session-exactly)) |
+| S | save what was pressed so far as a script (`ap30emu-NNN.txt`; since v0.4.0, see [below](#repeat-a-session-exactly)) |
 | F11 | save state (to `ap30emu.state`, or `--state FILE`) |
 | F10 | load state |
 | Esc | quit |
@@ -57,11 +57,11 @@ the terminal, so a double-clicked emulator on Windows still says what went wrong
 
 ## Repeat a session exactly
 
-After v0.3.0. Something went wrong in the window? Press `S`: everything you pressed since the start is saved as an
+Since v0.4.0. Something went wrong in the window? Press `S`: everything you pressed since the start is saved as an
 [input script](headless.md#input-scripts). Its first lines hold the command that plays it back:
 
 ```
-# Recorded by ap30emu v0.3.0-9-g0123456. Play it back with the same firmware, cards and folders:
+# Recorded by ap30emu v0.4.0-9-g0123456. Play it back with the same firmware, cards and folders:
 #   ap30emu --headless --rtc '2026-12-31 14:02:11' --battery 3950 --microsd MY.IMG --sd-dir card --input ap30emu-000.txt
 2.080500s press down
 2.267500s release down
@@ -144,7 +144,7 @@ sudo usbip detach -p 0                                     # when done (eject th
 
 ## Is it my computer?
 
-After v0.3.0. When the sound stutters or an animation drags, there are three suspects: the firmware, the player's hardware, and your
+Since v0.4.0. When the sound stutters or an animation drags, there are three suspects: the firmware, the player's hardware, and your
 computer. Press `C`, or start with `--host-report`, to check the last one:
 
 | Line | Meaning |

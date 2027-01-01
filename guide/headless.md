@@ -22,8 +22,8 @@ Without `--until`, a headless run stops after 10 seconds of emulated time.
 3.5s wheel -2 250ms   # a slow turn: 250 ms per detent
 4s   vbus on          # also headphone_35, headphone_44, microsd: on | off
 4s   microsd hang     # the inserted card stops answering; `microsd ok`: it answers again
-4s   set storage.microsd.read x5  # change a timing from here on (after v0.3.0, names: --list-timings)
-4s   microsd write_pause 95ms  # the next write to it takes that long, once (after v0.3.0; `internal write_pause`: the internal flash)
+4s   set storage.microsd.read x5  # change a timing from here on (since v0.4.0, names: --list-timings)
+4s   microsd write_pause 95ms  # the next write to it takes that long, once (since v0.4.0; `internal write_pause`: the internal flash)
 4s   irq dmac1 lose 2     # the next 2 interrupts of DMAC1 never arrive
 4s   dmac1 3 stuck disable 20ms   # DMA channel 3 runs on for 20 ms when the firmware disables it
 4s   microsd bad_crc 3   # the next 3 data blocks read from it arrive damaged (CRC error; default 1)
@@ -31,22 +31,22 @@ Without `--until`, a headless run stops after 10 seconds of emulated time.
 4s   microsd swap     # with the slot empty: the next card put in is the --second-microsd one (since v0.3.0)
 5s   battery 3600     # battery voltage in mV from now on
 6s   battery 3300 60s # ... or a linear change from the current voltage over 60 s (10 ms steps)
-6s   charger done     # the charger stops though the cable is in (full, too hot or cold, a fault); `charging`: it goes on (after v0.3.0)
+6s   charger done     # the charger stops though the cable is in (full, too hot or cold, a fault); `charging`: it goes on (since v0.4.0)
 8s   bluetooth next   # a button on the headphones: play, next, previous; on / off switches them (since v0.3.0)
 8s   bluetooth send CV1   # the Bluetooth module sends these bytes; \xNN for unprintable ones (since v0.3.0)
 7s   reset            # a system reset, as the watchdog's: RAM is kept
-7s   reset firmware   # as if the firmware restarted the player itself: clocks, pins and timers are kept too (after v0.3.0)
+7s   reset firmware   # as if the firmware restarted the player itself: clocks, pins and timers are kept too (since v0.4.0)
 8s   power_cut        # the supply fails and comes back at once: RAM is lost, the firmware boots anew
 9s   dump out.png     # the panel picture now
 10s  quit
 ```
 
-Without `--until` a run lasts until the script's `quit` (after v0.3.0; 10 s before), or 10 s without one. The window can write a script for you: see
+Without `--until` a run lasts until the script's `quit` (since v0.4.0; 10 s before), or 10 s without one. The window can write a script for you: see
 [Repeat a session exactly](running.md#repeat-a-session-exactly).
 
 ### Faults for driver tests
 
-After v0.3.0. A driver has code for hardware that doesn't answer, and on a healthy player it never runs. These lines make it run. None of them is known from a
+Since v0.4.0. A driver has code for hardware that doesn't answer, and on a healthy player it never runs. These lines make it run. None of them is known from a
 real AP30: they are made up for tests.
 
 | Line | What happens |
@@ -71,11 +71,11 @@ real AP30: they are made up for tests.
 * The log says when a fault hits. If lost or late interrupts, unanswered addresses or failing sectors are left at the end, it says that too: such a run proves nothing about them.
 * A channel has one of these faults at a time: the last line counts. `lose 0`, `late 1ms 0` and `nak 0` end what is left.
 
-`microsd bad_crc` and `microsd no_start` work since v0.3.0. Lines with the same time run in the order of the file (after v0.3.0).
+`microsd bad_crc` and `microsd no_start` work since v0.3.0. Lines with the same time run in the order of the file (since v0.4.0).
 
 ### Wait instead of a time
 
-After v0.3.0. A fixed time breaks when the firmware gets a little slower. A `wait` line goes on as soon as something has happened:
+Since v0.4.0. A fixed time breaks when the firmware gets a little slower. A `wait` line goes on as soon as something has happened:
 
 ```
 wait lit 5s                 # the backlight comes on
@@ -123,7 +123,7 @@ firmware wrote before shutting down is still on its storage, so one run can test
 
 ### Judge by figures
 
-After v0.3.0. `--report FILE` writes a run in figures, as JSON (`-`: to the output). `--expect` lets the run fail with exit status 7 when a figure isn't as you
+Since v0.4.0. `--report FILE` writes a run in figures, as JSON (`-`: to the output). `--expect` lets the run fail with exit status 7 when a figure isn't as you
 want it, and can be repeated:
 
 ```
@@ -182,8 +182,8 @@ run continues bit for bit as the run that saved it: same picture, same audio, sa
 | `--log FILE` | log to a file instead of stderr |
 | `--strict` | stop at the first [hardware warning](../emulation/hardware_warnings.md) (exit 3) |
 | `--stop-on-reset` | stop at the first system reset after boot (exit 4) |
-| `--gdb [ADDR:]PORT`, `--gdb-wait` | let GDB connect, and wait for it before the start; `-s` = port 1234, `-S` = wait; after v0.3.0 (see [Debugging with GDB](debugging.md)) |
-| `--symbols FILE.elf` | function names behind the code addresses in the log; repeatable; after v0.3.0 (see [Names in the log](debugging.md#names-in-the-log)) |
+| `--gdb [ADDR:]PORT`, `--gdb-wait` | let GDB connect, and wait for it before the start; `-s` = port 1234, `-S` = wait; since v0.4.0 (see [Debugging with GDB](debugging.md)) |
+| `--symbols FILE.elf` | function names behind the code addresses in the log; repeatable; since v0.4.0 (see [Names in the log](debugging.md#names-in-the-log)) |
 | `--trace-pc A[,A..]` | log registers, flags and IT state whenever a core reaches one of these addresses (up to 32; names with `--symbols`) |
 | `--watch A[,A..]` | log every CPU or DMA store that changes one of these words, through any alias (core B's HIGHRAM0 at 0), and every CPU write to a device register at one of them (up to 16) |
 | `--usbip [ADDR:]PORT` | export the USB device over USB/IP; the run then keeps to wall time (see [Running](running.md#connect-a-real-computer-usbip)) |
@@ -194,20 +194,20 @@ run continues bit for bit as the run that saved it: same picture, same audio, sa
 | `--profile FILE` | sample both cores' PCs every 997 cycles of running (sleep is not sampled, so samples × 997 / clock = busy time); with `--symbols` the log ends with the busiest functions |
 | `--no-jit` | interpreter only |
 | `--ram-init random[:SEED]` | fill all RAM with noise at power-on, as a cold device has, instead of zeros: firmware that reads memory it never wrote behaves differently per seed (the same seed repeats exactly) |
-| `--install FILE` | put another firmware image over FW1 before the start, as an installation does, and start it (see [below](#test-an-update-over-a-used-player)); after v0.3.0 |
+| `--install FILE` | put another firmware image over FW1 before the start, as an installation does, and start it (see [below](#test-an-update-over-a-used-player)); since v0.4.0 |
 | `--power-cut DEV:N[b]` | cut the power after N sectors (N bytes with `b`) of write data to `internal` or `sd`, then power on again (see [Storage](../emulation/storage.md#writes-and-power-cuts)); repeatable |
 | `--power-cut-torn MODE` | what the sector in progress holds after a cut: `mix` (default), `old` or `ecc` (unreadable until written again) |
-| `--sd-write-abort MODE` | CMD0 or a power-off while a card still programs: `keep` (default: a hardware warning only) or `lose` (those sectors are unreadable until written again); after v0.3.0 |
-| `--host-report` | log at the end how fast the computer was (see [Is it my computer?](running.md#is-it-my-computer)); after v0.3.0 |
-| `--set NAME=VALUE`, `--timing PRESET`, `--list-timings` | change the player's timings, or list them; after v0.3.0 (see [Timings](timing.md)) |
-| `--sd-write-busy US[+PER][:LONG:EVERY[:SEED]]` | how long the microSD programs after a write command (default `950:26200:5000`, measured), PER more for each sector, and LONG for every EVERY-th one, with SEED at random; after v0.3.0 (see [Storage](../emulation/storage.md#write-times)) |
+| `--sd-write-abort MODE` | CMD0 or a power-off while a card still programs: `keep` (default: a hardware warning only) or `lose` (those sectors are unreadable until written again); since v0.4.0 |
+| `--host-report` | log at the end how fast the computer was (see [Is it my computer?](running.md#is-it-my-computer)); since v0.4.0 |
+| `--set NAME=VALUE`, `--timing PRESET`, `--list-timings` | change the player's timings, or list them; since v0.4.0 (see [Timings](timing.md)) |
+| `--sd-write-busy US[+PER][:LONG:EVERY[:SEED]]` | how long the microSD programs after a write command (default `950:26200:5000`, measured), PER more for each sector, and LONG for every EVERY-th one, with SEED at random; since v0.4.0 (see [Storage](../emulation/storage.md#write-times)) |
 | `--internal-write-busy ...` | the same for the internal flash (default 755 µs, up to v0.3.0 250); `755:94600:18` adds the pauses one AP30 showed when saving settings; since v0.3.0, PER and SEED after it |
-| `--bus-hang watchdog\|hold` | whether the watchdog ends an access that [hangs the bus](../emulation/hardware_warnings.md#a-hung-bus-and-the-watchdog) (after v0.3.0) |
-| `--rom-write ignore\|fault\|stop` | what a store to the boot ROM (core A, 0 to 0x3FFF) does: nothing, as on the AP30 (default), or a bus fault, to find stores through a null pointer; since v0.3.0 (see [Peripherals](../emulation/peripherals.md)). `stop` (after v0.3.0) ends the run there with the registers, exit 3 |
-| `--warm-reset device\|no-gpio\|clean` | what stays as it was after a reset by the firmware: as on the AP30 (default), the same but with the GPIOs reset, or nothing, as up to v0.3.0; after v0.3.0 (see [CPU and timing](../emulation/cpu_and_timing.md#what-a-reset-keeps)) |
-| `--dwt on\|off` | the cores' data watchpoints: on, as on the AP30 (default), or a chip without them; after v0.3.0 (see [CPU and timing](../emulation/cpu_and_timing.md#watchpoints-and-late-bus-faults)) |
-| `--dwt-delay N` | cycles from a buffered store to its watchpoint's exception (default 2); after v0.3.0 |
-| `--late-bus-faults N` | cycles from a buffered store to its bus fault (default 5); `off`: at once and with its address, to find the place; after v0.3.0 |
+| `--bus-hang watchdog\|hold` | whether the watchdog ends an access that [hangs the bus](../emulation/hardware_warnings.md#a-hung-bus-and-the-watchdog) (since v0.4.0) |
+| `--rom-write ignore\|fault\|stop` | what a store to the boot ROM (core A, 0 to 0x3FFF) does: nothing, as on the AP30 (default), or a bus fault, to find stores through a null pointer; since v0.3.0 (see [Peripherals](../emulation/peripherals.md)). `stop` (since v0.4.0) ends the run there with the registers, exit 3 |
+| `--warm-reset device\|no-gpio\|clean` | what stays as it was after a reset by the firmware: as on the AP30 (default), the same but with the GPIOs reset, or nothing, as up to v0.3.0; since v0.4.0 (see [CPU and timing](../emulation/cpu_and_timing.md#what-a-reset-keeps)) |
+| `--dwt on\|off` | the cores' data watchpoints: on, as on the AP30 (default), or a chip without them; since v0.4.0 (see [CPU and timing](../emulation/cpu_and_timing.md#watchpoints-and-late-bus-faults)) |
+| `--dwt-delay N` | cycles from a buffered store to its watchpoint's exception (default 2); since v0.4.0 |
+| `--late-bus-faults N` | cycles from a buffered store to its bus fault (default 5); `off`: at once and with its address, to find the place; since v0.4.0 |
 | `--no-tearing` | show panel memory directly instead of the scan-out |
 | `--dac-hp-detect J` | the jack wired to the DAC's headphone-detect pin: `none` (default), `3.5` or `4.4` |
 | `--jit-hot N` | translate a block after N arrivals (default 8; 1 = at once, for testing the JIT) |
@@ -215,7 +215,7 @@ run continues bit for bit as the run that saved it: same picture, same audio, sa
 
 ## Test an update over a used player
 
-After v0.3.0. `--install` writes a new image over the first firmware slot and leaves the rest of the internal flash alone, so
+Since v0.4.0. `--install` writes a new image over the first firmware slot and leaves the rest of the internal flash alone, so
 settings and files must survive:
 
 ```sh
@@ -229,7 +229,7 @@ isn't involved; its steps run when you update inside the firmware.
 
 ## Did the sound change?
 
-After v0.3.0. Record both runs with `--i2s-wav`, then compare them (Python 3, no other packages):
+Since v0.4.0. Record both runs with `--i2s-wav`, then compare them (Python 3, no other packages):
 
 ```sh
 python3 tools/compare_sound.py quiet.wav busy.wav --min 20
@@ -245,11 +245,11 @@ place of the first difference (exit 1). Exit 2: nothing to compare, or less than
 | 0 | the `--until` time was reached (or the script said `quit`) |
 | 1 | usage error, a file that is not an AP30 firmware image, or (since v0.3.0) the `--persist` folder can't be used or written |
 | 2 | nothing for the boot loader to start: the image is rejected because the copy of its header differs, or the firmware restarted into loader USB mode or MaskROM mode |
-| 3 | hardware warning with `--strict`, or a store to the boot ROM with `--rom-write stop` (after v0.3.0) |
+| 3 | hardware warning with `--strict`, or a store to the boot ROM with `--rom-write stop` (since v0.4.0) |
 | 4 | reset, with `--stop-on-reset` |
 | 5 | core A locked up or halted |
 | 6 | powered off (the firmware released its power hold) and nothing later in the script starts the player again |
-| 7 | a `wait` in the script, an `--expect-text` or an `--expect` didn't come true, or a `--fail-text` came (after v0.3.0) |
+| 7 | a `wait` in the script, an `--expect-text` or an `--expect` didn't come true, or a `--fail-text` came (since v0.4.0) |
 
 At the end of every run the log lists both cores' state and instruction counts, each kind of hardware warning with
 its first occurrence, I2S underruns (and how many cut off sound), the audio frames written and the sectors read and

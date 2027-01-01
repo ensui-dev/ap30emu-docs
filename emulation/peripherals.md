@@ -10,10 +10,11 @@ The software resets and clock gates of the blocks, and the DMA timing given here
 | Boot loader | its hand-off: image checks (magic, header copy), section load, FW1 / FW2 choice and the slot marker; or, after v0.4.0, [the real loader's code](../guide/boot_loader.md) | without the real loader: its USB mode and its time |
 | Boot ROM | 16 KiB at address 0 for core A (core B sees HIGHRAM0 there). A store to it does nothing, a read past its end is a bus fault (measured, MUNIX T31). The log names such a store, often one through a null pointer; `--rom-write fault` makes it a bus fault instead, `--rom-write stop` ends the run (since v0.4.0). Firmware can watch for it itself: [Watchpoints](cpu_and_timing.md#watchpoints-and-late-bus-faults). Up to v0.2.0 it always was one | its contents and code |
 | CRU | PLLs (integer and fractional), lock time (measured: 328 reference cycles), slow mode, every divider the firmware uses; the software reset of each block: registers back to their reset values, whatever it was doing stops, stores are lost while it is held (the log says so once); the clock gate of each block: an access without the bus clock gives a hardware warning and a store is lost, timers, watchdog and DMA stand still, the ADC does not convert, audio and card clocks stop | the gates of whole bus branches, of the RAM banks in PD_LOGIC and of core A; the display controller, USB and accelerators stopping halfway; the resets of SRAM, boot ROM, bus matrix and core A |
-| GRF / PMU | SRAM response cycles, I2S0 routing, core status, PD_HIGH (core B's power domain): HIGHRAM lost across a power-down, any mailbox access with it down hangs the bus (assumed) | |
+| GRF / PMU | SRAM response cycles, I2S0 routing, core status, PD_HIGH (core B's power domain): HIGHRAM lost across a power-down, with it down core A reads 0 there and from the mailbox, and stores are lost (measured) | |
 | TIMER, WDT, SysTick | as the TRM; watchdog reset, also out of a [hung bus access](hardware_warnings.md#a-hung-bus-and-the-watchdog) | |
 | GPIO | levels, directions, the AP30's lines (power hold, audio power and mute, jack detect, card detect) | interrupts other than those the firmware uses |
 | SAR-ADC | the key ladder on channel 1, battery voltage | |
+| Serial flash controller (SFC) | commands, both FIFOs, its clock and its interrupt; no flash is connected, as on the AP30, so reads give ones (assumed) | DMA, continuous reads |
 | Charger and USB power | the charger's status pin GPIO2_3: 0 while charging, 1 without the cable (measured, MUNIX M5) or after `charger done` in an input script; USB status bits 0xE with the cable in (measured) | the battery voltage doesn't follow the charging; on the AP30 the status bits change one after the other within about 1 ms |
 | PWM | backlight; duty is the off time, minimum on-pulse (measured) | |
 | UART | both directions (since v0.3.0): characters at the real rate from the clock tree, 32-byte FIFOs, trigger levels, character timeout, overrun, interrupts; output also goes to the log | DMA, flow control, parity and framing errors |
@@ -25,7 +26,7 @@ The software resets and clock gates of the blocks, and the DMA timing given here
 | I2S1 | audio out: 32-word FIFO at the rate from the clock tree, DMA handshake, FIFO interrupts (TX empty at the threshold, underrun; interrupt 32), underrun accounting | see [Audio](audio.md) |
 | I2S0 | receive from the ACODEC ADC (a stand-in signal, nothing measured) | receive DMA, interrupts |
 | ACODEC | the audio PLL (with the measured error of the stock 176.4 kHz setting), ADC side registers | the ACODEC's own DAC and headphone output (the AP30 uses the CS43198) |
-| Core-B accelerators | IMDCT36 and SYNTH (MP3), HIFIACC's FLAC, ALAC and APE filters, exact integer maths | HIFIACC's FFT and MAC functions (pass-through with a warning) |
+| Core-B accelerators | IMDCT36 and SYNTH (MP3), HIFIACC's FLAC, ALAC and APE filters, exact integer maths; its FLAC and ALAC filters take a core-B clock per coefficient and sample (fitted to one AP30 with FLAC; ALAC assumed the same), APE takes no time yet | HIFIACC's FFT and MAC functions (pass-through with a warning) |
 | USB OTG | device mode, slave (CPU moves the data): registers as read on the device, transfer counters 11 / 4 bits wide (2047 bytes, 15 packets per transfer), shared transmit FIFO with the device's fixed sizes, the request queue, SETUP / OUT / IN with NAK and STALL, bus reset and enumeration at the speed asked for, start-of-frame interrupts, suspend while the host is idle and 3 ms after a cable pull; a computer at the other end (`--usb pc`) or a real one over USB/IP | host mode, DMA, resume and remote wake-up, isochronous timing |
 | USB audio chip | the switch in the USB data lines: GPIO0_14 low hands the cable to the board's Realtek ALC5686, high takes it back. The RKNanoD sees an idle bus, the PC another device (`0bda:4a35`, as read from a player), which can play a 48 kHz WAV file through it (`--usb-audio`, since v0.3.0). GPIO0_12 high selects its output [inferred], the amplifier and mute pins act on it | descriptors, so no real computer over USB/IP; microphone, HID, volume |
 
@@ -50,10 +51,11 @@ headphones' play, next and previous buttons. `--bluetooth NAME` puts headphones 
 
 * **No sound of its own.** The real module very likely digitises the player's analog output, so what headphones would
   play is what `--wav` records. Nothing is encoded, and the sound doesn't stop at the jacks.
-* **The times are assumed:** ready 0.5 s after power-on, a scan result every 0.7 s, the scan over 8 s after the last
-  one, 1.2 s to connect, 5 s until it gives up on a device that isn't there.
+* **Words and times as measured** (after v0.4.0; MUNIX T27 and T37, one module and one speaker): ready 1.3 s after power-on, an
+  answer 108 ms after each command, the first device 0.34 s into a search, 0.59 s to connect, a search over after 25.7 s. The
+  headphones' play key sends `CPOK` and `CCOK` in turns, whatever plays. All times can be [set](../guide/timing.md).
+* **Assumed:** 0.7 s between two devices found, 5 s until it gives up on a device that isn't there, and the "disconnected" message.
+* **Not modelled yet:** the real module can fall one command behind when a command comes right after its own message.
 * **Your own answers:** `bluetooth send` in an [input script](../guide/headless.md) makes the module send any bytes, up
   to 48 a line, starting at the line's time (0.087 ms a byte): two lines a few milliseconds apart are a frame with a pause
   in it. With `--bluetooth none` it says nothing else, so a script can play its whole part or stay silent.
-* Also assumed: a short acknowledgement after some commands, and the "disconnected" message when headphones are
-  switched off.

@@ -31,15 +31,19 @@ detect, sample-rate code checks, PCM volume (0.5 dB steps) and the per-channel m
 reset values (measured). The output mute line, amplifier enable and source switch are board GPIOs (measured).
 
 Volume and mute changes ramp as the data sheet describes for PCM_SZC = 2 (the reset value): in small steps at about
-1 dB/ms, modelled as 1.08 dB/ms, fitted to a device run in which a mute at -40 dB took 81 ms to reach PDN_DONE.
+1 dB/ms. Measured with MUNIX T22 and built in after v0.4.0: 1 dB in 1 ms at 48, 88.2, 96 and 192 kHz, and in 1.09 ms at 44.1 kHz (up to v0.4.0 1.08 dB in 1 ms at every rate).
+In T22 a player took three times as long at 176.4 kHz. That test image set I2S1's divider to 0 by mistake, so by the chip manual the DAC was sent
+352.8 kHz while set to 176.4 kHz: probably the cause. The emulator warns about
+such a mismatch (`dac-wrong-rate`) but keeps the normal ramp.
+
 The ramp steps with the serial clock: when the player stops I2S1 in the middle of one, it stands still, and PDN_DONE
 does not come until the clock runs again (seen on a device: never within 100 ms with the clock stopped, after 25 and
-43 ms with it running).
+43 ms with it running). Once the clock is back, the rest of the ramp starts 35 ms later (measured once, MUNIX T22).
 
 **Known difference:** in that last case the emulator reports PDN_DONE at the first poll, so a rate change is shorter
 than on the device: about 107-110 ms instead of 145-157 ms with Aerogel. The missing time is mostly the 25-43 ms wait,
-plus 4-11 ms elsewhere in the rate set-up. A slower ramp would fit this run but not the mute above, so the model is
-left as it is until the DAC has been measured in more detail.
+plus 4-11 ms elsewhere in the rate set-up. These figures are from v0.4.0. The 35 ms and the slower ramp at
+44.1 kHz came later and explain part of the gap; the comparison hasn't been repeated yet.
 
 PCM_SZC = 0 changes at once. So the first sound after power-up fades in from the reset volume (-60 dB), and a mute
 fades out instead of cutting off.

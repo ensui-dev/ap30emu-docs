@@ -52,8 +52,8 @@ set = ["screen.scan=20ms", "storage.internal=x2"]
 In an [input script](headless.md):
 
 ```
-10s  set storage.microsd.read x20
-12s  set storage.microsd.read default
+10s  set storage.microsd.read_hs x20
+12s  set storage.microsd.read_hs default
 ```
 
 What is already under way keeps its time; the next one takes the new value.

@@ -7,19 +7,20 @@ You need a run that can fail: a script with a [`wait`](headless.md#wait-instead-
 usual command:
 
 ```sh
-python3 tools/experiment.py limit storage.microsd.read x1 x1000 -- \
+python3 tools/experiment.py limit storage.microsd.read_hs x1 x1000 -- \
     ap30emu MY.IMG --headless --sd-dir card --headphone-35 --input play.txt --expect "sound.first < 5.3s"
 ```
 
 ```
                     key.slowest    sound.gaps     sound.first
-x1           ok     38.98 ms       0              5.102 s
-x1000        FAILS  34.78 ms       0              -
-x31.62       ok     38.98 ms       0              5.102 s
-x177.8       FAILS  38.98 ms       0              5.302 s
+x1           ok     55.67 ms       0              5.11 s
+x1000        FAILS  237.9 ms       0              7.528 s
 ...
-storage.microsd.read: passes at x171.4, fails at x177.8
-the AP30's: 805us, so it passes at 171 times that
+x106.8       FAILS  70.96 ms       0              5.308 s
+x103.4       ok     70.96 ms       0              5.287 s
+
+storage.microsd.read_hs: passes at x103.4, fails at x106.8
+the AP30's: 93us, so it passes at 103 times that
 ```
 
 ## Four questions

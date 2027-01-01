@@ -17,15 +17,27 @@ the card pauses briefly before each further block:
 | Card | Before the first block | Between blocks | Measured by |
 |---|---|---|---|
 | Internal SD-NAND | 100 µs | 3.15 µs | MUNIX M6A (single blocks), T11 (DMA rate) |
-| microSD | 650 µs + 198 card clocks in high-speed mode, 805 µs + 198 in default speed | 0.55 µs | MUNIX M6A (single blocks), T11 (rate by command size) |
+| microSD | 93 µs + 198 card clocks in high-speed mode, 248 µs + 198 in default speed, and more as below | 0.55 µs | MUNIX T38 (single blocks), T11 (long reads) |
 
-The microSD figures come from one 512 GB card; other cards differ.
+The microSD figures come from one 512 GB card; other cards differ. Two things make one of its read commands slower:
 
-The card also keeps the 4 KiB page it read last: a read command that starts in that page waits 165 µs instead of the
-full access time. This matters for firmware that reads a file one sector per command. It is inferred, not measured per
-command: a third-party firmware that makes about 2 300 such reads in a row took 1 517 ms on a player with the same
-card, 2 822 ms emulated without the buffer and 1 517 ms with it. The 165 µs are fitted to that figure. The
-measurements in the table never read the same page twice in a row.
+* **a part of the card not read lately**: 255 µs more for the first read in each 2 MiB. The card probably loads that part of its address
+  table. The emulator keeps the last four parts, which is assumed;
+* **waking up**: 365 µs more when the card has had nothing to do for 5 ms. The limit lies between 1 and 10 ms.
+
+MUNIX T38 on an AP30, one sector per command, median time of a read in µs at 50 MHz. 1 MiB further on, every second read is in a new part, so the
+median lies between two values:
+
+| Pause before the read | Next sector, AP30 | Emulator | 1 MiB further on, AP30 | Emulator |
+|---|---|---|---|---|
+| none | 125 | 125 | 254 | 252 |
+| 1 ms | 102 | 125 | 232 | 252 |
+| 10 ms | 490 | 490 | 619 | 617 |
+| 1 s | 490 | 490 | 621 | 617 |
+
+Eight sectors in one command take 278 µs on the AP30 and 279 µs here. Default speed has not been measured this way; its 155 µs more are the difference
+between the speeds in the older MUNIX M6A. Not explained: M6A and T11 read the same card near its beginning and were slower, about 0.73 ms for
+one sector and 1 ms for eight.
 
 A stopped read (CMD12) has no busy phase: the card has nothing to program. This was measured with MUNIX's app loader,
 whose driver sleeps in 200 µs steps while a transfer runs, so the time of one short read shows any fixed cost around it.
@@ -33,20 +45,24 @@ On the player the loads took 672, 673, 883 and 1 091 µs; emulated, with the acc
 and 1 092 µs. The same loads show that a card's access time varies from read to read, by a few hundred µs. The emulator
 uses one fixed time.
 
-`--sd-read-latency US` replaces the microSD's first-block time (and the 165 µs, when it is lower).
+`--sd-read-latency US` replaces all of this by one time before the first block of every read.
 
-MUNIX T11's DMA read rates at a 48 MHz core, device against emulator, in KiB/s:
+MUNIX T11's DMA read rates at a 48 MHz core, device against emulator, in KiB/s. The emulator ran a later build of the
+image, with the microSD set to the slower times T11 itself showed (`--set storage.microsd.read_hs=650us`, and
+`read_region` and `read_wake` at 0):
 
 | Sectors per command | Internal, device | Internal, emulated | microSD, device | microSD, emulated |
 |---|---|---|---|---|
-| 8 | 8 000 | 8 000 | 4 007 | 4 101 |
-| 32 | 16 000 | 16 189 | 11 173 | 10 669 |
-| 128 | 18 287 | 18 553 | 17 262 | 17 427 |
-| 256 | 19 350 | 19 367 | 19 722 | 19 693 |
-| 256, spinning | 19 696 | 19 697 | 19 940 | 20 004 |
+| 8 | 8 000 | 11 645 | 4 007 | 4 551 |
+| 32 | 16 000 | 17 001 | 11 173 | 11 308 |
+| 128 | 18 287 | 19 201 | 17 262 | 18 011 |
+| 256 | 19 350 | 19 650 | 19 722 | 19 985 |
+| 256, spinning | 19 696 | 19 694 | 19 940 | 20 027 |
 
-The image sleeps in short steps while each transfer runs, so the small reads land on whole steps (the round 8 000
-and 16 000) on both. Not modelled: the card reads more slowly when PIO lets the FIFO fill and the host stops its
+The last row is the plain transfer rate. In the others the task sleeps while a transfer runs: in the device's build in
+steps of 200 µs, so small reads landed on whole steps (the round 8 000 and 16 000); the later build wakes when the
+transfer ends, so it is quicker. With the emulator's normal card times the microSD's small reads are much faster than
+in T11, which needed about 0.6 ms more for every command. Not modelled: the card reads more slowly when PIO lets the FIFO fill and the host stops its
 clock (MUNIX M6B: 8 523 KiB/s measured against 10 800 emulated).
 
 A card clock above 50 MHz in high-speed mode is a hardware warning (the July 0.0.0 build runs the microSD at 75-80 MHz).
@@ -86,17 +102,39 @@ On the player the programming time doesn't grow with the size, so one value serv
 fastest writes, not its average. The 26.2 ms is the longest of about 5,000 writes; how often such pauses come is a guess from that one.
 Other cards differ.
 
-**Internal flash: 755 µs after each write command.** MUNIX M12b timed single saves, each a CMD25 of two sectors, CMD12, and
-reading them back, with the core at 48 MHz:
+**Internal flash: 395 µs after each write command, and 36 µs more for each sector** (after v0.4.0; v0.4.0 used 755 µs for any length).
+Fitted to MUNIX T28, one run on one player. The transfer's own time is taken off:
 
-| | AP30 | Emulator, default | `--internal-write-busy 755:94600:18` |
+| Sectors in one command | 1 | 8 | 32 | 128 |
+|---|---|---|---|---|
+| AP30 | 430 µs | 671 µs | 1,533 µs | 5,048 µs |
+| 395 + 36 per sector | 431 µs | 683 µs | 1,547 µs | 5,003 µs |
+
+The same flash sometimes pauses for 80 to 160 ms. In T28 that depended on where the writes went:
+
+| Writes | Pauses over 10 ms, AP30 | of them over 80 ms, AP30 | over 80 ms, emulator |
+|---|---|---|---|
+| 512 of one sector, front to back | 1 | 0 | 0 |
+| 512 of one sector, at 2 places in turn | 1 | 1 | 0 |
+| 512 of one sector, at 5 places in turn | 37 | about 15 | 15 |
+| 125 of 8 sectors, at 5 places in turn | 62 | about 21 | 20 |
+| 512 of one sector, jumping about | 70 | about 14 | 15 |
+
+The positions of the long pauses follow one rule: each block of 256 KiB collects the writes that don't go on where the last one in it ended,
+and is tidied up after about 34 sectors of them (6 writes of 8 sectors). The emulator does the same. That the flash keeps such a log is inferred
+from the pauses. A tidy-up costs 125 ms for the write that sets it off and 52 ms for the next one in that block; on the player the
+second part is spread over several writes of 16 to 46 ms. A block written from its start on needs no tidying, which is assumed.
+
+An earlier test, MUNIX M12b, timed single saves, each a CMD25 of two sectors, CMD12, and
+reading them back, with the core at 48 MHz. They took 0.3 ms longer than the figures above explain:
+
+| | AP30 | Emulator v0.4.0, default | `--internal-write-busy 755:94600:18` |
 |---|---|---|---|
 | fastest | 1.13-1.14 ms | 1.13 ms | 1.13 ms |
 | longest | 94.6-95.3 ms | 1.2 ms | 95.0 ms |
 | average | 5.3 ms over 100 saves, 6.2-6.5 ms over 200 to 1,370 | 1.13 ms | 5.8 ms over 100 saves |
 
-The pauses of 95 ms are not in the default. They were seen with saves that rewrite the same few sectors; whether other writes
-pause as often isn't measured. The official firmware makes about 3,400 small writes at its first start on an empty flash: with a
+The option's "every 18th write" describes these saves only and switches the rule above off. The official firmware makes about 3,400 small writes at its first start on an empty flash: with a
 pause in every 18th that start would take 23 s, without 5 s.
 
 ### Slow writes for tests

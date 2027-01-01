@@ -113,7 +113,7 @@ The window plays what the emulated DAC outputs, after its volume and mute. `--no
 | `--internal-dir DIR` | the internal storage's user volume (216 MiB) built from a folder. The official firmware formats it on a first start: see [music on the internal storage](./official_firmware.md#music-on-the-internal-storage---internal-dir) |
 | `--internal-fs fat32\|fat16[:CLUSTER]` | its file system: FAT32 with 512-byte clusters by default (up to `2K`), or FAT16 with `4K` (default) to `32K` |
 | `--sd-fs fat32\|exfat[:CLUSTER]` | the file system of a built card (`--sd-dir`, blank `--microsd`): FAT32 (default) or exFAT, cluster size such as `32K` or `128K` (default by card size); exFAT files and folders are contiguous (NoFatChain) |
-| `--sd-read-latency US` | the microSD's read access time before each command's first block, in µs. The default matches the card MUNIX M6a and T11 measured (about 0.9 ms per single-block read at 24 MHz, 0.73 ms at 48 MHz; reads that stay in the 4 KiB page read last take about 0.2 ms, or this value if lower); `m6a` names the default |
+| `--sd-read-latency US` | the microSD's read access time before each command's first block, in µs. One time for every read. The default follows [one measured card](../emulation/storage.md): about 0.13 ms for a single block, more in a part not read lately and after a pause; `m6a` names the default, too |
 | `--rtc "Y-M-D H:M:S"` | the RTC's time at power-on (default: the host's local time) |
 | `--fw2` | the first start is from the second firmware slot, as if the loader had fallen back to it |
 | `--fw2-image FILE` | another firmware image in the second slot (default: the same one in both); see [the two firmware slots](../emulation/storage.md#the-two-firmware-slots) |

@@ -11,8 +11,8 @@ Both cores are Cortex-M3 (ARMv7-M, no FPU, no DSP extensions), emulated by the e
 * **Breakpoints** (since v0.4.0): the breakpoint unit (FPB) and the table of debug units, see [below](#breakpoint-unit).
 * **Address maps:** each core has its own; core B sees its HIGHRAM bank aliased at 0. Bit-band is modelled for the
   peripheral window (wired, not yet confirmed on a device).
-* **Cycle accounting:** per-instruction costs fitted to a table of access costs measured on a device with a MUNIX
-  test image (T10, at 48 and 200 MHz):
+* **Cycle accounting:** per-instruction costs fitted to a table of access costs measured on a device with MUNIX
+  test images (T10 and T22, at 48 and 200 MHz; what comes from T22 is newer than v0.4.0):
   * handing the data bus over costs a cycle when an access does not directly follow another. A load costs 3 cycles
     with it, 1 right after another load (the two overlap) unless its address uses the first one's result; one more
     cycle while its SRAM's response-cycle bit is set. A store costs 1 cycle (3 with a register offset): the write
@@ -21,26 +21,30 @@ Both cores are Cortex-M3 (ARMv7-M, no FPU, no DSP extensions), emulated by the e
     refill;
   * a load that updates its base register does not overlap the load before or after it (Cortex-M3 TRM; the load after
     it is inferred);
-  * long multiplies cost 3 to 5 cycles (SMULL, UMULL), 4 to 6 (UMLAL) or 5 to 7 (SMLAL): one more for each operand
-    that does not fit 16 bits (the TRM gives the ranges, the step is inferred);
-  * SDIV and UDIV cost 2 to 12 cycles by both operands, few when they are close in size (Cortex-M3 TRM; the steps in
-    between are inferred);
+  * a load or store whose address was computed by the instruction right before it waits one cycle, on both cores (MUNIX T22, T38);
+  * a NOP right after a load that overlaps no other costs nothing; after a store it costs its cycle;
+  * long multiplies cost 3 cycles, plus one for each operand that does not fit 16 bits (SMULL, UMULL) or two (SMLAL,
+    UMLAL). Measured for the signed ones;
+  * SDIV and UDIV cost 5 cycles, plus one for every 4 bits the dividend is longer than the divisor, so 12 at most.
+    Dividing by 0 costs 2, and so does a dividend shorter than the divisor (the latter is inferred);
   * instructions come through a prefetch of three words that fetches one word per cycle, or per two while the RAM's
     response-cycle bit is set. A taken branch costs 2 cycles plus its target's fetch, which waits for the one in
     progress; a not-taken one has fetched its target for nothing. Data in the RAM bank the code runs from takes
-    turns with the fetch, and waits one more cycle after one; since v0.3.0, a load there that does not directly follow another data
+    turns with the fetch. Since v0.3.0, a load there that does not directly follow another data
     access also waits for the access the idle bank is making (1 cycle, 2 with the response-cycle bit; measured, that it
     is a fetch is inferred): loads that each need the last one's result take 4.00 / 6.00 cycles at 48 / 200 MHz,
     measured 4.12 / 5.90. Per taken branch at 200 MHz: 4.00 to 6.00 cycles, measured 3.99 to 5.98;
-  * exception entry, return and tail-chaining as measured (an SVC in and out: 26 cycles at 48 MHz);
+  * exception entry, return and tail-chaining as measured (at 48 MHz an SVC in and out takes 26 cycles, an interrupt 23);
   * accesses across the bridge between the two cores' clock domains (core A to HIGHRAM, core B to the system RAMs
-    and peripherals) cost 8 to 15 cycles depending on both clocks, as measured;
+    and peripherals) cost 8 to 15 cycles depending on both clocks, as measured. A single load by core B from the system
+    RAMs costs 1 or 2 more than one in a row of loads;
   * a store from core A to a peripheral keeps the APB bridge busy for 2 × (core clock / pclk) cycles, and the next
     peripheral store or read waits for it (T10: back-to-back UART stores 3.62 / 15.49 cycles each at 48 / 200 MHz,
     measured 3.62 / 15.50).
 
-  Still off: stores to the bank the code runs from at 48 MHz, and loads in a row from it at 200 MHz, cost a quarter of a
-  cycle more each on the device, and an interrupt's entry and return up to 5 cycles less at 48 MHz. Whole programs the device ran agree within about 9 %:
+  Still off: loads and stores in the bank the code runs from, by up to half a cycle each, and a single load followed by a NOP
+  there at 200 MHz, which takes 1.25 cycles less on the device. An interrupt whose store is followed by DSB and ISB takes 2.5 to 4 cycles less on
+  the device. Whole programs the device ran agree within about 9 %:
   core-to-core messages from 6 % faster than on the device to 2 % slower, core B's start 8 % faster, JPEG cover
   decoding 2-4 %; a
   drawing-heavy test page leaves as much CPU time over as on the device. Audio decoding by a third-party firmware, compared with its

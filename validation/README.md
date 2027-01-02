@@ -11,6 +11,8 @@ An emulator is only useful if its results can be trusted. ap30emu is checked at 
 Exactness is checked as well as correctness: the interpreter and the JIT must give the same instruction counts and
 byte-identical audio output on the same run.
 
+For an overall estimate by area, and the known gaps, see [How accurate is it?](accuracy.md)
+
 ## What the device comparisons say
 
 | Quantity | Emulated | Device |

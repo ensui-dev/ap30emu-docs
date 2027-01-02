@@ -36,6 +36,8 @@ and the emulator never writes to them.
 | Bluetooth (since v0.3.0) | a stand-in for the module: find, connect, disconnect, remote buttons; assumed timing, no encoded sound |
 | Missing | the USB audio chip for a real computer, its microphone |
 
+How close it comes to a real player: about 84 % by our estimate, with the gaps named in [How accurate is it?](validation/accuracy.md).
+
 Details: [Validation](validation/README.md).
 
 ## Start here
@@ -72,6 +74,7 @@ emulation/
   hardware_warnings.md       the hardware rules the emulator enforces
 validation/
   README.md                  how the emulator is checked
+  accuracy.md                how close it comes to a real AP30: an estimate by area, and the known gaps
   munix.md                   MUNIX test images and the device measurements they are compared with
   official_firmware.md       the official-firmware checks across four releases
   findings.md                what running firmware in the emulator has found

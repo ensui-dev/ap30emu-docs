@@ -45,7 +45,7 @@ those device results.
 | Player preset | MUNIX's first complete player | the recording: a file whose pitch rises every half second plays in order; paused, reset by the input script and started again it goes on at the same place; after a power cut an older player stays silent, one from MUNIX 0c29d6c on plays again by itself from the place it saved last (this sequence has not been run on a device yet) |
 | Player preset, failing card | how the player copes with a bad card (from MUNIX 15d1559 on) | the recording: the rising file plays in order through three missing blocks and a card that is silent for 0.1 s, with at most 1.5 s of silence; the folder screen is back after the card falls silent, or is pulled, as a folder opens. The faults come from the [input script](../guide/headless.md); how a real card behaves then is not measured |
 
-T14, T15, T17, T18, T20, T22 and T23 have no recorded run on a player yet, and T19's has no times. Their checks show that the
+T17, T18 and T23 have no recorded run on a player yet, and T19's has no times. Their checks show that the
 images work in the emulator, not that their timing is the player's.
 
 Checks marked "read off the screen" read the text MUNIX draws with `tests/screentext.py`: the emulator's frame is

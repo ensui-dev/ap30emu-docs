@@ -35,16 +35,18 @@ Both cores are Cortex-M3 (ARMv7-M, no FPU, no DSP extensions), emulated by the e
     is a fetch is inferred). Loads that each need the last one's result take 4.12 / 5.90 cycles at 48 / 200 MHz on the player. Per taken branch at 200 MHz: 4.00 to 6.00 cycles, measured 3.99 to 5.98;
   * after v0.5.0, two rules for loads and stores next to fetches. **A load from another bank** takes the fetch side one cycle while the response-cycle bit is set (at 200 MHz); a row
     of overlapping loads does so once at its start and once at its end. **In the bank the code runs from**, the bank idles 2 cycles before a row of loads and 1 after it, and 1 after each store. So a loop with one
-    such row takes its memory accesses, 1 or 2 cycles each, plus 3. Both were fitted to short loops (MUNIX T44 and a later run on the same player). T44's JPEG block wasn't
-    used for the fit:
+    such row takes its memory accesses, 1 or 2 cycles each, plus 3. Both were fitted to short loops (MUNIX T44 and T46). T44's JPEG block and
+    T46's FLAC frame weren't used for the fit:
 
-    | MUNIX T44, cycles | AP30, 48 / 200 MHz | v0.5.0 | now |
+    | MUNIX T44 and T46, cycles | AP30, 48 / 200 MHz | v0.5.0 | now |
     |---|---|---|---|
     | two loads, two additions (all 32-bit) | 6.00 / 10.00 | 6.00 / 8.00 | 6.00 / 10.00 |
     | a load of the PC's next literal | 2.62 / 5.00 | 2.63 / 4.75 | 2.63 / 5.00 |
     | idle loop, its counter in the code's bank | 15.11 / 22.06 | 14.10 / 19.05 | 15.11 / 22.06 |
     | idle loop, its counter elsewhere | 10.08 / 16.04 | 11.08 / 16.04 | 11.08 / 17.05 |
+    | a store in the code's bank, a branch (T46) | 5.50 / 7.25 | 5.00 / 6.00 | 5.00 / 6.00 |
     | JPEG transform of one block | 5 671 / 8 027 | 5 698 / 7 568 | 5 667 / 7 905 |
+    | one FLAC frame (T46) | 306 200 / 398 000 | 306 300 / 387 900 | 306 100 / 391 100 |
 
   * exception entry, return and tail-chaining as measured (at 48 MHz an SVC in and out takes 26 cycles, an interrupt 23);
   * accesses across the bridge between the two cores' clock domains (core A to HIGHRAM, core B to the system RAMs

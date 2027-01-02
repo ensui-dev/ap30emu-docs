@@ -241,6 +241,24 @@ python3 tools/compare_sound.py quiet.wav busy.wav --min 20
 It lines the files up at their first sound, compares every sample to the end of the shorter one, and prints `same` (exit 0) or the
 place of the first difference (exit 1). Exit 2: nothing to compare, or less than `--min` seconds. Any gap or lost sample is a difference.
 
+## Measure the sound, also of a real player
+
+After v0.5.0. A recording from a headphone jack never matches sample by sample: it starts at another time, at another level, and its clock runs
+a little differently. `tools/measure_sound.py` (Python 3, no other packages) works with a file of known tones instead:
+
+```sh
+python3 tools/measure_sound.py make TONES.WAV --rate 48000          # 23 s: put it on the card and play it
+python3 tools/measure_sound.py show recording.wav                   # a recording of it
+python3 tools/measure_sound.py compare player.wav emulator.wav      # the difference, first minus second
+```
+
+It finds the two marks in the recording and prints, for left and right: the level of a tone per third of an octave against 1 kHz, steps down to
+-60 dB, what crosses from one side to the other, the 2nd to 5th harmonic, the noise, and how far the two clocks are apart. For the emulator, record
+with `--wav`. For a player, record over an audio input at 24 bits; **start with the volume at 0, without headphones on your ears: the tones are
+steady**, and turn off the equaliser and every other effect. A recording shows the whole way, cable and recorder included.
+
+In the emulator the response is flat: it has [no filters](../emulation/audio.md) at its output yet, and no amplifier.
+
 ## Exit status
 
 | Code | Meaning |

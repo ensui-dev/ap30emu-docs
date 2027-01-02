@@ -70,6 +70,10 @@ are checked against both and against Unicorn.
 * A core in WFI / WFE skips to the next event; a wake-up brings it in at the waker's time.
 * Core clocks come from the CRU model, so a PLL change speeds the cores up, and a core in slow mode (4 MHz while
   waiting for a PLL) is slow in the emulator too.
+* After v0.5.0: **a store right after the APB divider changed (CRU_CLKSEL1 bits 9:8) can be lost**, as on an AP30 (MUNIX T39). In the I2C controllers it always was when it came at once, and never
+  when it came 1 µs later. In the other blocks tested only the first store was lost, if the system clock had gone from the PLL to the crystal just before and no DSB came between. The emulator
+  loses the same stores and says so (`store-after-divider`). Wait 2 µs after changing the divider. `--set clock.apb_settle=0` turns it off. T39 went from a divider of 8 to 2. A change to 1
+  isn't modelled yet: nothing is lost there in the emulator, so wait on a player all the same.
 * A doorbell from core B to core A ends core B's slice, so core A takes the interrupt before core B goes on, as an
   interrupt would on the chip.
 
@@ -105,13 +109,15 @@ and the boot loader only sets what it needs. Firmware that expects a register's 
 |---|---|---|---|---|
 | RAM | no | yes | yes | yes |
 | Clocks, gates, block resets (CRU) | no | no | no | yes (concluded from the behaviour in MUNIX M13a) |
-| Pin functions, pulls, system settings (GRF) | no | no | yes (measured, MUNIX T40) | yes (measured, MUNIX T34, T40) |
+| Pin functions, pulls, system settings (GRF) | no | no | yes (measured, MUNIX T40) | yes (measured, MUNIX T34, T39, T40) |
 | GPIO levels and directions | no | no | yes (GPIO2 measured, MUNIX T40) | yes (GPIO2 measured, MUNIX T40) |
 | TIMER0 / 1 | no | no | no | yes, they go on counting (measured, MUNIX T34) |
 | Watchdog | no | no | no | yes, it goes on counting (measured, MUNIX T40) |
-| All other blocks, core B | no | no | no | no: not known for the AP30, which may keep these too |
+| All other blocks | no | no | no | yes (measured in eight of them, MUNIX T39) |
+| Core B and the DMA run on | no | no | no | yes (measured, MUNIX T39) |
 
-After v0.5.0: the watchdog's reset keeps the GRF and the GPIOs (it kept neither), and a watchdog that was on survives a SYSRESETREQ (it was stopped).
+After v0.5.0: the watchdog's reset keeps the GRF and the GPIOs (it kept neither), a watchdog that was on survives a SYSRESETREQ (it was stopped), and so do the
+other blocks, core B and the DMA (they were reset). Stop core B and the DMA before a restart: they go on writing to memory that the next start uses.
 
 **Three traps before a restart into the boot loader's USB mode:**
 

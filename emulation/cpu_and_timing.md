@@ -60,8 +60,9 @@ Both cores are Cortex-M3 (ARMv7-M, no FPU, no DSP extensions), emulated by the e
     | BL, PUSH of 2, POP of 2 with LR, BX LR | 13.00 / 17.01 | 12.00 / 16.00 | 13.00 / 16.00 |
     | PUSH and POP of 2, the stack in the code's bank | 10.13 / 12.13 | 9.00 / 9.13 | 10.00 / 11.75 |
 
+    At 200 MHz a 32-bit branch that isn't taken fetches its target for nothing only if the bank is idle by then; that was fitted to a short interpreter loop.
     A table outside the code's bank is taken to cost one cycle less, as for LDR PC; that is inferred. Not used for the fit: a game's logic in MUNIX's app virtual machine takes 97 % of the
-    player's time at 50 MHz and 93 % at 200 MHz (before these rules 87 % and 91 %), the same logic as native code 99 % and 100 %;
+    player's time at 50 MHz and 96 % at 200 MHz (before these rules 87 % and 91 %), the same logic as native code 99 % and 100 %;
   * exception entry, return and tail-chaining as measured (at 48 MHz an SVC in and out takes 26 cycles, an interrupt 23);
   * accesses across the bridge between the two cores' clock domains (core A to HIGHRAM, core B to the system RAMs
     and peripherals) cost 8 to 15 cycles depending on both clocks, as measured. After v0.5.0, core B's loads from the peripherals on the slow bus (APB) end on a tick of that bus,

@@ -39,7 +39,7 @@ Best first. All figures are estimates in percent.
 | Clocks and power control | **88** | 5 | 90 | 85 | 70 | 6 |
 | Boot and restarts | **87** | 5 | 92 | 80 | 75 | 10 |
 | Internal storage | **87** | 6 | 90 | 82 | 70 | 8 |
-| microSD | **85** | 7 | 90 | 78 | 70 | 8 |
+| microSD | **87** | 7 | 90 | 82 | 72 | 8 |
 | USB | **74** | 8 | 72 | 78 | 58 | 9 |
 | Bluetooth | **69** | 12 | 65 | 75 | 50 | 4 |
 | Battery, charging, clock | **49** | 15 | 55 | 40 | 35 | 3 |
@@ -61,7 +61,7 @@ The names in brackets are MUNIX test images that ran on the player. Their pages,
 | Boot and restarts | 41 ms for the boot ROM after each reset (fitted); [what each kind of restart keeps](../emulation/cpu_and_timing.md#what-a-reset-keeps) (T39, T40) | the boot ROM's code isn't run, and the real loader's only [with `--loader`](../guide/boot_loader.md). The loader's USB mode lasts about 0.7 s longer here, for an unknown reason |
 | Display | frame times within 0.1 %, refresh 59.95 Hz, tearing as filmed (M4, M4D, M4N) | how much the output stage holds beyond one entry |
 | Internal storage | reads (T11), writes by length, and long pauses by place (T28) | the second part of a pause comes as one piece; small reads |
-| microSD | reads at two card clocks (T38, T42), writes (T25) | times are fixed where a real card's vary; the card's slower areas, only [by an option](../emulation/storage.md#reading-over-usb); reads spread over the card are too fast; other cards |
+| microSD | reads at two card clocks (T38, T42), writes (T25) | times are fixed where a real card's vary; reads spread over the card are too fast; the [slower written places](../emulation/storage.md#reading-over-usb) are known from one card; other cards |
 | Sound, digital | the sample rates (M7B); how fast volume and mute change (T22). FLAC, ALAC and APE come out bit for bit, compared with the source files and not with a player | changing the sample rate takes less time here (seen with v0.4.0, not repeated since) |
 | Sound, analogue output | the DAC's supply, the mute line, and the switches for the amplifier and the source. Nothing of the sound itself: its full level comes from data sheets | the DAC's filters, the amplifier, and the 4.5 s of silence when USB power arrives (heard on the player with T24) |
 | USB | registers, connecting to a computer, pulling the cable (M13A, T40); [reads of 4 to 120 KiB](../emulation/storage.md#reading-over-usb) | writes, the official firmware's rate and other computers weren't compared; host mode, resume, the timing of USB audio, parts of the USB audio chip |
@@ -73,7 +73,7 @@ More figures side by side: [What the device comparisons say](README.md#what-the-
 ## How far can it get?
 
 15 points are missing. The largest parts are USB (2.3), analogue sound (2.2), battery and charging (1.5), boot and restarts (1.3), and
-microSD and Bluetooth (1.2 each).
+Bluetooth (1.2), microSD and internal storage (1.1 each).
 
 **The goal is above 98 %:** as close to a player as that player is to itself from one run to the next. That it can be reached is an estimate too. It won't be
 100 %, because cards, batteries and players differ from one another.

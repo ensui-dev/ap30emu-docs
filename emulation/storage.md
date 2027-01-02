@@ -96,10 +96,23 @@ The emulator ran the same firmware with `--usb pc:read=4,16,64,120x40`. Time for
 One time was fitted to this: a PC that got no packet asks again after 24 µs (`usb.pc_retry`). Before, it was 2 µs, and long reads took about 60 % of the
 player's time. MUNIX M13A wasn't used for the fit and agrees: 31 µs on the AP30 and 34 here from a stored packet to the end of its transfer. Another computer may ask more or less often.
 
-**The card has slower areas.** The same laptop read at ten places of the 512 GB card, twice, and each place gave the same time again within 3 %. Against the fastest places, a read command took
-about 180 µs longer in some areas and about 550 µs longer in one near the start. The internal storage was equally fast everywhere. The cause is in the card, as
-the extra time also shows without USB; what makes an area slow isn't certain. The emulator's card is as fast as the fastest places. `--set storage.microsd.read_place=180us` (or `550us`) makes
-every read command that much slower.
+**What was once written is slower to read.** The same laptop read at ten places of the 512 GB card over the player's USB, and later all over the card in the laptop's own reader. Both show three levels
+for a read command of 4 KiB:
+
+| What lies there | Extra time, over USB | In the reader |
+|---|---|---|
+| never written (this card returns FF) | 0 | 0 |
+| written, data or zeros; the three FLAC files tried are here | about 180 µs | about 190 µs |
+| written, before the first cluster at 64 MiB: boot area and FAT | about 550 µs | about 560 µs |
+
+Space freed by deleting stays at the middle level. The internal storage was equally fast everywhere. The emulator's card has the same levels since the version after v0.5.0:
+`storage.microsd.read_written` (185 µs) and `storage.microsd.read_written_low` (370 µs more). Setting both to 0 gives a card that is fast everywhere. Three limits:
+
+- All of it comes from one card. Whether the slowest level depends on the FAT or on the first 64 MiB can't be told apart on it; the emulator goes by the first cluster.
+- In an image of a whole card, 4 KiB of nothing but 00 or FF count as never written.
+- The extra time is added once per read command. In the reader, long single reads paid a little more than short ones.
+
+`--set storage.microsd.read_place=550us` makes every read command slower, whatever lies there.
 
 The first recording read the card in its slowest area. With `read_place=550us`, a value from the ten places and not from that recording, the emulator takes as long (µs, as above):
 

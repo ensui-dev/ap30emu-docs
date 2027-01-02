@@ -48,6 +48,20 @@ Both cores are Cortex-M3 (ARMv7-M, no FPU, no DSP extensions), emulated by the e
     | JPEG transform of one block | 5 671 / 8 027 | 5 698 / 7 568 | 5 667 / 7 905 |
     | one FLAC frame (T46) | 306 200 / 398 000 | 306 300 / 387 900 | 306 100 / 391 100 |
 
+  * after v0.5.0, jumps and returns, each measured alone on a player. Cycles for one copy, in a row of eight:
+
+    | Cycles | AP30, 48 / 200 MHz | before | now |
+    |---|---|---|---|
+    | CMP and a 32-bit branch, not taken | 2.50 / 3.00 | 2.00 / 3.00 | 2.50 / 3.00 |
+    | CMP and three of them | 6.50 / 7.00 | 4.00 / 7.00 | 6.50 / 7.00 |
+    | TBB or TBH, the table in the code | 8.50 / 11.00 | 3.50 / 7.00 | 8.50 / 11.00 |
+    | ADDS and LDR PC, the table in the code's bank | 9.13 / 11.25 | 6.12 / 8.25 | 9.13 / 11.12 |
+    | BL, PUSH of 2, POP of 2 with the PC | 13.00 / 17.01 | 12.00 / 16.00 | 13.00 / 17.00 |
+    | BL, PUSH of 2, POP of 2 with LR, BX LR | 13.00 / 17.01 | 12.00 / 16.00 | 13.00 / 16.00 |
+    | PUSH and POP of 2, the stack in the code's bank | 10.13 / 12.13 | 9.00 / 9.13 | 10.00 / 11.75 |
+
+    A table outside the code's bank is taken to cost one cycle less, as for LDR PC; that is inferred. Not used for the fit: a game's logic in MUNIX's app virtual machine takes 97 % of the
+    player's time at 50 MHz and 93 % at 200 MHz (before these rules 87 % and 91 %), the same logic as native code 99 % and 100 %;
   * exception entry, return and tail-chaining as measured (at 48 MHz an SVC in and out takes 26 cycles, an interrupt 23);
   * accesses across the bridge between the two cores' clock domains (core A to HIGHRAM, core B to the system RAMs
     and peripherals) cost 8 to 15 cycles depending on both clocks, as measured. After v0.5.0, core B's loads from the peripherals on the slow bus (APB) end on a tick of that bus,

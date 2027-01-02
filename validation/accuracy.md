@@ -5,7 +5,7 @@
 
 **These figures are judgements, not measurements.** They were made from the measurements and known gaps in these docs, and another
 way of weighting gives another total. State: 2 January 2027, the main branch after v0.5.0,
-with what MUNIX T45 measured on the second core and a recording of USB transfers.
+with what MUNIX T45 measured on the second core, a recording of USB transfers and new rules for memory accesses at 200 MHz.
 
 About 74 % of the behaviour has been checked on a player. The rest comes from manuals, is inferred or is a guess. Counting only what is both right
 and checked, it is about 65 %. Nearly all measurements come from one AP30, and the microSD times from one 512 GB card.
@@ -32,7 +32,7 @@ Best first. All figures are estimates in percent.
 | Area | Overall | ± | Behaviour | Timing | Checked | Share |
 |---|---|---|---|---|---|---|
 | Display | **96** | 2 | 95 | 97 | 90 | 8 |
-| Processor and memory | **95** | 2 | 97 | 92 | 90 | 18 |
+| Processor and memory | **96** | 2 | 97 | 94 | 90 | 18 |
 | Sound, digital | **91** | 4 | 93 | 88 | 80 | 10 |
 | Second core and DMA | **91** | 4 | 93 | 88 | 84 | 8 |
 | Keys, wheel, jacks | **89** | 5 | 92 | 85 | 80 | 4 |
@@ -57,7 +57,7 @@ The names in brackets are MUNIX test images that ran on the player. Their pages,
 |---|---|---|
 | Firmware as a whole | The official V1.8.3, MUNIX and Aerogel run. JPEG covers decode 2-4 % faster here, core B starts 8 % faster, and a third-party firmware decodes audio 3-9 % faster | why decoding is faster |
 | Second core | the speed of its loops at four clock settings, and writes lost after a clock change (T45): 19 of 20 loop times agree | one loop is 40 ns too fast at 100 / 50 MHz; both cores reading the slow bus at once don't slow each other down here |
-| Processor and memory | instruction and memory costs at 48, 100 and 200 MHz (T10, T22, T44) | at 200 MHz, two 32-bit loads in a row before other 32-bit instructions take 8 cycles instead of 10 (T44); loads and stores in the memory bank the code runs from, by up to half a cycle and, in a short loop, by up to 3 cycles a round; some interrupt sequences, by 2.5-4 cycles |
+| Processor and memory | instruction and memory costs at 48, 100 and 200 MHz (T10, T22, T44) | at 200 MHz, a JPEG block takes 1.5 % less than on the player (T44); in the memory bank the code runs from, a store before a branch is up to 2 cycles too quick; some idle loops take a cycle too long; some interrupt sequences, by 2.5-4 cycles |
 | Boot and restarts | 41 ms for the boot ROM after each reset (fitted); [what each kind of restart keeps](../emulation/cpu_and_timing.md#what-a-reset-keeps) (T39, T40) | the boot ROM's code isn't run, and the real loader's only [with `--loader`](../guide/boot_loader.md). The loader's USB mode lasts about 0.7 s longer here, for an unknown reason |
 | Display | frame times within 0.1 %, refresh 59.95 Hz, tearing as filmed (M4, M4D, M4N) | how much the output stage holds beyond one entry |
 | Internal storage | reads (T11), writes by length, and long pauses by place (T28) | the second part of a pause comes as one piece; small reads |

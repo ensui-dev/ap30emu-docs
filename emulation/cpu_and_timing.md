@@ -32,8 +32,20 @@ Both cores are Cortex-M3 (ARMv7-M, no FPU, no DSP extensions), emulated by the e
     progress; a not-taken one has fetched its target for nothing. Data in the RAM bank the code runs from takes
     turns with the fetch. Since v0.3.0, a load there that does not directly follow another data
     access also waits for the access the idle bank is making (1 cycle, 2 with the response-cycle bit; measured, that it
-    is a fetch is inferred): loads that each need the last one's result take 4.00 / 6.00 cycles at 48 / 200 MHz,
-    measured 4.12 / 5.90. Per taken branch at 200 MHz: 4.00 to 6.00 cycles, measured 3.99 to 5.98;
+    is a fetch is inferred). Loads that each need the last one's result take 4.12 / 5.90 cycles at 48 / 200 MHz on the player. Per taken branch at 200 MHz: 4.00 to 6.00 cycles, measured 3.99 to 5.98;
+  * after v0.5.0, two rules for loads and stores next to fetches. **A load from another bank** takes the fetch side one cycle while the response-cycle bit is set (at 200 MHz); a row
+    of overlapping loads does so once at its start and once at its end. **In the bank the code runs from**, the bank idles 2 cycles before a row of loads and 1 after it, and 1 after each store. So a loop with one
+    such row takes its memory accesses, 1 or 2 cycles each, plus 3. Both were fitted to short loops (MUNIX T44 and a later run on the same player). T44's JPEG block wasn't
+    used for the fit:
+
+    | MUNIX T44, cycles | AP30, 48 / 200 MHz | v0.5.0 | now |
+    |---|---|---|---|
+    | two loads, two additions (all 32-bit) | 6.00 / 10.00 | 6.00 / 8.00 | 6.00 / 10.00 |
+    | a load of the PC's next literal | 2.62 / 5.00 | 2.63 / 4.75 | 2.63 / 5.00 |
+    | idle loop, its counter in the code's bank | 15.11 / 22.06 | 14.10 / 19.05 | 15.11 / 22.06 |
+    | idle loop, its counter elsewhere | 10.08 / 16.04 | 11.08 / 16.04 | 11.08 / 17.05 |
+    | JPEG transform of one block | 5 671 / 8 027 | 5 698 / 7 568 | 5 667 / 7 905 |
+
   * exception entry, return and tail-chaining as measured (at 48 MHz an SVC in and out takes 26 cycles, an interrupt 23);
   * accesses across the bridge between the two cores' clock domains (core A to HIGHRAM, core B to the system RAMs
     and peripherals) cost 8 to 15 cycles depending on both clocks, as measured. After v0.5.0, core B's loads from the peripherals on the slow bus (APB) end on a tick of that bus,
@@ -46,9 +58,9 @@ Both cores are Cortex-M3 (ARMv7-M, no FPU, no DSP extensions), emulated by the e
   * after v0.5.0, a store by core B to the RAM its code runs from costs a cycle more than core A's (MUNIX T45, the same at four clock settings; core A's measurements don't show it).
 
   Still off: when both cores load from the slow bus at once, core B waits up to 80 ns longer on the player at three of T45's four settings, and not at all here. One of T45's
-  loops, with a load from a timer and two stores, takes 440 ns on the player at 100 / 50 MHz and 400 ns here, and we can't explain it. Loads and stores in the bank the code runs from, by up to half a cycle each, and a single load followed by a NOP
-  there at 200 MHz, which takes 1.25 cycles less on the device. An interrupt whose store is followed by DSB and ISB takes 2.5 to 4 cycles less on
-  the device. Whole programs the device ran agree within about 9 %:
+  loops, with a load from a timer and two stores, takes 440 ns on the player at 100 / 50 MHz and 400 ns here, and we can't explain it. In the bank the code runs from: a store right before a branch is up to 2 cycles too quick at 200 MHz, a load and a store in turn are off by up to half a cycle. Idle loops with a
+  literal and a counter elsewhere take a cycle too long. An interrupt whose store is followed by DSB and ISB takes 2.5 to 4 cycles less on
+  the device. Whole programs the device ran agreed within about 9 %, measured before the two rules above:
   core-to-core messages from 6 % faster than on the device to 2 % slower, core B's start 8 % faster, JPEG cover
   decoding 2-4 %; a
   drawing-heavy test page leaves as much CPU time over as on the device. Audio decoding by a third-party firmware, compared with its

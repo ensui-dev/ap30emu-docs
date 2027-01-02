@@ -48,7 +48,7 @@ Both cores are Cortex-M3 (ARMv7-M, no FPU, no DSP extensions), emulated by the e
     | JPEG transform of one block | 5 671 / 8 027 | 5 698 / 7 568 | 5 667 / 7 905 |
     | one FLAC frame (T46) | 306 200 / 398 000 | 306 300 / 387 900 | 306 100 / 391 100 |
 
-  * after v0.5.0, jumps and returns, each measured alone on a player. Cycles for one copy, in a row of eight:
+  * after v0.5.0, jumps and returns, each measured alone on a player (MUNIX T49). Cycles for one copy, in a row of eight:
 
     | Cycles | AP30, 48 / 200 MHz | before | now |
     |---|---|---|---|
@@ -60,8 +60,8 @@ Both cores are Cortex-M3 (ARMv7-M, no FPU, no DSP extensions), emulated by the e
     | BL, PUSH of 2, POP of 2 with LR, BX LR | 13.00 / 17.01 | 12.00 / 16.00 | 13.00 / 16.00 |
     | PUSH and POP of 2, the stack in the code's bank | 10.13 / 12.13 | 9.00 / 9.13 | 10.00 / 11.75 |
 
-    At 200 MHz a 32-bit branch that isn't taken fetches its target for nothing only if the bank is idle by then; that was fitted to a short interpreter loop.
-    A table outside the code's bank is taken to cost one cycle less, as for LDR PC; that is inferred. Not used for the fit: a game's logic in MUNIX's app virtual machine takes 97 % of the
+    At 200 MHz a 32-bit branch that isn't taken fetches its target for nothing only if the bank is idle by then; that was fitted to T49's step of a virtual machine.
+    A table outside the code's bank is taken to cost one cycle less, as for LDR PC; that is inferred. Not used for the fit: a game's logic in MUNIX's app virtual machine (T47) takes 97 % of the
     player's time at 50 MHz and 96 % at 200 MHz (before these rules 87 % and 91 %), the same logic as native code 99 % and 100 %;
   * exception entry, return and tail-chaining as measured (at 48 MHz an SVC in and out takes 26 cycles, an interrupt 23);
   * accesses across the bridge between the two cores' clock domains (core A to HIGHRAM, core B to the system RAMs

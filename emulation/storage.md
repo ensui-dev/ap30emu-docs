@@ -17,25 +17,40 @@ the card pauses briefly before each further block:
 | Card | Before the first block | Between blocks | Measured by |
 |---|---|---|---|
 | Internal SD-NAND | 100 µs | 3.15 µs | MUNIX M6A (single blocks), T11 (DMA rate) |
-| microSD | 93 µs + 198 card clocks in high-speed mode, 248 µs + 198 in default speed, and more as below | 0.55 µs | MUNIX T38 (single blocks), T11 (long reads) |
+| microSD | 71 µs + 198 card clocks in high-speed mode, 226 µs + 198 in default speed, and more as below | 0.55 µs | MUNIX T38, T42 (single blocks), T11 (long reads) |
 
-The microSD figures come from one 512 GB card; other cards differ. Two things make one of its read commands slower:
+The microSD figures come from one 512 GB card; other cards differ. Three things make one of its read commands slower:
 
 * **a part of the card not read lately**: 255 µs more for the first read in each 2 MiB. The card probably loads that part of its address
-  table. The emulator keeps the last four parts, which is assumed;
-* **waking up**: 365 µs more when the card has had nothing to do for 5 ms. The limit lies between 1 and 10 ms.
+  table. It keeps the last two parts ready: reads at two places in turn stay quick, at three or more each one is slow (MUNIX T42). Up to v0.5.0 the
+  emulator keeps four;
+* **waking up**: 386 µs more when the card has had nothing to do for 4.5 ms. The limit lies between 4 and 5 ms (MUNIX T42). Up to v0.5.0: 365 µs after 5 ms;
+* **coming too soon**: a read within 34 µs of the last data waits for the rest of that time. This is inferred: it explains why T38 needed 125 µs
+  without a pause and 102 after 1 ms. Up to v0.5.0 every read takes the longer time.
 
 MUNIX T38 on an AP30, one sector per command, median time of a read in µs at 50 MHz. 1 MiB further on, every second read is in a new part, so the
 median lies between two values:
 
 | Pause before the read | Next sector, AP30 | Emulator | 1 MiB further on, AP30 | Emulator |
 |---|---|---|---|---|
-| none | 125 | 125 | 254 | 252 |
-| 1 ms | 102 | 125 | 232 | 252 |
-| 10 ms | 490 | 490 | 619 | 617 |
-| 1 s | 490 | 490 | 621 | 617 |
+| none | 125 | 126 | 254 | 254 |
+| 1 ms | 102 | 103 | 230 | 230 |
+| 10 ms | 490 | 489 | 619 | 616 |
+| 1 s | 490 | 489 | 619 | 616 |
 
-Eight sectors in one command take 278 µs on the AP30 and 279 µs here. Default speed has not been measured this way; its 155 µs more are the difference
+MUNIX T42 on the same AP30 and card, median of 200 reads in µs, at two card clocks. The times include the test's own work, which differs from T38's:
+
+| Reads | 48 MHz, AP30 | Emulator | 24 MHz, AP30 | Emulator |
+|---|---|---|---|---|
+| after a pause of 0 to 4 ms | 120 to 122 | 119 | 142 to 143 | 144 |
+| after a pause of 5 to 8 ms | 504 to 506 | 504 | 527 to 528 | 531 |
+| at 1 or 2 places in turn | 120 | 119 | 143 | 144 |
+| at 3 to 8 places in turn | 371 to 373 | 373 | 394 to 395 | 400 |
+
+T42 also read 200 single sectors spread evenly over 64 MiB, at the card's start, in its middle and near its end. There the AP30 takes longer more often than
+the emulator, most of all at the start (median 648 µs at 48 MHz). Why isn't known, and it isn't modelled.
+
+Eight sectors in one command take 278 µs on the AP30 and 276 µs here. Default speed has not been measured this way; its 155 µs more are the difference
 between the speeds in the older MUNIX M6A. Not explained: M6A and T11 read the same card near its beginning and were slower, about 0.73 ms for
 one sector and 1 ms for eight.
 
@@ -49,7 +64,7 @@ uses one fixed time.
 
 MUNIX T11's DMA read rates at a 48 MHz core, device against emulator, in KiB/s. The emulator ran a later build of the
 image, with the microSD set to the slower times T11 itself showed (`--set storage.microsd.read_hs=650us`, and
-`read_region` and `read_wake` at 0):
+`read_region`, `read_wake` and `read_again` at 0):
 
 | Sectors per command | Internal, device | Internal, emulated | microSD, device | microSD, emulated |
 |---|---|---|---|---|

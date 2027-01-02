@@ -53,6 +53,8 @@ As on a player, the first restart out of this mode leads back into it, and the s
 
 ## What is still missing
 
-* The boot ROM's own work takes no time.
-* With `--emmc` and a loader, the firmware in the dump starts, not the one on the command line (`--install` puts that one in).
+* The boot ROM's own work isn't run. After v0.5.0 it takes the time it takes on a player, 41 ms after every reset (fitted to MUNIX T38 and T40;
+  `--set loader.boot_rom=TIME`); in v0.5.0 it takes none.
+* In v0.5.0, with `--emmc` and a loader, the firmware in the dump starts, not the one on the command line. After v0.5.0 yours takes the place of the first
+  slot for that run if the dump holds another firmware.
 * A [saved state](headless.md) brings its own loader, or none.

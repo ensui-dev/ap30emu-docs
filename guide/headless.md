@@ -31,7 +31,7 @@ Without `--until`, a headless run stops after 10 seconds of emulated time.
 4s   microsd swap     # with the slot empty: the next card put in is the --second-microsd one (since v0.3.0)
 5s   battery 3600     # battery voltage in mV from now on
 6s   battery 3300 60s # ... or a linear change from the current voltage over 60 s (10 ms steps)
-6s   battery load 200 # the player draws 200 mA from now on (with --battery-model; after v0.5.0)
+6s   battery load 200 # the player draws 200 mA from now on (with --battery-model; since v0.6.0)
 6s   charger done     # the charger stops though the cable is in (full, too hot or cold, a fault); `charging`: it goes on (since v0.4.0)
 8s   bluetooth next   # a button on the headphones: play, next, previous; on / off switches them (since v0.3.0)
 8s   bluetooth send CV1   # the Bluetooth module sends these bytes; \xNN for unprintable ones (since v0.3.0)
@@ -244,7 +244,7 @@ place of the first difference (exit 1). Exit 2: nothing to compare, or less than
 
 ## Measure the sound, also of a real player
 
-After v0.5.0. A recording from a headphone jack never matches sample by sample: it starts at another time, at another level, and its clock runs
+Since v0.6.0. A recording from a headphone jack never matches sample by sample: it starts at another time, at another level, and its clock runs
 a little differently. `tools/measure_sound.py` (Python 3, no other packages) works with a file of known tones instead:
 
 ```sh
@@ -262,7 +262,7 @@ In the emulator the response is flat: it has [no filters](../emulation/audio.md)
 
 ## What happens when the battery runs low?
 
-After v0.5.0. The battery's voltage is fixed unless a script changes it. With `--battery-model` it follows a charge instead: it falls while the
+Since v0.6.0. The battery's voltage is fixed unless a script changes it. With `--battery-model` it follows a charge instead: it falls while the
 player runs, rises with the cable in, the charger stops when it is full, and an empty battery turns the player off.
 
 ```sh

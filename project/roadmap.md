@@ -1,6 +1,6 @@
 # Roadmap
 
-What is planned after v0.5.0. No dates: work on the emulator pauses at times while hardware tests and firmware go first.
+What is planned after v0.6.0. No dates: work on the emulator pauses at times while hardware tests and firmware go first.
 What each release brought is in the [changelog](https://github.com/ensui-dev/ap30emu/blob/main/CHANGELOG.md).
 
 ## Features

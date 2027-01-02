@@ -152,7 +152,7 @@ ap30emu MY.IMG --sd-dir lib
 
 ## A card with a damaged file system
 
-After v0.5.0. A card that was pulled out while something was written, or that is wearing out, has chains that lead nowhere. `damagecard.py` does that to a card image, FAT32 or exFAT:
+Since v0.6.0. A card that was pulled out while something was written, or that is wearing out, has chains that lead nowhere. `damagecard.py` does that to a card image, FAT32 or exFAT:
 
 ```sh
 ap30emu MY.IMG --headless --until 1ms --sd-dir lib --export-sd card.img     # a card image from a folder

@@ -33,12 +33,12 @@ Both cores are Cortex-M3 (ARMv7-M, no FPU, no DSP extensions), emulated by the e
     turns with the fetch. Since v0.3.0, a load there that does not directly follow another data
     access also waits for the access the idle bank is making (1 cycle, 2 with the response-cycle bit; measured, that it
     is a fetch is inferred). Loads that each need the last one's result take 4.12 / 5.90 cycles at 48 / 200 MHz on the player. Per taken branch at 200 MHz: 4.00 to 6.00 cycles, measured 3.99 to 5.98;
-  * after v0.5.0, two rules for loads and stores next to fetches. **A load from another bank** takes the fetch side one cycle while the response-cycle bit is set (at 200 MHz); a row
+  * since v0.6.0, two rules for loads and stores next to fetches. **A load from another bank** takes the fetch side one cycle while the response-cycle bit is set (at 200 MHz); a row
     of overlapping loads does so once at its start and once at its end. **In the bank the code runs from**, the bank idles 2 cycles before a row of loads and 1 after it, and 1 after each store. So a loop with one
     such row takes its memory accesses, 1 or 2 cycles each, plus 3. Both were fitted to short loops (MUNIX T44 and T46). T44's JPEG block and
     T46's FLAC frame weren't used for the fit:
 
-    | MUNIX T44 and T46, cycles | AP30, 48 / 200 MHz | v0.5.0 | now |
+    | MUNIX T44 and T46, cycles | AP30, 48 / 200 MHz | v0.5.0 | v0.6.0 |
     |---|---|---|---|
     | two loads, two additions (all 32-bit) | 6.00 / 10.00 | 6.00 / 8.00 | 6.00 / 10.00 |
     | a load of the PC's next literal | 2.62 / 5.00 | 2.63 / 4.75 | 2.63 / 5.00 |
@@ -48,9 +48,9 @@ Both cores are Cortex-M3 (ARMv7-M, no FPU, no DSP extensions), emulated by the e
     | JPEG transform of one block | 5 671 / 8 027 | 5 698 / 7 568 | 5 667 / 7 905 |
     | one FLAC frame (T46) | 306 200 / 398 000 | 306 300 / 387 900 | 306 100 / 391 100 |
 
-  * after v0.5.0, jumps and returns, each measured alone on a player (MUNIX T49). Cycles for one copy, in a row of eight:
+  * since v0.6.0, jumps and returns, each measured alone on a player (MUNIX T49). Cycles for one copy, in a row of eight:
 
-    | Cycles | AP30, 48 / 200 MHz | before | now |
+    | Cycles | AP30, 48 / 200 MHz | before | v0.6.0 |
     |---|---|---|---|
     | CMP and a 32-bit branch, not taken | 2.50 / 3.00 | 2.00 / 3.00 | 2.50 / 3.00 |
     | CMP and three of them | 6.50 / 7.00 | 4.00 / 7.00 | 6.50 / 7.00 |
@@ -65,14 +65,14 @@ Both cores are Cortex-M3 (ARMv7-M, no FPU, no DSP extensions), emulated by the e
     player's time at 50 MHz and 96 % at 200 MHz (before these rules 87 % and 91 %), the same logic as native code 99 % and 100 %;
   * exception entry, return and tail-chaining as measured (at 48 MHz an SVC in and out takes 26 cycles, an interrupt 23);
   * accesses across the bridge between the two cores' clock domains (core A to HIGHRAM, core B to the system RAMs
-    and peripherals) cost 8 to 15 cycles depending on both clocks, as measured. After v0.5.0, core B's loads from the peripherals on the slow bus (APB) end on a tick of that bus,
+    and peripherals) cost 8 to 15 cycles depending on both clocks, as measured. Since v0.6.0, core B's loads from the peripherals on the slow bus (APB) end on a tick of that bus,
     so a loop around one takes whole ticks: 14 to 24 cycles of core B at four clock settings, as on the player (MUNIX T45). A single load by core B from the system
     RAMs costs 1 or 2 more than one in a row of loads;
   * a store from core A to a peripheral keeps the APB bridge busy for 2 × (core clock / pclk) cycles, and the next
     peripheral store or read waits for it (T10: back-to-back UART stores 3.62 / 15.49 cycles each at 48 / 200 MHz,
     measured 3.62 / 15.50).
 
-  * after v0.5.0, a store by core B to the RAM its code runs from costs a cycle more than core A's (MUNIX T45, the same at four clock settings; core A's measurements don't show it).
+  * since v0.6.0, a store by core B to the RAM its code runs from costs a cycle more than core A's (MUNIX T45, the same at four clock settings; core A's measurements don't show it).
 
   Still off: when both cores load from the slow bus at once, core B waits up to 80 ns longer on the player at three of T45's four settings, and not at all here. One of T45's
   loops, with a load from a timer and two stores, takes 440 ns on the player at 100 / 50 MHz and 400 ns here, and we can't explain it. In the bank the code runs from: a store right before a branch is up to 2 cycles too quick at 200 MHz, a load and a store in turn are off by up to half a cycle. Idle loops with a
@@ -103,7 +103,7 @@ are checked against both and against Unicorn.
 * A core in WFI / WFE skips to the next event; a wake-up brings it in at the waker's time.
 * Core clocks come from the CRU model, so a PLL change speeds the cores up, and a core in slow mode (4 MHz while
   waiting for a PLL) is slow in the emulator too.
-* After v0.5.0: **a store right after the APB divider changed (CRU_CLKSEL1 bits 9:8) can be lost**, as on an AP30 (MUNIX T39). In the I2C controllers it always was when it came at once, and never
+* Since v0.6.0: **a store right after the APB divider changed (CRU_CLKSEL1 bits 9:8) can be lost**, as on an AP30 (MUNIX T39). In the I2C controllers it always was when it came at once, and never
   when it came 1 µs later. In the other blocks tested only the first store was lost, if the system clock had gone from the PLL to the crystal just before and no DSB came between. The emulator
   loses the same stores and says so (`store-after-divider`). Wait 2 µs after changing the divider. `--set clock.apb_settle=0` turns it off. T39 went from a divider of 8 to 2.
   **From 8 to 1** (MUNIX T45) only the next store is lost: in the GRF always, in the other blocks only if the clock had gone to the crystal just before. A DSB saves the I2C controllers'
@@ -151,7 +151,7 @@ and the boot loader only sets what it needs. Firmware that expects a register's 
 | All other blocks | no | no | no | yes (measured in eight of them, MUNIX T39) |
 | Core B and the DMA run on | no | no | no | yes (measured, MUNIX T39) |
 
-After v0.5.0: the watchdog's reset keeps the GRF and the GPIOs (it kept neither), a watchdog that was on survives a SYSRESETREQ (it was stopped), and so do the
+Since v0.6.0: the watchdog's reset keeps the GRF and the GPIOs (it kept neither), a watchdog that was on survives a SYSRESETREQ (it was stopped), and so do the
 other blocks, core B and the DMA (they were reset). Stop core B and the DMA before a restart: they go on writing to memory that the next start uses.
 
 **Three traps before a restart into the boot loader's USB mode:**

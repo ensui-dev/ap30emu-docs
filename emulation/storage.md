@@ -83,7 +83,7 @@ A card clock above 50 MHz in high-speed mode is a hardware warning (the July 0.0
 
 ### Reading over USB
 
-After v0.5.0. A laptop read from an AP30 with MUNIX over USB, and its own record of the transfers gave the times (2 January 2027, 150 reads of each size, one after another).
+Since v0.6.0. A laptop read from an AP30 with MUNIX over USB, and its own record of the transfers gave the times (2 January 2027, 150 reads of each size, one after another).
 The emulator ran the same firmware with `--usb pc:read=4,16,64,120x40`. Time for the data of one read from the internal storage, in µs (median on the AP30, mean here):
 
 | Size | AP30 | Emulator |
@@ -105,7 +105,7 @@ for a read command of 4 KiB:
 | written, data or zeros; the three FLAC files tried are here | about 180 µs | about 190 µs |
 | written, before the first cluster at 64 MiB: boot area and FAT | about 550 µs | about 560 µs |
 
-Space freed by deleting stays at the middle level. The internal storage was equally fast everywhere. The emulator's card has the same levels since the version after v0.5.0:
+Space freed by deleting stays at the middle level. The internal storage was equally fast everywhere. The emulator's card has the same levels since v0.6.0:
 `storage.microsd.read_written` (185 µs) and `storage.microsd.read_written_low` (370 µs more). Setting both to 0 gives a card that is fast everywhere. Three limits:
 
 - All of it comes from one card. Whether the slowest level depends on the FAT or on the first 64 MiB can't be told apart on it; the emulator goes by the first cluster.
@@ -114,7 +114,7 @@ Space freed by deleting stays at the middle level. The internal storage was equa
 
 `--set storage.microsd.read_place=550us` makes every read command slower, whatever lies there.
 
-**Erasing** (CMD32, CMD33, CMD38; after v0.5.0) takes the contents away and makes the space as quick as if it had never been written. The second half is an assumption: no card was measured
+**Erasing** (CMD32, CMD33, CMD38; since v0.6.0) takes the contents away and makes the space as quick as if it had never been written. The second half is an assumption: no card was measured
 yet. Erased sectors read as the SCR register says, 00 on the emulated microSD card and FF on the internal storage. How long a card stays busy erasing isn't measured either; here it is
 always 20 µs, far less than a real card may take. If a part of a 64 KiB block that the firmware wrote is erased, it is empty but still counts as written. Deleting a file erases nothing.
 

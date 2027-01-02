@@ -30,7 +30,7 @@ Open an issue first if it's a new page or moves others. Then:
 
 * For readers who don't know the project. Short sentences, plain words, the result first.
 * Commands that can be copied as they are. Try each one.
-* Say what version has it: "since v0.5.0" for what a release has, "after v0.5.0" for what is only on `main`.
+* Say what version has it: "since v0.6.0" for what a release has, "after v0.6.0" for what is only on `main`.
 * Every figure says where it comes from: *measured* (with the MUNIX test or how you did it), *fitted*, *inferred* or *assumed*. A gap is named, not left out.
 * A step that writes to a real player says what can go wrong, and how to get back.
 

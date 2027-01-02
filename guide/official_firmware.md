@@ -19,7 +19,7 @@ in both firmware slots, an empty settings partition and an MBR + FAT32 user volu
 from factory defaults and formats its user volume on the first boot, as a new player does.
 
 `--emmc FILE` uses a raw dump of a real player's internal flash instead (read-only).
-If the dump holds another firmware than the one you name, yours takes its place in the first slot for that run (after v0.5.0; before, the two got mixed).
+If the dump holds another firmware than the one you name, yours takes its place in the first slot for that run (since v0.6.0; before, the two got mixed).
 
 ## Keeping state: `--persist`
 

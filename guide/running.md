@@ -106,10 +106,10 @@ The window plays what the emulated DAC outputs, after its volume and mute. `--no
 | Option | Effect |
 |---|---|
 | `--battery MV` | battery voltage seen by the ADC (default 3950 mV) |
-| `--battery-model on` | the battery empties and fills; [its keys](headless.md#what-happens-when-the-battery-runs-low) (after v0.5.0) |
+| `--battery-model on` | the battery empties and fills; [its keys](headless.md#what-happens-when-the-battery-runs-low) (since v0.6.0) |
 | `--vbus` | USB power connected from the start (a player that is off then starts in its charge screen) |
 | `--usb pc` | the cable leads to a computer: plugging it in shows the USB Mode menu, File Transfer connects (the log shows what the computer sees); default `charger` |
-| `--usb pc:read=LIST` | the computer also reads from every disk, in the sizes given (KiB, 1 to 128), and logs the rate: `4,16,64` reads each 20 times, `4,120x50` 50 times (after v0.5.0) |
+| `--usb pc:read=LIST` | the computer also reads from every disk, in the sizes given (KiB, 1 to 128), and logs the rate: `4,16,64` reads each 20 times, `4,120x50` 50 times (since v0.6.0) |
 | `--headphone-35`, `--headphone-44` | a plug in from the start |
 | `--microsd`, `--sd FILE`, `--sd-dir DIR` | a card in the slot (blank 1 GiB FAT32, an image file, or built from a folder) |
 | `--internal-dir DIR` | the internal storage's user volume (216 MiB) built from a folder. The official firmware formats it on a first start: see [music on the internal storage](./official_firmware.md#music-on-the-internal-storage---internal-dir) |

@@ -4,7 +4,7 @@
 87 %, and takes as long as the player in about 83 %.
 
 **These figures are judgements, not measurements.** They were made from the measurements and known gaps in these docs, and another
-way of weighting gives another total. State: 2 January 2027, the main branch after v0.5.0,
+way of weighting gives another total. State: 2 January 2027, v0.6.0,
 with what MUNIX T45 measured on the second core, a recording of USB transfers and new rules for memory accesses at 200 MHz.
 
 About 74 % of the behaviour has been checked on a player. The rest comes from manuals, is inferred or is a guess. Counting only what is both right

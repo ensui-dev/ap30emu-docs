@@ -150,6 +150,33 @@ ap30emu MY.IMG --sd-dir lib
 * Give the folder to `keys` to press random keys on it. Let the firmware finish reading the music before `KEYS`.
 * A player may refuse a damaged song. It shouldn't stop, reset or lose the healthy ones.
 
+## A card with a damaged file system
+
+After v0.5.0. A card that was pulled out while something was written, or that is wearing out, has chains that lead nowhere. `damagecard.py` does that to a card image, FAT32 or exFAT:
+
+```sh
+ap30emu MY.IMG --headless --until 1ms --sd-dir lib --export-sd card.img     # a card image from a folder
+python3 tools/damagecard.py card.img bad.img --list bad.txt                 # bad.txt says what was done to which file
+ap30emu MY.IMG --sd bad.img
+```
+
+| Damage | What is wrong |
+|---|---|
+| `loop`, `endless` | the file's cluster chain goes back to its start; with `endless` the size says 4 GB (exFAT: 1 TB) as well |
+| `short`, `free`, `bad`, `outside` | the chain ends too early, or runs into a free cluster, one marked as bad, or one past the end of the card |
+| `crossed` | two files share clusters |
+| `first-zero`, `first-outside` | the file's first cluster is 0 or past the end of the card |
+| `checksum`, `file-as-dir` | the long name's checksum is wrong; a song is marked as a folder |
+| `dir-loop`, `dir-self` | a folder that never ends; a folder that contains itself |
+| `dir-noise`, `dir-outside` | a folder whose contents are noise, or past the end of the card |
+
+* Without `--only` or `--skip`, one image gets all of them, each on a file or folder of its own. All other songs must still be found and play. The folder needs songs of 4 clusters or more.
+* `--whole KIND` damages the volume instead: `boot-none`, `boot-cluster0`, `boot-huge`, `fat-noise`, `root-noise`.
+* `--times` and `--seed` take more or other files. The image given isn't changed.
+* If a run takes long, try one kind at a time. Look at the sectors read at the end of the log: a firmware caught in a loop reads far more than the card's music needs. It may
+  also count the songs of a looping folder again and again.
+* The run needs time to find the music before you judge it, and a script that waits for a still picture may have to wait longer than with a healthy card.
+
 ## What it proves
 
 * "It fails when the card takes 180 times as long" is shown. "The fault is in my code" isn't: that is for you to judge from the room there is.

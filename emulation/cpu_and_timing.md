@@ -36,13 +36,17 @@ Both cores are Cortex-M3 (ARMv7-M, no FPU, no DSP extensions), emulated by the e
     measured 4.12 / 5.90. Per taken branch at 200 MHz: 4.00 to 6.00 cycles, measured 3.99 to 5.98;
   * exception entry, return and tail-chaining as measured (at 48 MHz an SVC in and out takes 26 cycles, an interrupt 23);
   * accesses across the bridge between the two cores' clock domains (core A to HIGHRAM, core B to the system RAMs
-    and peripherals) cost 8 to 15 cycles depending on both clocks, as measured. A single load by core B from the system
+    and peripherals) cost 8 to 15 cycles depending on both clocks, as measured. After v0.5.0, core B's loads from the peripherals on the slow bus (APB) end on a tick of that bus,
+    so a loop around one takes whole ticks: 14 to 24 cycles of core B at four clock settings, as on the player (MUNIX T45). A single load by core B from the system
     RAMs costs 1 or 2 more than one in a row of loads;
   * a store from core A to a peripheral keeps the APB bridge busy for 2 × (core clock / pclk) cycles, and the next
     peripheral store or read waits for it (T10: back-to-back UART stores 3.62 / 15.49 cycles each at 48 / 200 MHz,
     measured 3.62 / 15.50).
 
-  Still off: loads and stores in the bank the code runs from, by up to half a cycle each, and a single load followed by a NOP
+  * after v0.5.0, a store by core B to the RAM its code runs from costs a cycle more than core A's (MUNIX T45, the same at four clock settings; core A's measurements don't show it).
+
+  Still off: when both cores load from the slow bus at once, core B waits up to 80 ns longer on the player at three of T45's four settings, and not at all here. One of T45's
+  loops, with a load from a timer and two stores, takes 440 ns on the player at 100 / 50 MHz and 400 ns here, and we can't explain it. Loads and stores in the bank the code runs from, by up to half a cycle each, and a single load followed by a NOP
   there at 200 MHz, which takes 1.25 cycles less on the device. An interrupt whose store is followed by DSB and ISB takes 2.5 to 4 cycles less on
   the device. Whole programs the device ran agree within about 9 %:
   core-to-core messages from 6 % faster than on the device to 2 % slower, core B's start 8 % faster, JPEG cover
@@ -72,8 +76,10 @@ are checked against both and against Unicorn.
   waiting for a PLL) is slow in the emulator too.
 * After v0.5.0: **a store right after the APB divider changed (CRU_CLKSEL1 bits 9:8) can be lost**, as on an AP30 (MUNIX T39). In the I2C controllers it always was when it came at once, and never
   when it came 1 µs later. In the other blocks tested only the first store was lost, if the system clock had gone from the PLL to the crystal just before and no DSB came between. The emulator
-  loses the same stores and says so (`store-after-divider`). Wait 2 µs after changing the divider. `--set clock.apb_settle=0` turns it off. T39 went from a divider of 8 to 2. A change to 1
-  isn't modelled yet: nothing is lost there in the emulator, so wait on a player all the same.
+  loses the same stores and says so (`store-after-divider`). Wait 2 µs after changing the divider. `--set clock.apb_settle=0` turns it off. T39 went from a divider of 8 to 2.
+  **From 8 to 1** (MUNIX T45) only the next store is lost: in the GRF always, in the other blocks only if the clock had gone to the crystal just before. A DSB saves the I2C controllers'
+  store, not the others. From 2 to 1 at 24 MHz nothing is lost. Coming from the PLL with a divider of 2 or 4 isn't measured: nothing is lost there in the emulator, so wait on
+  a player all the same.
 * A doorbell from core B to core A ends core B's slice, so core A takes the interrupt before core B goes on, as an
   interrupt would on the chip.
 

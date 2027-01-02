@@ -20,7 +20,7 @@ and checked, it is about 65 %. Nearly all measurements come from one AP30, and 
 | How fast is the card? | roughly: cards differ, and real ones vary more |
 | How fast is USB? | roughly: reads from the internal storage take as long as on a player at one laptop, within 8 %. Other computers may differ |
 | How does it sound on headphones, and how loud is it? | no |
-| How long does the battery last? | no: the battery voltage never changes |
+| How long does the battery last? | no: the battery voltage stays the same, and the model that lets it fall (`--battery-model`) isn't measured |
 | Does it work with my Bluetooth headphones? | no: a stand-in answers, and no Bluetooth sound is made |
 
 Try anything that matters on a real player before you depend on it.
@@ -66,7 +66,7 @@ The names in brackets are MUNIX test images that ran on the player. Their pages,
 | Sound, analogue output | the DAC's supply, the mute line, and the switches for the amplifier and the source. Nothing of the sound itself: its full level comes from data sheets | the DAC's filters, the amplifier, and the 4.5 s of silence when USB power arrives (heard on the player with T24) |
 | USB | registers, connecting to a computer, pulling the cable (M13A, T40); [reads of 4 to 120 KiB](../emulation/storage.md#reading-over-usb) | writes, the official firmware's rate and other computers weren't compared; host mode, resume, the timing of USB audio, parts of the USB audio chip |
 | Bluetooth | the module's words and times, with one module and one speaker (T27, T37) | no Bluetooth sound; several devices; a device that isn't there |
-| Battery, charging, clock | the charger's status and the USB power bits (M5, M13A) | the battery voltage doesn't change |
+| Battery, charging, clock | the charger's status and the USB power bits (M5, M13A) | the battery voltage doesn't change by default; `--battery-model` has rough figures |
 
 More figures side by side: [What the device comparisons say](README.md#what-the-device-comparisons-say).
 

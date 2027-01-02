@@ -31,6 +31,7 @@ Without `--until`, a headless run stops after 10 seconds of emulated time.
 4s   microsd swap     # with the slot empty: the next card put in is the --second-microsd one (since v0.3.0)
 5s   battery 3600     # battery voltage in mV from now on
 6s   battery 3300 60s # ... or a linear change from the current voltage over 60 s (10 ms steps)
+6s   battery load 200 # the player draws 200 mA from now on (with --battery-model; after v0.5.0)
 6s   charger done     # the charger stops though the cable is in (full, too hot or cold, a fault); `charging`: it goes on (since v0.4.0)
 8s   bluetooth next   # a button on the headphones: play, next, previous; on / off switches them (since v0.3.0)
 8s   bluetooth send CV1   # the Bluetooth module sends these bytes; \xNN for unprintable ones (since v0.3.0)
@@ -258,6 +259,29 @@ with `--wav`. For a player, record over an audio input at 24 bits; **start with 
 steady**, and turn off the equaliser and every other effect. A recording shows the whole way, cable and recorder included.
 
 In the emulator the response is flat: it has [no filters](../emulation/audio.md) at its output yet, and no amplifier.
+
+## What happens when the battery runs low?
+
+After v0.5.0. The battery's voltage is fixed unless a script changes it. With `--battery-model` it follows a charge instead: it falls while the
+player runs, rises with the cable in, the charger stops when it is full, and an empty battery turns the player off.
+
+```sh
+ap30emu MY.IMG --headless --until 5m --battery-model percent=10,times=60        # an hour of the battery per minute
+ap30emu MY.IMG --headless --until 5m --vbus --battery-model percent=80,times=60 # the end of a charge
+```
+
+| Key | Default | Meaning | Where the default comes from |
+|---|---|---|---|
+| `percent` | from `--battery` | charge at the start | |
+| `mah` | 1200 | capacity | printed on the cell |
+| `mohm` | 150 | resistance, milliohms | the 0.1 V a reading falls when the cable is pulled; inferred |
+| `load` | 120 | what the player draws, mA | the capacity over the ten hours reviews report; inferred |
+| `charge` | 800 | charge current, mA | the charger the board seems to have; not confirmed |
+| `times` | 1 | the battery's time runs this many times as fast, up to 3600 | |
+
+`--battery-model on` takes them all as they are. **These figures don't tell how long a real player lasts:** the curve from charge to voltage is
+only the rough shape of such a cell, and the load is one figure, whatever the firmware does. Use it to see how firmware behaves with a falling
+battery. Firmware still counts its own seconds: with a large `times` the voltage can fall faster than it looks.
 
 ## Exit status
 

@@ -106,6 +106,7 @@ The window plays what the emulated DAC outputs, after its volume and mute. `--no
 | Option | Effect |
 |---|---|
 | `--battery MV` | battery voltage seen by the ADC (default 3950 mV) |
+| `--battery-model on` | the battery empties and fills; [its keys](headless.md#what-happens-when-the-battery-runs-low) (after v0.5.0) |
 | `--vbus` | USB power connected from the start (a player that is off then starts in its charge screen) |
 | `--usb pc` | the cable leads to a computer: plugging it in shows the USB Mode menu, File Transfer connects (the log shows what the computer sees); default `charger` |
 | `--usb pc:read=LIST` | the computer also reads from every disk, in the sizes given (KiB, 1 to 128), and logs the rate: `4,16,64` reads each 20 times, `4,120x50` 50 times (after v0.5.0) |

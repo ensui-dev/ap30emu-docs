@@ -15,7 +15,7 @@ and checked, it is about 65 %. Nearly all measurements come from one AP30, and 
 | You want to know | Rely on the emulator? |
 |---|---|
 | Does my firmware start, and do the screens look right? | yes, in everything we have tried |
-| How long does my code take? | mostly: whole programs agree within about 9 % |
+| How long does my code take? | mostly: long calculations in MUNIX's programs agree within about 4 % (covers, T16; an app in its virtual machine, T47). Messages between the cores and starting the second one are up to 8 % off (M2, M3), and an older comparison with another firmware was up to 9 % off. [The figures](README.md#what-the-device-comparisons-say) |
 | Is the digital sound right, without gaps? | yes, for the sound before it reaches the DAC |
 | How fast is the card? | roughly: cards differ, and real ones vary more |
 | How fast is USB? | roughly: reads from the internal storage take as long as on a player at one laptop, within 8 %. Other computers may differ |
@@ -55,7 +55,7 @@ The names in brackets are MUNIX test images that ran on the player. Their pages,
 
 | Area | Compared with a player | Known gaps |
 |---|---|---|
-| Firmware as a whole | The official V1.8.3, MUNIX and Aerogel run. JPEG covers decode 2-4 % faster here, core B starts 8 % faster, and a third-party firmware decodes audio 3-9 % faster. In V1.8.3's Snake the snake moves every 259.3 ms here and every 258.8 ms (± 0.7) on a player, filmed at level 0; the emulator's figure was written down before the film | why decoding is faster; only one game at one level was compared, and its pace comes mostly from a waiting loop |
+| Firmware as a whole | The official V1.8.3, MUNIX and Aerogel run. Six of seven JPEG covers take as long as on the player within 1 %, the smallest 3 % longer (T16). Core B starts 8 % faster here and restarts 6 % slower (M3). A third-party firmware decoded audio 3-9 % faster (December 2026, not repeated since). In V1.8.3's Snake the snake moves every 259.3 ms here and every 258.8 ms (± 0.7) on a player, filmed at level 0; the emulator's figure was written down before the film | why that decoding was faster; only one game at one level was compared, and its pace comes mostly from a waiting loop |
 | Second core | the speed of its loops at four clock settings, and writes lost after a clock change (T45): 19 of 20 loop times agree | one loop is 40 ns too fast at 100 / 50 MHz; both cores reading the slow bus at once don't slow each other down here |
 | Processor and memory | instruction and memory costs at 48, 100 and 200 MHz (T10, T22, T44, T46, T49) | at 200 MHz, a JPEG block takes 1.5 % (T44) and a FLAC frame 1.7 % (T46) less than on the player; in the memory bank the code runs from, a store before a branch is up to 2 cycles too quick; some idle loops take a cycle too long; an app in MUNIX's virtual machine (T47) runs 3 % too fast at 50 MHz and 4 % at 200 MHz; some interrupt sequences, by 2.5-4 cycles |
 | Boot and restarts | 41 ms for the boot ROM after each reset (fitted); [what each kind of restart keeps](../emulation/cpu_and_timing.md#what-a-reset-keeps) (T39, T40) | the boot ROM's code isn't run, and the real loader's only [with `--loader`](../guide/boot_loader.md). The loader's USB mode lasts about 0.7 s longer here, for an unknown reason |

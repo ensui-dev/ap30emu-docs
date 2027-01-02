@@ -77,10 +77,9 @@ Both cores are Cortex-M3 (ARMv7-M, no FPU, no DSP extensions), emulated by the e
   Still off: when both cores load from the slow bus at once, core B waits up to 80 ns longer on the player at three of T45's four settings, and not at all here. One of T45's
   loops, with a load from a timer and two stores, takes 440 ns on the player at 100 / 50 MHz and 400 ns here, and we can't explain it. In the bank the code runs from: a store right before a branch is up to 2 cycles too quick at 200 MHz, a load and a store in turn are off by up to half a cycle. Idle loops with a
   literal and a counter elsewhere take a cycle too long. An interrupt whose store is followed by DSB and ISB takes 2.5 to 4 cycles less on
-  the device. Whole programs the device ran agreed within about 9 %, measured before the two rules above:
-  core-to-core messages from 6 % faster than on the device to 2 % slower, core B's start 8 % faster, JPEG cover
-  decoding 2-4 %; a
-  drawing-heavy test page leaves as much CPU time over as on the device. Audio decoding by a third-party firmware, compared with its
+  the device. Whole programs, run again with v0.6.0 in the very images the device ran: six of seven JPEG covers take up to 1 % longer than on
+  the device, the smallest 3 % (MUNIX T16); core-to-core messages from 7 % shorter to 2 % longer (M2); core B starts 8 % faster and restarts 6 % slower (M3); a
+  drawing-heavy test page leaves as much CPU time over as on the device. Measured in December 2026, not repeated since: audio decoding by a third-party firmware, compared with its
   log from a player: 24-bit 48 kHz FLAC about 3 % faster than on the device, MP3, 16-bit and 96 kHz FLAC 8-9 %.
 
 ## Interpreter and JIT

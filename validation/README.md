@@ -27,9 +27,9 @@ For an overall estimate by area, and the known gaps, see [How accurate is it?](a
 | One pass of the memory integrity monitor, 113 KiB (MUNIX M11B) | 604 ms | 606 ms |
 | 176.4 kHz output (stock PLL setting) | 177 606 Hz | 177 606 Hz |
 | CS43198 audio stop phase (soft ramp + power-down) | 84 ms | 81 ms |
-| M2 inter-processor timings | IPC 740, notify 395, timer lateness 468 ticks | 726, 396, 489-500 ticks (from 2 % longer to 6 % shorter) |
-| M3 core-B start-up (the device-tested image) | READY 33.3 µs, echo 41.9 µs, restart 302 µs | 36.2 µs, 42.2 µs, 295 µs |
-| JPEG cover decoding at 200 MHz, seven covers (MUNIX T16) | 94 / 208 / 507 / 149 / 119 / 278 / 310 ms | 96 / 215 / 526 / 154 / 123 / 287 / 321 ms (2-4 % shorter) |
+| M2 inter-processor timings | IPC 741, notify 396, timer lateness 467 ticks | 726, 396, 489-500 ticks (from 2 % longer to 7 % shorter) |
+| M3 core-B start-up (the device-tested image) | READY 33.4 µs, echo 42.4 µs, restart 313 µs | 36.2 µs, 42.2 µs, 295 µs |
+| JPEG cover decoding at 200 MHz, seven covers (MUNIX T16) | 99 / 217 / 527 / 155 / 124 / 289 / 322 ms | 96 / 215 / 526 / 154 / 123 / 287 / 321 ms (under 1 % longer, the smallest 3 %) |
 | Taken branches at 200 MHz, four forms, cycles each (MUNIX T10) | 4.00 / 4.24 / 4.00 / 6.00 | 3.99 / 4.25 / 4.01 / 5.98 |
 | Back-to-back peripheral stores, cycles each at 48 / 200 MHz (MUNIX T10) | 3.62 / 15.49 | 3.62 / 15.50 |
 | One step in the official firmware's Snake (V1.8.3, level 0, mean of 28 / 50 steps) | 259.3 ms | 258.8 ms (from a film) |

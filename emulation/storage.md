@@ -48,11 +48,11 @@ MUNIX T42 on the same AP30 and card, median of 200 reads in µs, at two card clo
 | at 3 to 8 places in turn | 371 to 373 | 373 | 394 to 395 | 400 |
 
 T42 also read 200 single sectors spread evenly over 64 MiB, at the card's start, in its middle and near its end. There the AP30 takes longer more often than
-the emulator, most of all at the start (median 648 µs at 48 MHz). Why isn't known, and it isn't modelled.
+the emulator, most of all at the start (median 648 µs at 48 MHz). [Areas of this card are slower than others](#reading-over-usb), which may be why.
 
 Eight sectors in one command take 278 µs on the AP30 and 276 µs here. Default speed has not been measured this way; its 155 µs more are the difference
-between the speeds in the older MUNIX M6A. Not explained: M6A and T11 read the same card near its beginning and were slower, about 0.73 ms for
-one sector and 1 ms for eight.
+between the speeds in the older MUNIX M6A. M6A and T11 read the same card near its beginning and were slower, about 0.73 ms for
+one sector and 1 ms for eight, probably because of a slower area there.
 
 A stopped read (CMD12) has no busy phase: the card has nothing to program. This was measured with MUNIX's app loader,
 whose driver sleeps in 200 µs steps while a transfer runs, so the time of one short read shows any fixed cost around it.
@@ -63,16 +63,15 @@ uses one fixed time.
 `--sd-read-latency US` replaces all of this by one time before the first block of every read.
 
 MUNIX T11's DMA read rates at a 48 MHz core, device against emulator, in KiB/s. The emulator ran a later build of the
-image, with the microSD set to the slower times T11 itself showed (`--set storage.microsd.read_hs=650us`, and
-`read_region`, `read_wake` and `read_again` at 0):
+image, with the card set to one of its [slower areas](#reading-over-usb) (`--set storage.microsd.read_place=550us`):
 
 | Sectors per command | Internal, device | Internal, emulated | microSD, device | microSD, emulated |
 |---|---|---|---|---|
-| 8 | 8 000 | 11 645 | 4 007 | 4 551 |
-| 32 | 16 000 | 17 001 | 11 173 | 11 308 |
-| 128 | 18 287 | 19 201 | 17 262 | 18 011 |
-| 256 | 19 350 | 19 650 | 19 722 | 19 985 |
-| 256, spinning | 19 696 | 19 694 | 19 940 | 20 027 |
+| 8 | 8 000 | 11 645 | 4 007 | 4 706 |
+| 32 | 16 000 | 17 003 | 11 173 | 11 545 |
+| 128 | 18 287 | 19 222 | 17 262 | 18 157 |
+| 256 | 19 350 | 19 650 | 19 722 | 20 076 |
+| 256, spinning | 19 696 | 19 694 | 19 940 | 20 119 |
 
 The last row is the plain transfer rate. In the others the task sleeps while a transfer runs: in the device's build in
 steps of 200 µs, so small reads landed on whole steps (the round 8 000 and 16 000); the later build wakes when the
@@ -81,6 +80,35 @@ in T11, which needed about 0.6 ms more for every command. Not modelled: the card
 clock (MUNIX M6B: 8 523 KiB/s measured against 10 800 emulated).
 
 A card clock above 50 MHz in high-speed mode is a hardware warning (the July 0.0.0 build runs the microSD at 75-80 MHz).
+
+### Reading over USB
+
+After v0.5.0. A laptop read from an AP30 with MUNIX over USB, and its own record of the transfers gave the times (2 January 2027, 150 reads of each size, one after another).
+The emulator ran the same firmware with `--usb pc:read=4,16,64,120x40`. Time for the data of one read from the internal storage, in µs (median on the AP30, mean here):
+
+| Size | AP30 | Emulator |
+|---|---|---|
+| 4 KiB | 570 | 594 |
+| 16 KiB | 1 614 | 1 593 |
+| 64 KiB | 5 151 | 4 806 |
+| 120 KiB | 9 275 | 8 570 |
+
+One time was fitted to this: a PC that got no packet asks again after 24 µs (`usb.pc_retry`). Before, it was 2 µs, and long reads took about 60 % of the
+player's time. MUNIX M13A wasn't used for the fit and agrees: 31 µs on the AP30 and 34 here from a stored packet to the end of its transfer. Another computer may ask more or less often.
+
+**The card has slower areas.** The same laptop read at ten places of the 512 GB card, twice, and each place gave the same time again within 3 %. Against the fastest places, a read command took
+about 180 µs longer in some areas and about 550 µs longer in one near the start. The internal storage was equally fast everywhere. The cause is in the card, as
+the extra time also shows without USB; what makes an area slow isn't certain. The emulator's card is as fast as the fastest places. `--set storage.microsd.read_place=180us` (or `550us`) makes
+every read command that much slower.
+
+The first recording read the card in its slowest area. With `read_place=550us`, a value from the ten places and not from that recording, the emulator takes as long (µs, as above):
+
+| Size | AP30, slow area | Emulator |
+|---|---|---|
+| 4 KiB | 1 102 | 1 110 |
+| 16 KiB | 2 539 | 2 580 |
+| 64 KiB | 8 652 | 8 638 |
+| 120 KiB | 15 857 | 15 716 |
 
 ## Writes and power cuts
 

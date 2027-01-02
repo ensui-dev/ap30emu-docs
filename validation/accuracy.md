@@ -1,14 +1,14 @@
 # How accurate is it?
 
-**About 84 % of a real AP30, by our estimate. The plausible range is 78 to 90 %.** That is for the whole device: it behaves like the player in about
-87 %, and takes as long as the player in about 80 %.
+**About 85 % of a real AP30, by our estimate. The plausible range is 80 to 91 %.** That is for the whole device: it behaves like the player in about
+87 %, and takes as long as the player in about 83 %.
 
 **These figures are judgements, not measurements.** They were made from the measurements and known gaps in these docs, and another
 way of weighting gives another total. State: 2 January 2027, the main branch after v0.5.0,
-with what MUNIX T45 measured on the second core.
+with what MUNIX T45 measured on the second core and a recording of USB transfers.
 
-About 73 % of the behaviour has been checked on a player. The rest comes from manuals, is inferred or is a guess. Counting only what is both right
-and checked, it is about 63 %. Nearly all measurements come from one AP30, and the microSD times from one 512 GB card.
+About 74 % of the behaviour has been checked on a player. The rest comes from manuals, is inferred or is a guess. Counting only what is both right
+and checked, it is about 65 %. Nearly all measurements come from one AP30, and the microSD times from one 512 GB card.
 
 ## What you can rely on
 
@@ -18,7 +18,7 @@ and checked, it is about 63 %. Nearly all measurements come from one AP30, and 
 | How long does my code take? | mostly: whole programs agree within about 9 % |
 | Is the digital sound right, without gaps? | yes, for the sound before it reaches the DAC |
 | How fast is the card? | roughly: cards differ, and real ones vary more |
-| How fast is USB? | no: packets go through about 3 to 4 times as fast as on a player |
+| How fast is USB? | roughly: reads from the internal storage take as long as on a player at one laptop, within 8 %. Other computers may differ |
 | How does it sound on headphones, and how loud is it? | no |
 | How long does the battery last? | no: the battery voltage never changes |
 | Does it work with my Bluetooth headphones? | no: a stand-in answers, and no Bluetooth sound is made |
@@ -40,8 +40,8 @@ Best first. All figures are estimates in percent.
 | Boot and restarts | **87** | 5 | 92 | 80 | 75 | 10 |
 | Internal storage | **87** | 6 | 90 | 82 | 70 | 8 |
 | microSD | **85** | 7 | 90 | 78 | 70 | 8 |
+| USB | **74** | 8 | 72 | 78 | 58 | 9 |
 | Bluetooth | **69** | 12 | 65 | 75 | 50 | 4 |
-| USB | **63** | 10 | 72 | 50 | 50 | 9 |
 | Battery, charging, clock | **49** | 15 | 55 | 40 | 35 | 3 |
 | Sound, analogue output | **44** | 15 | 40 | 50 | 25 | 4 |
 
@@ -61,10 +61,10 @@ The names in brackets are MUNIX test images that ran on the player. Their pages,
 | Boot and restarts | 41 ms for the boot ROM after each reset (fitted); [what each kind of restart keeps](../emulation/cpu_and_timing.md#what-a-reset-keeps) (T39, T40) | the boot ROM's code isn't run, and the real loader's only [with `--loader`](../guide/boot_loader.md). The loader's USB mode lasts about 0.7 s longer here, for an unknown reason |
 | Display | frame times within 0.1 %, refresh 59.95 Hz, tearing as filmed (M4, M4D, M4N) | how much the output stage holds beyond one entry |
 | Internal storage | reads (T11), writes by length, and long pauses by place (T28) | the second part of a pause comes as one piece; small reads |
-| microSD | reads at two card clocks (T38, T42), writes (T25) | times are fixed where a real card's vary; reads spread over the card are too fast; other cards |
+| microSD | reads at two card clocks (T38, T42), writes (T25) | times are fixed where a real card's vary; the card's slower areas, only [by an option](../emulation/storage.md#reading-over-usb); reads spread over the card are too fast; other cards |
 | Sound, digital | the sample rates (M7B); how fast volume and mute change (T22). FLAC, ALAC and APE come out bit for bit, compared with the source files and not with a player | changing the sample rate takes less time here (seen with v0.4.0, not repeated since) |
 | Sound, analogue output | the DAC's supply, the mute line, and the switches for the amplifier and the source. Nothing of the sound itself: its full level comes from data sheets | the DAC's filters, the amplifier, and the 4.5 s of silence when USB power arrives (heard on the player with T24) |
-| USB | registers, connecting to a computer, pulling the cable (M13A, T40) | 32 µs for a 512-byte packet, against about 105-130 µs on a player; host mode, resume, the timing of USB audio, parts of the USB audio chip |
+| USB | registers, connecting to a computer, pulling the cable (M13A, T40); [reads of 4 to 120 KiB](../emulation/storage.md#reading-over-usb) | writes, the official firmware's rate and other computers weren't compared; host mode, resume, the timing of USB audio, parts of the USB audio chip |
 | Bluetooth | the module's words and times, with one module and one speaker (T27, T37) | no Bluetooth sound; several devices; a device that isn't there |
 | Battery, charging, clock | the charger's status and the USB power bits (M5, M13A) | the battery voltage doesn't change |
 
@@ -72,7 +72,7 @@ More figures side by side: [What the device comparisons say](README.md#what-the-
 
 ## How far can it get?
 
-16 points are missing. The largest parts are USB (3.3), analogue sound (2.2), battery and charging (1.5), boot and restarts (1.3), and
+15 points are missing. The largest parts are USB (2.3), analogue sound (2.2), battery and charging (1.5), boot and restarts (1.3), and
 microSD and Bluetooth (1.2 each).
 
 **The goal is above 98 %:** as close to a player as that player is to itself from one run to the next. That it can be reached is an estimate too. It won't be
@@ -88,7 +88,7 @@ the USB bus, the battery's current, the first moments after switching on. Measur
 | A 3.3 V serial adapter on the board's `TX` pad | the boot loader's own messages and their times |
 | A logic analyser | I2C, I2S and serial traffic with exact times |
 | An oscilloscope | clocks, the order of the supplies at power-on, how long a restart really takes |
-| A USB analyser | where the time for each USB packet goes |
+| A USB analyser | the time of each USB packet: the recording shows whole transfers only |
 
 None of this has been done for the emulator yet. How to measure without harming the player: [Test equipment](https://ap30.ensui.dev/testing/) in the AP30 docs. What else is
 planned: [Roadmap](../project/roadmap.md#accuracy).

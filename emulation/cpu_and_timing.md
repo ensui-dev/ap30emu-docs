@@ -168,7 +168,7 @@ calls unpredictable, gives a hardware warning.
 
 A buffered store to an address that doesn't exist ends in a bus fault some instructions later: 6 `adds` on the device, but
 already the next instruction if that is a divide, so the delay is one of cycles. The emulator takes 5 (`--late-bus-faults`).
-The fault is imprecise: BFAR isn't valid and the return address isn't the store's. To find the place, use
+The fault is imprecise (CFSR 0x400, as measured in MUNIX T34): BFAR isn't valid and the return address isn't the store's. To find the place, use
 `--late-bus-faults off`, or set ACTLR.DISDEFWBUF in the firmware.
 
 An event that comes while another exception is being entered goes first (the manual's late arrival). The emulator does this for
@@ -177,7 +177,7 @@ these two events only, not yet for interrupts.
 ### Breakpoint unit
 
 In the emulator since v0.4.0. Core A's ROM table at 0xE00FF000 lists the system control space, the watchpoint unit and the
-breakpoint unit (FPB, 0xE0002000) as present, and the three trace units (ITM, TPIU, ETM) as absent. Core B
+breakpoint unit (FPB, 0xE0002000) as present, and the three trace units (ITM, TPIU, ETM) as absent (measured, MUNIX T34). Core B
 is taken to have the same.
 
 * **Comparators:** six for instructions and two for literals (FP_CTRL reads 0x260). This is inferred, not measured: it is what a Cortex-M3

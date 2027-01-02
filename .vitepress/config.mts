@@ -134,6 +134,8 @@ export default defineConfig({
     ],
     sidebar: sidebar(),
     outline: { level: [2, 3] },
+    // An arrow behind every link that leaves the site, in the text as in the menu; links between pages have none.
+    externalLinkIcon: true,
     search: { provider: 'local' },
     socialLinks: [{ icon: 'github', link: 'https://github.com/ensui-dev/ap30emu' }],
     editLink: { pattern: `${repo}/edit/main/:path`, text: 'Edit this page on GitHub' },

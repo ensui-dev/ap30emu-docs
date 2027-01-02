@@ -32,6 +32,7 @@ For an overall estimate by area, and the known gaps, see [How accurate is it?](a
 | JPEG cover decoding at 200 MHz, seven covers (MUNIX T16) | 94 / 208 / 507 / 149 / 119 / 278 / 310 ms | 96 / 215 / 526 / 154 / 123 / 287 / 321 ms (2-4 % shorter) |
 | Taken branches at 200 MHz, four forms, cycles each (MUNIX T10) | 4.00 / 4.24 / 4.00 / 6.00 | 3.99 / 4.25 / 4.01 / 5.98 |
 | Back-to-back peripheral stores, cycles each at 48 / 200 MHz (MUNIX T10) | 3.62 / 15.49 | 3.62 / 15.50 |
+| One step in the official firmware's Snake (V1.8.3, level 0, mean of 28 / 50 steps) | 259.3 ms | 258.8 ms (from a film) |
 | DMA copy of 4 KiB, SYSRAM0 to HIGHRAM1 and back (MUNIX M3B) | 215-231 µs | 225 / 226 µs |
 | The same while 192 kHz audio plays, SYSRAM0 to PMU-SRAM and back: two AHB masters / one (MUNIX M3B) | 46 / 67-72 µs | 47-49 / 63-67 µs |
 | The same within SYSRAM0 | 67-83 µs | 66-92 µs |

@@ -101,14 +101,27 @@ blocks that finish their own time slices, 10 s take 31.4 G, about 7 s of wall ti
 In the emulator since v0.4.0. When firmware restarts the player itself, the chip isn't as new: many settings of the previous run are still there,
 and the boot loader only sets what it needs. Firmware that expects a register's reset value then works after power-on and fails after its own restart.
 
-| Kept over the reset | Power-on, `power_cut` | Watchdog, `reset` in a script | CRU global soft reset | SYSRESETREQ |
+| Kept over the reset | Power-on, `power_cut` | `reset` in a script | Watchdog, CRU global soft reset | SYSRESETREQ |
 |---|---|---|---|---|
 | RAM | no | yes | yes | yes |
 | Clocks, gates, block resets (CRU) | no | no | no | yes (concluded from the behaviour in MUNIX M13a) |
-| Pin functions, pulls, system settings (GRF) | no | no | yes (manual) | yes (measured, MUNIX T34) |
-| GPIO levels and directions | no | no | yes (manual) | yes (inferred) |
+| Pin functions, pulls, system settings (GRF) | no | no | yes (measured, MUNIX T40) | yes (measured, MUNIX T34, T40) |
+| GPIO levels and directions | no | no | yes (GPIO2 measured, MUNIX T40) | yes (GPIO2 measured, MUNIX T40) |
 | TIMER0 / 1 | no | no | no | yes, they go on counting (measured, MUNIX T34) |
+| Watchdog | no | no | no | yes, it goes on counting (measured, MUNIX T40) |
 | All other blocks, core B | no | no | no | no: not known for the AP30, which may keep these too |
+
+After v0.5.0: the watchdog's reset keeps the GRF and the GPIOs (it kept neither), and a watchdog that was on survives a SYSRESETREQ (it was stopped).
+
+**Three traps before a restart into the boot loader's USB mode:**
+
+* **GRF_UOC_CON2 bit 3 must be 1.** The manual gives 0 as its reset value, but a player has 1 there after a power cut, and with 0 the USB controller runs as a
+  host: no computer sees the player. The loader doesn't set the bit: unless the firmware sets it again, only a power cut brings it back. Setting the register to the manual's value before a restart makes the
+  loader's USB dead.
+* **The PHY must not stay suspended.** A driver that switches its USB off may suspend the PHY through the same registers (GRF_UOC_CON1 bit 0, GRF_USBPHY_CON6 bit 2). Every reset but
+  a power cut keeps that too, and the loader probably starts unseen (MUNIX T40; inferred from one try).
+* **Reset the watchdog first** (CRU_SOFTRST1 bit 15 on and off). Else it goes on counting, and the loader vanishes from USB after a few seconds and starts again. In the emulator
+  it stays about 0.7 s longer than on a player before that happens; the reason isn't known.
 
 On every boot the loader sets the PLL to 48 MHz, UART1's clock and TX pin, the SAR-ADC's clock and reference, the internal flash's pins and the pin that
 holds the power on. The log names what a reset left. `--warm-reset clean` resets everything, `--warm-reset no-gpio` everything kept above but the GPIOs: if

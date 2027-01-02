@@ -33,7 +33,7 @@ and the emulator never writes to them.
 | MUNIX | 40 checks: the test images T0 to T23 and M2 to M13A, and the player ([list](validation/munix.md)) |
 | Official firmware | V1.8.3, V1.7.8, the factory 5.0.0 and the July 0.0.0 build boot, keep settings and play WAV, FLAC, ALAC, APE, MP3, AAC, Ogg Vorbis; V1.8.3's gapless FLAC joins sample for sample |
 | USB | controller in device mode; File Transfer to a built-in PC, or to a real computer over USB/IP; the USB audio chip playing a file from the built-in PC (since v0.3.0) |
-| Bluetooth (since v0.3.0) | a stand-in for the module: find, connect, disconnect, remote buttons; assumed timing, no encoded sound |
+| Bluetooth (since v0.3.0) | a stand-in for the module: find, connect, disconnect, remote buttons; words and times mostly as measured (since v0.5.0), no encoded sound |
 | Missing | the USB audio chip for a real computer, its microphone |
 
 How close it comes to a real player: about 84 % by our estimate, with the gaps named in [How accurate is it?](validation/accuracy.md).

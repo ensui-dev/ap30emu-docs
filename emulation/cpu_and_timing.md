@@ -109,9 +109,9 @@ and the boot loader only sets what it needs. Firmware that expects a register's 
 |---|---|---|---|---|
 | RAM | no | yes | yes | yes |
 | Clocks, gates, block resets (CRU) | no | no | no | yes (concluded from the behaviour in MUNIX M13a) |
-| Pin functions, pulls, system settings (GRF) | no | no | yes (measured, MUNIX T40) | yes (measured, MUNIX T34, T39, T40) |
+| Pin functions, pulls, system settings (GRF) | no | no | yes (measured, MUNIX T40) | yes (measured, MUNIX T39, T40) |
 | GPIO levels and directions | no | no | yes (GPIO2 measured, MUNIX T40) | yes (GPIO2 measured, MUNIX T40) |
-| TIMER0 / 1 | no | no | no | yes, they go on counting (measured, MUNIX T34) |
+| TIMER0 / 1 | no | no | no | yes, they go on counting (TIMER1: measured, MUNIX T39, T40; TIMER0: assumed the same) |
 | Watchdog | no | no | no | yes, it goes on counting (measured, MUNIX T40) |
 | All other blocks | no | no | no | yes (measured in eight of them, MUNIX T39) |
 | Core B and the DMA run on | no | no | no | yes (measured, MUNIX T39) |
@@ -171,7 +171,7 @@ these two events only, not yet for interrupts.
 ### Breakpoint unit
 
 In the emulator since v0.4.0. Core A's ROM table at 0xE00FF000 lists the system control space, the watchpoint unit and the
-breakpoint unit (FPB, 0xE0002000) as present, and the three trace units (ITM, TPIU, ETM) as absent (measured, MUNIX T34). Core B
+breakpoint unit (FPB, 0xE0002000) as present, and the three trace units (ITM, TPIU, ETM) as absent. Core B
 is taken to have the same.
 
 * **Comparators:** six for instructions and two for literals (FP_CTRL reads 0x260). This is inferred, not measured: it is what a Cortex-M3

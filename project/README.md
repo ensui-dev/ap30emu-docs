@@ -19,9 +19,12 @@
 
 ## Contributing
 
-Issues and pull requests are welcome in the [code repository](https://github.com/ensui-dev/ap30emu) (see its
-CONTRIBUTING.md) and in [this one](https://github.com/ensui-dev/ap30emu-docs). Commits are signed off under the
-Developer Certificate of Origin. The [code of conduct](../CODE_OF_CONDUCT.md) applies to both.
+Everybody is welcome, also without a player and without experience with emulators. Where to start, and what a change needs:
+
+* **The emulator:** [its page on contributing](https://github.com/ensui-dev/ap30emu/blob/main/CONTRIBUTING.md) and its [issues](https://github.com/ensui-dev/ap30emu/issues)
+* **These docs:** [Contributing to these docs](../CONTRIBUTING.md)
+
+Commits are signed off under the Developer Certificate of Origin. The [code of conduct](../CODE_OF_CONDUCT.md) applies to both. Security problems: [how to report them](../SECURITY.md).
 
 ## Related projects
 

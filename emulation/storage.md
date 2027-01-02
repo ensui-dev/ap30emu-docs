@@ -114,6 +114,10 @@ Space freed by deleting stays at the middle level. The internal storage was equa
 
 `--set storage.microsd.read_place=550us` makes every read command slower, whatever lies there.
 
+**Erasing** (CMD32, CMD33, CMD38; after v0.5.0) takes the contents away and makes the space as quick as if it had never been written. The second half is an assumption: no card was measured
+yet. Erased sectors read as the SCR register says, 00 on the emulated microSD card and FF on the internal storage. How long a card stays busy erasing isn't measured either; here it is
+always 20 µs, far less than a real card may take. If a part of a 64 KiB block that the firmware wrote is erased, it is empty but still counts as written. Deleting a file erases nothing.
+
 The first recording read the card in its slowest area. With `read_place=550us`, a value from the ten places and not from that recording, the emulator takes as long (µs, as above):
 
 | Size | AP30, slow area | Emulator |
